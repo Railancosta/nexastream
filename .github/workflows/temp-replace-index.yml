@@ -1,0 +1,25 @@
+name: Temp replace index
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Replace index.html with uploaded file
+        run: |
+          ls -lh nexastream-godaddy-live.html index.html nexastream-app.apk
+          test -f nexastream-godaddy-live.html
+          git rm -q index.html
+          git mv nexastream-godaddy-live.html index.html
+          ls -lh index.html nexastream-app.apk
+          git config user.name "Railancosta"
+          git config user.email "Railancosta@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "NexaStream 50/50 ads subscriptions For You"
+          git push
