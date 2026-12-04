@@ -115,6 +115,15 @@ label.f{display:block;font-size:.85rem;font-weight:700}label.f input,label.f sel
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .empty{border:1px dashed var(--line);border-radius:var(--radius);padding:34px 20px;text-align:center;color:var(--ink2)}.empty h3{color:var(--ink);margin:0 0 6px}.empty p{margin:0 auto 14px;max-width:46ch}
 .notice{border:1px solid var(--amber);background:var(--amber-bg);border-radius:12px;padding:12px 14px;font-size:.9rem;margin-top:14px}
+/* ---------- ExoClick slots / checkout methods ---------- */
+.exo-slot{border:1px dashed var(--line);border-radius:12px;padding:16px;margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--ink2);font-size:.9rem;background:var(--surface)}
+.exo-slot.live{border-style:solid;border-color:var(--accent);justify-content:center;text-align:center;min-height:90px}
+.exo-slot ins{display:block}
+.pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.pay-method{border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:12px;padding:11px 12px;font-weight:700;font-size:.92rem;text-align:left;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pay-method.on{border-color:var(--accent);background:var(--surface2)}
+.pay-method .pill{margin-left:auto}
+@media (max-width:560px){.pay-methods{grid-template-columns:1fr}}
 /* ---------- Feed status / plans / payouts / app ---------- */
 .feed-status{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.88rem;margin-bottom:20px;color:var(--ink2)}
 .feed-status .dot{width:10px;height:10px;border-radius:50%;background:var(--amber);flex:none}
@@ -265,6 +274,8 @@ footer{border-top:1px solid var(--line);margin-top:26px}footer .in{padding:22px 
 <div class="meta"><span class="avatar" id="playerAvatar"></span><span><span class="who" id="playerCreator"></span><br><span class="sub" id="playerMeta"></span></span><span style="flex:1"></span><button class="btn btn-sm" id="chanBtn" type="button">Channel page</button><button class="btn btn-sm btn-primary" id="followBtn" type="button">Follow</button></div>
 <div class="action-row"><button class="btn btn-sm" id="likeBtn" type="button">♥ Like</button><button class="btn btn-sm" id="shareBtn" type="button">↗ Share</button><button class="btn btn-sm btn-amber" id="tipBtn" type="button">Tip in ETH — real, on-chain</button></div>
 <p id="playerDesc" style="color:var(--ink2);max-width:75ch;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px"></p>
+<div class="exo-slot" id="exoBannerSlot"></div>
+<div class="exo-slot" id="exoNativeSlot"></div>
 <div style="margin-top:22px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><h3 style="margin:0">Up next</h3><button class="btn btn-sm" id="autoplayToggle" type="button">Autoplay: On</button><span style="color:var(--ink2);font-size:.85rem">When this video ends, the top recommendation plays automatically — ranked from your real watch time, completions, likes, comments and channel affinity.</span></div><div class="grid" id="upNextGrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))"></div></div>
 <div class="comments"><h3 style="margin:0 0 12px">Comments</h3><div id="commentList"></div>
 <form id="commentForm" style="display:flex;gap:8px;margin-top:6px"><input id="commentInput" type="text" placeholder="Add a comment…" style="flex:1;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 16px" maxlength="240"><button class="btn btn-primary" type="submit">Comment</button></form></div>
@@ -398,9 +409,45 @@ footer{border-top:1px solid var(--line);margin-top:26px}footer .in{padding:22px 
 <div class="stat"><span>Configured split</span><b>50 / 50</b><small>50% creator / 50% owner on all revenue — ads and subscriptions included · immutable in the production contract</small></div>
 </div>
 <div class="panel"><h3>Owner wallet configuration</h3><p class="desc">Address that receives the owner's 50% of every payment — ads, tips, subscriptions and premium — each sent as its own real on-chain transaction. When a creator has no wallet set, their 50% share is sent here too, until they set one.</p><div class="wallet-box"><span class="mono">0xa453B71A216a8A6608e79247B162df47B2770899</span><span class="pill teal">ETHEREUM MAINNET</span></div></div>
+<div class="panel"><h3>Ad Network — ExoClick</h3><p class="desc">ExoClick is the platform's ad network for video monetization from day one — it runs <strong>alongside</strong> the on-chain advertiser marketplace in Advertising, which stays as it is. Paste your ExoClick publisher Zone IDs below. Until a Zone ID is entered, that slot shows <strong>“ExoClick not configured yet — add your Zone IDs”</strong> and plays no ExoClick ad. Once entered, ads load from ExoClick's official ad tags using your Zone IDs: VAST pre-roll and mid-roll in the video player, vertical video ads in Shorts, and banner + native slots on watch pages. Zone IDs are kept in this page's memory for this session only — nothing is sent anywhere except to ExoClick's own ad servers when an ad loads.</p>
+<form class="sim" id="exoForm">
+<label class="f">In-stream VAST pre-roll Zone ID<input id="exoPre" type="text" inputmode="numeric" autocomplete="off" placeholder="E.g.: 1234567"></label>
+<label class="f">In-stream VAST mid-roll Zone ID<input id="exoMid" type="text" inputmode="numeric" autocomplete="off" placeholder="E.g.: 1234568"></label>
+<label class="f">Vertical video Zone ID (Shorts)<input id="exoShort" type="text" inputmode="numeric" autocomplete="off" placeholder="E.g.: 1234569"></label>
+<label class="f">Banner Zone ID (watch pages)<input id="exoBanner" type="text" inputmode="numeric" autocomplete="off" placeholder="E.g.: 1234570"></label>
+<label class="f">Native Zone ID (watch pages)<input id="exoNative" type="text" inputmode="numeric" autocomplete="off" placeholder="E.g.: 1234571"></label>
+<button class="btn btn-primary" type="submit">Save Zone IDs</button>
+</form>
+<div id="exoStatus" style="margin-top:14px"></div>
+<h4 style="margin:20px 0 8px">Publisher setup guide</h4>
+<div class="steps">
+<div class="step"><div><h4>Create a publisher account</h4><p>Sign up as a publisher at <a href="https://exoclick.com" target="_blank" rel="noopener">exoclick.com</a>.</p></div></div>
+<div class="step"><div><h4>Add your site</h4><p>Add <strong>nexastream.org</strong> as a site in the ExoClick publisher panel.</p></div></div>
+<div class="step"><div><h4>Wait for the manual site review</h4><p>ExoClick reviews new sites manually — ads do not serve until nexastream.org is approved.</p></div></div>
+<div class="step"><div><h4>Create the zones</h4><p>Create five zones: an In-Stream Video (VAST) zone for pre-roll, a second In-Stream Video (VAST) zone for mid-roll, a Vertical Video zone for Shorts, a Banner zone, and a Native zone.</p></div></div>
+<div class="step"><div><h4>Paste the Zone IDs here</h4><p>Copy each zone's ID into the fields above and save. The matching slots activate on this page immediately.</p></div></div>
+</div>
+<h4 style="margin:20px 0 8px">How ExoClick pays publishers — the honest facts</h4>
+<ul class="checklist">
+<li>Publisher payouts are <strong>weekly Net7</strong> or <strong>monthly Net20</strong>.</li>
+<li>Minimum payout thresholds: <strong>$20 via Paxum</strong> · <strong>$25 via BitPay</strong> · <strong>$50 direct crypto</strong> · <strong>$500 Bitcoin</strong> · <strong>$200 wire transfer</strong>.</li>
+<li>ExoClick does <strong>NOT</strong> pay publishers via PayPal — there is no PayPal payout option for publishers.</li>
+<li>ExoClick pays the publisher account (the platform owner) directly. Creator shares of ExoClick network revenue follow the platform's 50/50 rule and are settled by the platform from those publisher payouts — this page tracks no ExoClick earnings and shows no invented revenue: check real earnings in your ExoClick publisher dashboard.</li>
+</ul>
+<div class="notice"><strong>Content warning:</strong> ExoClick serves both <strong>adult and mainstream</strong> advertising. If NexaStream is to stay family-friendly, the owner must select <strong>mainstream-only ad categories</strong> in the ExoClick zone settings — this page cannot filter ExoClick's ad categories for you, and ads are served by ExoClick exactly as your zones are configured there.</div>
+</div>
+<div class="panel"><h3>Global payment connections — subscriptions</h3><p class="desc">Every creator subscription checkout offers Crypto, PayPal, Pix and credit/debit card. <strong>Crypto (ETH) is the only method that processes a real payment today</strong> — paid from the subscriber's own wallet and split 50/50 on-chain. The other methods stay off until the platform connects the account each one needs; checkout shows the exact requirement and never fakes a paid subscription.</p>
+<div class="table-scroll"><table><thead><tr><th>Method</th><th>What is needed to enable it</th><th>Status</th></tr></thead><tbody>
+<tr><td><strong>Crypto (ETH)</strong></td><td>The subscriber's own injected wallet (e.g. MetaMask) on Ethereum Mainnet — nothing to connect platform-side.</td><td><span class="pill teal">LIVE</span></td></tr>
+<tr><td><strong>PayPal</strong></td><td>The platform's PayPal merchant Client ID (PayPal business account).</td><td><span class="pill amber">NOT CONNECTED</span></td></tr>
+<tr><td><strong>Credit / Debit card</strong></td><td>A Stripe account and its publishable key for card checkout.</td><td><span class="pill amber">NOT CONNECTED</span></td></tr>
+<tr><td><strong>Pix (Brazil)</strong></td><td>A Pix payment service provider (PSP) account and a Pix key.</td><td><span class="pill amber">NOT CONNECTED</span></td></tr>
+</tbody></table></div></div>
 <div class="panel"><h3>Moderation queue (simulated)</h3><p class="desc">Approving or removing only affects this session.</p><div id="modQueue"></div></div>
 <div class="panel"><h3>What production still requires (not on this page)</h3><ul class="checklist">
 <li>RevenueSplitter 50/50 contract deployed and verified on Etherscan, after an independent audit — until then, this page performs the split as two direct wallet transactions for every payment type</li>
+<li>ExoClick publisher approval for nexastream.org and the Zone IDs entered in the Ad Network — ExoClick panel above — network ads stay off until then</li>
+<li>PayPal merchant Client ID, Stripe publishable key, and a Pix PSP/key before subscription checkout can take PayPal, card or Pix payments — until then only crypto checkout is real</li>
 <li>WalletConnect with its own Project ID (Reown) for real signatures</li>
 <li>Paid CoinMarketCap API key for the top 1,000 with live prices</li>
 <li>Backend, database, transcoding, and video storage / CDN</li>
@@ -427,6 +474,8 @@ footer{border-top:1px solid var(--line);margin-top:26px}footer .in{padding:22px 
 <tr><td><strong>RevenueSplitter 50/50 contract</strong></td><td>The contract address will be published here after deployment and source-code verification on Etherscan.</td><td><span class="pill amber">NOT DEPLOYED</span></td></tr>
 <tr><td><strong>Configured split</strong></td><td>50% creator / 50% owner on all revenue — ads, subscriptions, tips and premium sales. No platform fund cut.</td><td><span class="pill amber">APPLIED MANUALLY — NOT AUTOMATED IN A CONTRACT</span></td></tr>
 <tr><td><strong>Video ads (pre-roll / mid-roll)</strong></td><td>Ad slots in the video player and Shorts stay empty until a real advertiser books in Advertising and pays in ETH. Each booking is split 50/50 as two real Mainnet transactions — creator wallet / owner wallet — and both hashes are listed in Earnings. No impressions or ad revenue are claimed for unbooked slots.</td><td><span class="pill teal">LIVE</span></td></tr>
+<tr><td><strong>ExoClick ad network</strong></td><td>The platform's network ads (VAST pre-roll / mid-roll, vertical video in Shorts, banner and native slots on watch pages) run from the owner's ExoClick publisher Zone IDs, entered in Owner Admin. Until Zone IDs are entered, the slots show “ExoClick not configured yet” and no ExoClick ad plays or revenue is claimed. ExoClick pays the publisher account directly (weekly Net7 or monthly Net20; no PayPal payouts); this page shows no ExoClick earnings figures.</td><td><span class="pill amber" id="trExoPill">NOT CONFIGURED</span></td></tr>
+<tr><td><strong>Subscription payment methods</strong></td><td>Checkout offers Crypto, PayPal, Pix and credit/debit card. Only crypto processes a real payment today (ETH from the subscriber's wallet, split 50/50). PayPal needs the platform's merchant Client ID, cards need a Stripe publishable key, and Pix needs a PSP/key — until those are connected, those methods show a “connect your account to enable” state and create no subscription.</td><td><span class="pill teal">CRYPTO LIVE · OTHERS NOT CONNECTED</span></td></tr>
 <tr><td><strong>Creator monthly subscriptions</strong></td><td>Every creator sets their own monthly price on their channel page — any amount. The first month is paid in real ETH, split 50/50 as two real transactions with two Etherscan hashes. Automatic monthly renewal is not possible on-chain without a smart contract, so renewal is a manual payment the subscriber confirms each month — no auto-debit.</td><td><span class="pill teal">LIVE</span></td></tr>
 </tbody></table></div></div>
 <div class="panel"><h3>Real on-chain transactions (this session)</h3><p class="desc">Every tip and premium payment actually sent from this page, with its real transaction hash. If nothing has been sent yet, this table is empty — no transactions are invented.</p>
@@ -503,6 +552,16 @@ footer{border-top:1px solid var(--line);margin-top:26px}footer .in{padding:22px 
 <div class="panel"><h3>Your monthly subscription price</h3><p class="desc">Set the monthly price for your own channel — any amount you choose. Viewers subscribe from your channel page with a real ETH payment, split 50/50 on-chain: 50% to your wallet, 50% to the owner wallet, each as its own transaction with its own Etherscan hash. On this page the setting lasts for this session.</p>
 <form class="sim" id="youPriceForm"><label class="f">Monthly price (USD)<input id="youPriceInput" type="number" min="0.01" step="0.01" placeholder="E.g.: 4.99"></label><button class="btn btn-primary" type="submit">Set my price</button></form>
 <p class="desc" id="youPriceStatus" style="margin:12px 0 0">No price set yet — your channel is not taking paid subscriptions.</p></div>
+<div class="panel"><h3>Your payout method &amp; currency</h3><p class="desc">Choose how you want to receive your 50% — in your own country, in your own currency. Amounts on NexaStream are shown in USD; when you set a payout currency, your amounts also show the equivalent in that currency at a snapshot rate. <strong>Crypto wallet payouts work now</strong>: your 50% shares are sent straight to your wallet on-chain, as real transactions. PayPal, Pix and bank transfer are <strong>recorded as your chosen payout method</strong> and marked <strong>pending</strong> until the platform connects that payout provider — no payout is sent through them yet. On this page the setting lasts for this session.</p>
+<form class="sim" id="payoutForm">
+<label class="f">Payout method<select id="payoutMethod"><option value="crypto">Crypto wallet (ETH) — works now</option><option value="paypal">PayPal</option><option value="pix">Pix (Brazil)</option><option value="bank">Bank transfer</option></select></label>
+<label class="f">Payout currency<select id="payoutCurrency"><option value="USD">USD — US dollar</option><option value="BRL">BRL — Brazilian real</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British pound</option><option value="JPY">JPY — Japanese yen</option><option value="MXN">MXN — Mexican peso</option><option value="ARS">ARS — Argentine peso</option><option value="COP">COP — Colombian peso</option><option value="INR">INR — Indian rupee</option><option value="PHP">PHP — Philippine peso</option><option value="CAD">CAD — Canadian dollar</option><option value="AUD">AUD — Australian dollar</option></select></label>
+<label class="f"><span id="payoutDestLabel">Wallet address (0x…)</span><input id="payoutDest" type="text" autocomplete="off" placeholder="0x…"></label>
+<button class="btn btn-primary" type="submit">Save payout settings</button>
+</form>
+<p class="desc" id="payoutStatus" style="margin:12px 0 0">No payout method saved yet — until you set one, your 50% shares go to the owner wallet (the default destination), exactly as described in Earnings.</p>
+<p class="desc" id="payoutFx" style="margin:6px 0 0"></p>
+</div>
 <div class="panel"><h3>Grow your channel</h3><ul class="checklist">
 <li>Publish consistently — Shorts for discovery, long-form for watch time and revenue</li>
 <li>Use the real title and description from your video — the backend search indexes both</li>
@@ -574,7 +633,7 @@ footer{border-top:1px solid var(--line);margin-top:26px}footer .in{padding:22px 
 <button class="btn btn-primary" id="chanFollow" type="button">Follow — free</button>
 </div></div>
 <div class="panel"><h3>Monthly subscription — priced by this creator</h3>
-<p class="desc">Every creator sets their own monthly price — any amount. Subscribing pays the <strong>first month</strong> in real ETH from your wallet, split 50/50 on-chain: one real transaction sends 50% to the creator's wallet, a second sends 50% to the owner wallet — each with its own Etherscan hash. <strong>Renewal is manual:</strong> automatic monthly renewal is not possible on-chain without a smart contract (the RevenueSplitter contract is NOT deployed), so there is no auto-debit — each month you confirm and pay again yourself.</p>
+<p class="desc">Every creator sets their own monthly price — any amount. Subscribing pays the <strong>first month</strong> in real ETH from your wallet, split 50/50 on-chain: one real transaction sends 50% to the creator's wallet, a second sends 50% to the owner wallet — each with its own Etherscan hash. <strong>Renewal is manual:</strong> automatic monthly renewal is not possible on-chain without a smart contract (the RevenueSplitter contract is NOT deployed), so there is no auto-debit — each month you confirm and pay again yourself. Checkout also lists PayPal, Pix (Brazil) and credit/debit card — those are <strong>not connected yet</strong> (they need the platform's PayPal merchant Client ID, a Stripe publishable key, and a Pix PSP/key respectively), so today only crypto completes a real payment; the others take no payment and create no subscription.</p>
 <div id="chanSubArea"></div>
 <div class="side-sep"></div>
 <form class="sim" id="chanPriceForm">
@@ -601,6 +660,7 @@ footer{border-top:1px solid var(--line);margin-top:26px}footer .in{padding:22px 
 <div class="split-bar"><div class="creator">CREATOR 50%</div><div class="owner">OWNER 50%</div></div>
 <p class="desc" style="margin-bottom:0">The same 50/50 rule covers every ad booking and every channel subscription on NexaStream. The split is performed by this page as two direct wallet transactions because the automatic RevenueSplitter contract is <strong>NOT deployed yet</strong> — nothing is routed through an intermediary, and NexaStream never holds the advertiser's funds.</p></div>
 </div>
+<div class="panel"><h3>Network ads — ExoClick</h3><p class="desc" style="margin-bottom:0">Alongside this direct marketplace, NexaStream runs network ads from <strong>ExoClick</strong> — the platform's ad network for monetization from day one. When the owner has entered ExoClick Zone IDs in Owner Admin, ExoClick VAST pre-roll and mid-roll ads play in the video player, vertical video ads appear in Shorts, and banner/native slots appear on watch pages, all served by ExoClick's official ad tags. <span id="adsExoStatus">Right now: <strong>ExoClick not configured yet — add your Zone IDs</strong> in Owner Admin → Ad Network — ExoClick, so no ExoClick ads play.</span> ExoClick pays the platform's publisher account directly; direct on-chain bookings below are unaffected.</p></div>
 <div class="panel"><h3>Book an ad slot</h3><p class="desc">Fill in your ad, choose the slot and creator, and set your total price. Your wallet will ask you to confirm <strong>two</strong> transactions — one for each 50% share.</p>
 <form class="sim" id="adForm">
 <label class="f">Advertiser / brand name<input id="adBrandInput" type="text" required maxlength="60" placeholder="E.g.: Your brand"></label>
@@ -668,6 +728,13 @@ footer{border-top:1px solid var(--line);margin-top:26px}footer .in{padding:22px 
 <div class="modal" id="subModal" role="dialog" aria-modal="true" aria-labelledby="subTitle"><div class="modal-card">
 <h3 id="subTitle">Subscribe</h3>
 <p style="color:var(--ink2);margin:0" id="subIntro"></p>
+<div class="pay-methods" id="subMethods" role="group" aria-label="Payment method">
+<button type="button" class="pay-method on" data-method="crypto">Crypto — ETH<span class="pill teal">WORKS NOW</span></button>
+<button type="button" class="pay-method" data-method="paypal">PayPal<span class="pill amber">NOT CONNECTED</span></button>
+<button type="button" class="pay-method" data-method="pix">Pix · Brazil<span class="pill amber">NOT CONNECTED</span></button>
+<button type="button" class="pay-method" data-method="card">Credit / Debit card<span class="pill amber">NOT CONNECTED</span></button>
+</div>
+<div id="subCryptoBox">
 <div class="price-row"><b id="subPriceUsd"></b><span id="subPriceEth"></span></div>
 <div class="split-line"><span>Creator 50%</span><span class="mono" id="subCreatorAddr"></span></div>
 <div class="split-line"><span>Owner 50%</span><span class="mono">0xa453…0899</span></div>
@@ -675,6 +742,8 @@ footer{border-top:1px solid var(--line);margin-top:26px}footer .in{padding:22px 
 <div class="notice" style="margin-top:12px"><strong>No auto-debit:</strong> this pays the <strong>first month only</strong>. Automatic monthly renewal is not possible on-chain without a smart contract — the RevenueSplitter contract is <strong>NOT deployed</strong> — so each following month you confirm and pay again manually from your wallet. Nothing is ever charged automatically.</div>
 <p style="margin:12px 0 0;display:none" id="subStatus"></p>
 <div id="subResult" style="margin-top:12px;display:none"></div>
+</div>
+<div class="notice" id="subAltBox" style="display:none"></div>
 <button class="btn btn-primary" id="subPay" type="button" style="margin-top:16px;width:100%">Pay first month — 2 wallet confirmations</button>
 <button class="btn" id="subClose" type="button" style="margin-top:8px;width:100%">Cancel</button>
 </div></div>
@@ -810,7 +879,7 @@ function openPlayer(v){ currentVideo = v; var c = creatorOf(v); var vid = docume
   if(typeof v.commentCount === "number"){ document.getElementById("commentList").innerHTML = '<p style="color:var(--ink2);margin:0">This video has '+v.commentCount+' comment'+(v.commentCount===1?"":"s")+' in the NexaStream app. Full comment threads load in the app; comments you post below stay in this web session.</p>'; }
   else { document.getElementById("commentList").innerHTML = '<div class="comment"><span class="avatar" style="background:#3a454d">A</span><span><strong>Ana Paula</strong><p>Finally a platform that shows the split up front. 50/50, creator and owner, nothing skimmed off the top — that changes the game.</p></span></div>' + '<div class="comment"><span class="avatar" style="background:#3a454d">R</span><span><strong>Rodrigo M.</strong><p>I want to see the audited contract live — then I will subscribe right away.</p></span></div>'; }
   watchHistory = watchHistory.filter(function(h){ return h.id!==v.id; }); watchHistory.unshift(v); renderLibrary();
-  lastPlayerT = 0; setupPlayerAds(v); renderUpNext(v);
+  lastPlayerT = 0; setupPlayerAds(v); renderExoSlots(); renderUpNext(v);
   showView("player"); }
 document.getElementById("backBtn").addEventListener("click", function(){ showView("home"); });
 document.getElementById("likeBtn").addEventListener("click", function(){ if(!currentVideo) return; liked[currentVideo.id]=!liked[currentVideo.id]; this.textContent = liked[currentVideo.id] ? "♥ Liked":"♥ Like"; renderLibrary(); });
@@ -851,7 +920,7 @@ function appendShortPass(){
   var ordered = shorts.slice().sort(function(a, b){ return shortScore(b) - shortScore(a); });
   var adInserted = {}; var pass = shortPasses;
   ordered.forEach(function(s, i){
-    if(!s.mine){ var key = creatorKeyOf(creatorOf(s)); if(key && !adInserted[key]){ var ad = findAd(key, "short-pre"); if(ad){ var adSl = shortAdSlide(ad); stage.appendChild(adSl); if(shortsObserver) shortsObserver.observe(adSl); adInserted[key] = true; } } }
+    if(!s.mine){ var key = creatorKeyOf(creatorOf(s)); if(key && !adInserted[key]){ var ad = findAd(key, "short-pre"); if(ad){ var adSl = shortAdSlide(ad); stage.appendChild(adSl); if(shortsObserver) shortsObserver.observe(adSl); adInserted[key] = true; } else if(exoShortAd){ var exSl = exoShortSlide(exoShortAd); stage.appendChild(exSl); if(shortsObserver) shortsObserver.observe(exSl); adInserted[key] = true; } } }
     var sl = shortSlide(s, "p" + pass + "-" + i); stage.appendChild(sl); if(shortsObserver) shortsObserver.observe(sl);
   });
   shortPasses++;
@@ -1149,26 +1218,31 @@ function finishAd(resume){
   var layer = document.getElementById("adLayer"), av = document.getElementById("adVideo");
   if(av){ av.pause(); av.removeAttribute("src"); av.load(); }
   if(layer) layer.hidden = true;
-  var d = adPlayback ? adPlayback.done : null; adPlayback = null;
+  var d = adPlayback ? adPlayback.done : null; adPlayback = null; exoActiveAd = null;
   if(resume && d) d();
 }
-function stopAdLayer(){ var layer = document.getElementById("adLayer"); if(layer && !layer.hidden) finishAd(false); }
+function stopAdLayer(){ exoLoadSeq++; var layer = document.getElementById("adLayer"); if(layer && !layer.hidden) finishAd(false); }
 document.getElementById("adVideo").addEventListener("timeupdate", function(){ var skip = document.getElementById("adSkip"); if(!skip) return; var left = Math.ceil(5 - this.currentTime); if(left > 0){ skip.disabled = true; skip.textContent = "Skip ad in " + left + "s"; } else { skip.disabled = false; skip.textContent = "Skip ad ▸"; } });
 document.getElementById("adVideo").addEventListener("ended", function(){ finishAd(true); });
 document.getElementById("adSkip").addEventListener("click", function(){ finishAd(true); });
 function setupPlayerAds(v){
-  midAdPending = null; midAdDone = true; stopAdLayer();
+  midAdPending = null; midAdDone = true; exoMidPending = false; stopAdLayer();
   if(!v || v.mine) return;
   var key = creatorKeyOf(creatorOf(v));
   var mid = findAd(key, "video-mid"); if(mid){ midAdPending = mid; midAdDone = false; }
+  else if(exoZones.mid){ exoMidPending = true; midAdDone = false; }
   var pre = findAd(key, "video-pre");
-  if(pre){ var vid = document.getElementById("playerVideo"); playAd(pre, "Pre-roll ad", function(){ vid.play().catch(function(){}); }); }
+  var vid = document.getElementById("playerVideo");
+  if(pre){ playAd(pre, "Pre-roll ad", function(){ vid.play().catch(function(){}); }); }
+  else if(exoZones.pre){ playExoVast(exoZones.pre, "Pre-roll ad", function(){ vid.play().catch(function(){}); }); }
 }
 document.getElementById("playerVideo").addEventListener("timeupdate", function(){
-  if(adPlayback || !midAdPending || midAdDone || !currentVideo) return;
+  if(adPlayback || midAdDone || !currentVideo) return;
+  if(!midAdPending && !exoMidPending) return;
   if(this.duration && this.currentTime >= this.duration / 2){
-    midAdDone = true; var ad = midAdPending, vid = this; vid.pause();
-    playAd(ad, "Mid-roll ad", function(){ vid.play().catch(function(){}); });
+    midAdDone = true; var vid = this; vid.pause();
+    if(midAdPending){ var ad = midAdPending; midAdPending = null; playAd(ad, "Mid-roll ad", function(){ vid.play().catch(function(){}); }); }
+    else { exoMidPending = false; playExoVast(exoZones.mid, "Mid-roll ad", function(){ vid.play().catch(function(){}); }); }
   }
 });
 function shortAdSlide(ad){
@@ -1181,6 +1255,189 @@ function shortAdSlide(ad){
   slide.querySelector(".act-book").addEventListener("click", function(){ showView("ads"); });
   return slide;
 }
+/* ---------- ExoClick ad network — owner-entered Zone IDs only; nothing plays until set ----------
+   Banner/native slots inject the official ExoClick ad tag: an <ins class="eas6a97888e2"
+   data-zoneid="…"> element plus a dynamically created <script src="https://a.exoclick.com/tag_gen.js">
+   per slot, so ExoClick's own tag renders the ad for the entered Zone ID.
+   Video pre-roll / mid-roll and Shorts fetch the zone's real VAST response from ExoClick's VAST
+   endpoint (s.exoclick.com), parse the MP4 media file plus impression and click tracking URLs,
+   fire the impression trackers when the ad actually plays, and open the VAST click-through on
+   click. Fetch failure, an empty VAST or no fill skips the ad silently — no fake ad ever plays. */
+var exoZones = {pre:"", mid:"", short:"", banner:"", native:""}; /* Zone IDs entered by the owner in Owner Admin — starts empty; no Zone ID is invented */
+var exoMidPending = false;
+var exoShortAd = null; /* parsed VAST returned by the vertical zone — null until ExoClick actually answers with an ad */
+var exoActiveAd = null; /* parsed VAST of the ExoClick ad currently in the player (its click-through target) — null otherwise */
+function exoBeacon(url){ if(!url) return; try{ var img = new Image(); img.src = url; }catch(e){} }
+function exoFireAll(urls){ if(!urls) return; for(var i = 0; i < urls.length; i++) exoBeacon(urls[i]); }
+function exoVastUrls(zone){ var z = encodeURIComponent(zone); return ["https://s.exoclick.com/tag_gen.php?goal=vast&zone_id=" + z, "https://s.exoclick.com/tag_gen.php?goal=vast&zone=" + z]; }
+function exoText(el){ return el ? (el.textContent || "").trim() : ""; }
+function exoEmptyVast(){ return {media:"", impressions:[], clickThrough:"", clickTrackings:[]}; }
+function exoParseVast(doc){
+  var out = exoEmptyVast(); if(!doc) return out;
+  var imps = doc.getElementsByTagName("Impression");
+  for(var i = 0; i < imps.length; i++){ var iu = exoText(imps[i]); if(iu) out.impressions.push(iu); }
+  var ct = doc.getElementsByTagName("ClickThrough")[0]; if(ct) out.clickThrough = exoText(ct);
+  var cts = doc.getElementsByTagName("ClickTracking");
+  for(var j = 0; j < cts.length; j++){ var cu = exoText(cts[j]); if(cu) out.clickTrackings.push(cu); }
+  var files = doc.getElementsByTagName("MediaFile"); var firstAny = "", bestMp4 = "", bestArea = -1;
+  for(var k = 0; k < files.length; k++){
+    var f = files[k], fu = exoText(f); if(!fu) continue;
+    if(!firstAny) firstAny = fu;
+    var type = (f.getAttribute("type") || "").toLowerCase();
+    if(type.indexOf("mp4") > -1 || /\.mp4($|\?)/i.test(fu)){
+      var area = (parseInt(f.getAttribute("width") || "0", 10) || 0) * (parseInt(f.getAttribute("height") || "0", 10) || 0);
+      if(area > bestArea){ bestArea = area; bestMp4 = fu; }
+    }
+  }
+  out.media = bestMp4 || firstAny;
+  return out;
+}
+function exoFetchVast(url, hops, acc, cb){
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 7000);
+  fetch(url, ctrl ? {signal: ctrl.signal, cache: "no-store"} : {cache: "no-store"}).then(function(r){ return r.text(); }).then(function(txt){
+    clearTimeout(timer);
+    var doc = null;
+    try{ doc = new DOMParser().parseFromString(txt, "text/xml"); }catch(e){ doc = null; }
+    if(!doc || doc.getElementsByTagName("parsererror").length){ cb(null); return; }
+    var parsed = exoParseVast(doc);
+    acc.impressions = acc.impressions.concat(parsed.impressions); /* wrapper-level trackers fire too, per VAST */
+    acc.clickTrackings = acc.clickTrackings.concat(parsed.clickTrackings);
+    if(parsed.clickThrough && !acc.clickThrough) acc.clickThrough = parsed.clickThrough;
+    if(parsed.media){ acc.media = parsed.media; cb(acc); return; }
+    var wrap = doc.getElementsByTagName("VASTAdTagURI")[0]; var wurl = wrap ? exoText(wrap) : "";
+    if(wurl && hops > 0){ exoFetchVast(wurl, hops - 1, acc, cb); return; }
+    cb(acc);
+  }).catch(function(){ clearTimeout(timer); cb(null); });
+}
+function exoFetchZone(zone, cb){
+  var urls = exoVastUrls(zone);
+  exoFetchVast(urls[0], 3, exoEmptyVast(), function(ad){
+    if(ad && ad.media){ cb(ad); return; }
+    exoFetchVast(urls[1], 3, exoEmptyVast(), function(ad2){ cb((ad2 && ad2.media) ? ad2 : null); }); /* no media from the first tag form — try the alternate zone parameter before giving up */
+  });
+}
+var exoLoadSeq = 0;
+function playExoVast(zone, label, done){
+  var layer = document.getElementById("adLayer"), av = document.getElementById("adVideo"), skip = document.getElementById("adSkip");
+  var mySeq = ++exoLoadSeq;
+  document.getElementById("adBrand").textContent = "Ad · ExoClick";
+  document.getElementById("adNote").textContent = label + " · Loading from the ExoClick ad network…";
+  layer.hidden = false; skip.disabled = true; skip.textContent = "Loading ad…";
+  exoFetchZone(zone, function(ad){
+    if(mySeq !== exoLoadSeq) return; /* a newer ad load superseded this one */
+    if(!ad || !ad.media || currentView !== "player"){ layer.hidden = true; if(done && currentView === "player") done(); return; } /* no fill or unreachable — no fake ad; the content simply plays */
+    exoActiveAd = ad;
+    adPlayback = {done: done};
+    document.getElementById("adNote").textContent = label + " · Ad · ExoClick — served by the ExoClick ad network (Zone " + zone + ")";
+    var impFired = false;
+    var onPlaying = function(){ impFired = true; clearTimeout(watchdog); exoFireAll(ad.impressions); av.removeEventListener("playing", onPlaying); };
+    av.addEventListener("playing", onPlaying);
+    var watchdog = setTimeout(function(){ if(exoActiveAd === ad && !impFired) finishAd(true); }, 6000); /* media never started — never trap the viewer on a dead ad */
+    av.src = ad.media; skip.disabled = true; skip.textContent = "Skip ad in 5s";
+    av.play().catch(function(){ clearTimeout(watchdog); av.removeEventListener("playing", onPlaying); finishAd(true); });
+  });
+}
+document.getElementById("adVideo").addEventListener("click", function(){
+  var ad = exoActiveAd; if(!ad || !ad.clickThrough) return; /* only ExoClick VAST ads carry a click-through; marketplace ads are untouched */
+  exoFireAll(ad.clickTrackings);
+  window.open(ad.clickThrough, "_blank", "noopener");
+});
+function exoShortSlide(ad){
+  var slide = document.createElement("div"); slide.className = "short-slide";
+  slide.innerHTML = '<div class="short-frame"><video src="' + esc(ad.media) + '" loop playsinline preload="none" aria-label="Advertisement from the ExoClick ad network"></video>' +
+  '<div class="short-ui"><div class="s-creator"><span class="pill amber">AD</span><span>ExoClick</span></div><div class="s-title">Ad · ExoClick — vertical network ad served by ExoClick, loaded from the official ExoClick VAST tag for the vertical video zone.</div></div></div>';
+  var vid = slide.querySelector("video");
+  var impFired = false;
+  vid.addEventListener("playing", function(){ if(!impFired){ impFired = true; exoFireAll(ad.impressions); } });
+  vid.addEventListener("click", function(){
+    if(ad.clickThrough){ exoFireAll(ad.clickTrackings); window.open(ad.clickThrough, "_blank", "noopener"); }
+    else if(vid.paused){ vid.play(); } else { vid.pause(); }
+  });
+  return slide;
+}
+function exoZoneRow(label, zone){ return '<div class="split-line"><span>' + label + '</span>' + (zone ? '<span class="mono">Zone ' + esc(zone) + '</span><span class="pill teal">ACTIVE</span>' : '<span>ExoClick not configured yet — add your Zone IDs</span><span class="pill amber">OFF</span>') + '</div>'; }
+function renderExoAdmin(){
+  var box = document.getElementById("exoStatus"); if(!box) return;
+  box.innerHTML = exoZoneRow("In-stream VAST pre-roll", exoZones.pre) + exoZoneRow("In-stream VAST mid-roll", exoZones.mid) + exoZoneRow("Vertical video — Shorts", exoZones.short) + exoZoneRow("Banner — watch pages", exoZones.banner) + exoZoneRow("Native — watch pages", exoZones.native);
+  var any = !!(exoZones.pre || exoZones.mid || exoZones.short || exoZones.banner || exoZones.native);
+  var pill = document.getElementById("trExoPill"); if(pill){ pill.textContent = any ? "CONFIGURED (SESSION)" : "NOT CONFIGURED"; pill.className = any ? "pill teal" : "pill amber"; }
+  var adsNote = document.getElementById("adsExoStatus"); if(adsNote){ adsNote.innerHTML = any ? "ExoClick Zone IDs are entered for this session — network ads load from ExoClick's official ad tags in the player, in Shorts and on watch pages." : "Right now: <strong>ExoClick not configured yet — add your Zone IDs</strong> in Owner Admin → Ad Network — ExoClick, so no ExoClick ads play."; }
+}
+function exoFillSlot(el, zone, label){
+  if(!el) return;
+  if(!zone){
+    if(el._exoZone !== ""){ el._exoZone = ""; el.className = "exo-slot"; el.innerHTML = '<span class="pill amber">EXOCLICK</span><span>' + label + ' — ExoClick not configured yet — add your Zone IDs in Owner Admin → Ad Network — ExoClick.</span>'; }
+    return;
+  }
+  if(el._exoZone === zone) return; /* this slot is already live with the same Zone ID — keep the ad ExoClick rendered */
+  el._exoZone = zone;
+  el.className = "exo-slot live"; el.innerHTML = "";
+  var ins = document.createElement("ins"); ins.className = "eas6a97888e2"; ins.setAttribute("data-zoneid", zone); el.appendChild(ins);
+  var sc = document.createElement("script"); sc.async = true; sc.type = "application/javascript"; sc.src = "https://a.exoclick.com/tag_gen.js"; el.appendChild(sc); /* a fresh official tag per slot fill, so a newly entered or changed Zone ID is picked up and rendered */
+}
+function renderExoSlots(){ exoFillSlot(document.getElementById("exoBannerSlot"), exoZones.banner, "Banner slot"); exoFillSlot(document.getElementById("exoNativeSlot"), exoZones.native, "Native slot"); }
+function refreshExoShort(){ exoShortAd = null; if(exoZones.short){ exoFetchZone(exoZones.short, function(ad){ exoShortAd = (ad && ad.media) ? ad : null; if(currentView === "shorts") renderShorts(); }); } }
+document.getElementById("exoForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  function zid(id){ return document.getElementById(id).value.replace(/\D/g, ""); }
+  exoZones = {pre: zid("exoPre"), mid: zid("exoMid"), short: zid("exoShort"), banner: zid("exoBanner"), native: zid("exoNative")};
+  renderExoAdmin(); renderExoSlots(); refreshExoShort(); renderShorts();
+  toast("ExoClick Zone IDs saved for this session — configured slots are now active.");
+});
+renderExoAdmin(); renderExoSlots();
+/* ---------- Subscription checkout — payment methods (only crypto processes a real payment today) ---------- */
+var SUB_ALT = {
+  paypal: {name: "PayPal", need: "a <strong>PayPal merchant Client ID</strong> from the platform's PayPal business account"},
+  pix: {name: "Pix", need: "a <strong>Pix payment service provider (PSP)</strong> account and a <strong>Pix key</strong> for the platform"},
+  card: {name: "Credit / debit card", need: "a <strong>Stripe publishable key</strong> from the platform's Stripe account"}
+};
+function setSubMethod(m){
+  document.querySelectorAll("#subMethods .pay-method").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-method") === m); });
+  var crypto = m === "crypto";
+  document.getElementById("subCryptoBox").style.display = crypto ? "" : "none";
+  var alt = document.getElementById("subAltBox"), pay = document.getElementById("subPay");
+  if(crypto){
+    alt.style.display = "none";
+    pay.disabled = false;
+    pay.textContent = (subCtx && subCtx.mode === "renew" ? "Pay this month" : "Pay first month") + " — 2 wallet confirmations";
+  } else {
+    var info = SUB_ALT[m];
+    alt.style.display = "block";
+    alt.innerHTML = "<strong>" + info.name + " — connect your account to enable.</strong> This method is not connected yet: the platform owner must first connect " + info.need + ". Until then, <strong>no payment is taken and no subscription is created</strong> with " + info.name + ". Crypto (ETH) is the only method that processes a real payment today.";
+    pay.disabled = true;
+    pay.textContent = info.name + " not connected — no payment will be taken";
+  }
+}
+document.querySelectorAll("#subMethods .pay-method").forEach(function(b){ b.addEventListener("click", function(){ setSubMethod(b.getAttribute("data-method")); }); });
+/* ---------- Creator payout settings (Creator Studio) ---------- */
+var FX = {USD:{r:1,s:"$"}, BRL:{r:6.05,s:"R$"}, EUR:{r:0.92,s:"€"}, GBP:{r:0.79,s:"£"}, JPY:{r:155,s:"¥"}, MXN:{r:17.1,s:"MX$"}, ARS:{r:1450,s:"AR$"}, COP:{r:4200,s:"COL$"}, INR:{r:89.4,s:"₹"}, PHP:{r:58.6,s:"₱"}, CAD:{r:1.4,s:"CA$"}, AUD:{r:1.52,s:"A$"}}; /* snapshot rates vs USD, Dec 3, 2026 — display estimates only */
+var myPayout = {method:"", currency:"USD", dest:""}; /* the signed-in creator's own payout choice — starts unset */
+function fxText(usd){ var f = FX[myPayout.currency]; if(!f || myPayout.currency === "USD" || !(usd > 0)) return ""; var v = usd * f.r; return "≈ " + f.s + v.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " " + myPayout.currency; }
+function renderPayoutFx(){
+  var el = document.getElementById("payoutFx"); if(!el) return;
+  var f = FX[myPayout.currency];
+  if(!myPayout.method || myPayout.currency === "USD" || !f){ el.textContent = ""; return; }
+  var price = subPrices[creatorKeyOf(YOU)];
+  el.textContent = "Snapshot rate (Dec 3, 2026): $1.00 ≈ " + f.s + f.r.toLocaleString("en-US") + " " + myPayout.currency + (price ? " — your subscription price " + fmt(price) + "/month is " + fxText(price) + "." : ".") + " Equivalents are display estimates only; payouts settle through your chosen method and currency.";
+}
+var PAYOUT_LABELS = {crypto: "Wallet address (0x…)", paypal: "PayPal email", pix: "Pix key", bank: "Bank details (bank, branch, account)"};
+var payoutMethodSel = document.getElementById("payoutMethod");
+if(payoutMethodSel){ payoutMethodSel.addEventListener("change", function(){ document.getElementById("payoutDestLabel").textContent = PAYOUT_LABELS[this.value] || "Destination"; document.getElementById("payoutDest").placeholder = this.value === "crypto" ? "0x…" : ""; }); }
+var payoutForm = document.getElementById("payoutForm");
+if(payoutForm){ payoutForm.addEventListener("submit", function(e){
+  e.preventDefault();
+  myPayout = {method: document.getElementById("payoutMethod").value, currency: document.getElementById("payoutCurrency").value, dest: document.getElementById("payoutDest").value.trim()};
+  var names = {crypto: "Crypto wallet (ETH)", paypal: "PayPal", pix: "Pix", bank: "Bank transfer"};
+  var st = document.getElementById("payoutStatus");
+  if(myPayout.method === "crypto"){
+    st.innerHTML = "<strong>Active:</strong> payout method saved — <strong>Crypto wallet (ETH)</strong>, payout currency " + myPayout.currency + ". Crypto payouts work now: your 50% shares are sent straight to your wallet on-chain, as real transactions.";
+  } else {
+    st.innerHTML = "<strong>Recorded — pending:</strong> your chosen payout method is <strong>" + names[myPayout.method] + "</strong>, payout currency " + myPayout.currency + ". It stays marked <strong>pending</strong> until the platform connects that payout provider — no payout is sent through " + names[myPayout.method] + " yet. Crypto wallet payouts work now.";
+  }
+  renderPayoutFx();
+  toast("Payout settings saved for this session.");
+}); }
 /* ---------- Channel pages & creator subscriptions ---------- */
 function openChannel(i){
   var c = creators[i]; if(!c) return; currentChannel = i;
@@ -1227,7 +1484,7 @@ function renderChanSub(){
     area.innerHTML = html;
     document.getElementById("chanRenew").addEventListener("click", function(){ openSubModal(currentChannel, "renew"); });
   } else {
-    html += '<button class="btn btn-primary" id="chanSubscribe" type="button" style="margin-top:12px">Subscribe — pay first month in ETH</button>';
+    html += '<button class="btn btn-primary" id="chanSubscribe" type="button" style="margin-top:12px">Subscribe — pay the first month</button>';
     area.innerHTML = html;
     document.getElementById("chanSubscribe").addEventListener("click", function(){ openSubModal(currentChannel, "new"); });
   }
@@ -1239,7 +1496,7 @@ function openSubModal(i, mode){
   subCtx = {index: i, key: key, mode: mode};
   var ethAmt = price / ETH_USD; var cw = creatorWallet(c);
   document.getElementById("subTitle").textContent = (mode === "renew" ? "Renew subscription — " : "Subscribe to ") + c.name;
-  document.getElementById("subIntro").innerHTML = "You are paying <strong>" + (mode === "renew" ? "the next month" : "the first month") + "</strong> of <strong>" + esc(c.name) + "</strong>'s monthly subscription in <strong>real ETH</strong> on Ethereum Mainnet. Your wallet will ask for <strong>two</strong> confirmations — one per 50% share:";
+  document.getElementById("subIntro").innerHTML = "You are paying <strong>" + (mode === "renew" ? "the next month" : "the first month") + "</strong> of <strong>" + esc(c.name) + "</strong>'s monthly subscription. Choose a payment method below — <strong>Crypto (ETH)</strong> is the only method that processes a real payment today: your wallet sends it on Ethereum Mainnet as <strong>two</strong> confirmations, one per 50% share. PayPal, Pix and card are not connected yet and take no payment.";
   document.getElementById("subPriceUsd").textContent = fmt(price) + " / month";
   document.getElementById("subPriceEth").textContent = "≈ " + ethAmt.toFixed(5) + " ETH total at the snapshot rate (" + fmt(ETH_USD) + "/ETH)";
   document.getElementById("subCreatorAddr").textContent = (ethAmt / 2).toFixed(5) + " ETH → " + shortAddr(cw);
@@ -1247,6 +1504,7 @@ function openSubModal(i, mode){
   document.getElementById("subStatus").style.display = "none";
   document.getElementById("subResult").style.display = "none";
   var pay = document.getElementById("subPay"); pay.disabled = false; pay.textContent = (mode === "renew" ? "Pay this month" : "Pay first month") + " — 2 wallet confirmations";
+  setSubMethod("crypto");
   subModal.classList.add("open");
 }
 document.getElementById("subClose").addEventListener("click", function(){ subModal.classList.remove("open"); });
@@ -1288,7 +1546,7 @@ function renderPaidSubs(){
   });
 }
 var youPriceForm = document.getElementById("youPriceForm");
-if(youPriceForm){ youPriceForm.addEventListener("submit", function(e){ e.preventDefault(); var val = parseFloat(document.getElementById("youPriceInput").value); if(!(val > 0)){ toast("Enter a monthly price greater than $0.00."); return; } subPrices[creatorKeyOf(YOU)] = Math.round(val * 100) / 100; document.getElementById("youPriceStatus").textContent = "Your channel's subscription price is " + fmt(subPrices[creatorKeyOf(YOU)]) + "/month for this session. Viewers pay it in ETH, split 50/50 on-chain."; toast("Your subscription price is set: " + fmt(subPrices[creatorKeyOf(YOU)]) + "/month."); }); }
+if(youPriceForm){ youPriceForm.addEventListener("submit", function(e){ e.preventDefault(); var val = parseFloat(document.getElementById("youPriceInput").value); if(!(val > 0)){ toast("Enter a monthly price greater than $0.00."); return; } subPrices[creatorKeyOf(YOU)] = Math.round(val * 100) / 100; document.getElementById("youPriceStatus").textContent = "Your channel's subscription price is " + fmt(subPrices[creatorKeyOf(YOU)]) + "/month for this session" + (fxText(val) ? " (" + fxText(val) + " in your payout currency)" : "") + ". Viewers pay it in ETH, split 50/50 on-chain."; renderPayoutFx(); toast("Your subscription price is set: " + fmt(subPrices[creatorKeyOf(YOU)]) + "/month."); }); }
 /* ---------- Recommendations — ranked from your real activity on this device ---------- */
 var watchStats = {}; /* videoId -> {secs, completed} — real watch time measured in the player this session */
 var commentCounts = {}; /* videoId -> comments you posted this session */
