@@ -324,6 +324,7 @@ a{color:var(--accent)}
     <button class="navitem" data-nav="network"></button>
     <button class="navitem" data-nav="blockchain"></button>
     <button class="navitem" data-nav="wallet"></button>
+    <button class="navitem" data-nav="crypto"></button>
     <button class="navitem" data-nav="explorer"></button>
     <button class="navitem" data-nav="security"></button>
     <button class="navitem" data-nav="mainnet"></button>
@@ -414,6 +415,9 @@ a{color:var(--accent)}
 
     <!-- WALLET (Phase 4) -->
     <section class="view" id="view-wallet"><div id="walletContent"></div></section>
+
+    <!-- CRYPTO PRICES — top 1,000 by market cap (CoinGecko) -->
+    <section class="view" id="view-crypto"><div id="cryptoContent"></div></section>
 
     <!-- EXPLORER (Phase 4) -->
     <section class="view" id="view-explorer"><div id="explorerContent"></div></section>
@@ -675,7 +679,7 @@ var ICONS = {
   ecosystem:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5 5l2.8 2.8M16.2 16.2L19 19M19 5l-2.8 2.8M7.8 16.2L5 19"/></svg>',
   providers:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3m-3.5 1.5L19 7m-6-1l2.5 2.5"/></svg>'
 };
-var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['premium','Premium'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['wallet','Wallet'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['providers','Login providers'], ['profile','Profile'] ];
+var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['premium','Premium'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['wallet','Wallet'], ['crypto','Crypto'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['providers','Login providers'], ['profile','Profile'] ];
 var currentView = 'home', currentWatchId = null, currentChannelId = null, activeCategory = 'All', searchQuery = '';
 
 function openReportsCount(){ return DB.reports.filter(function(r){ return r.status === 'open'; }).length; }
@@ -689,8 +693,8 @@ function renderChrome(){
   document.querySelectorAll('[data-nav]').forEach(function(b){ /* sidebar buttons replaced below */ });
   var sidebarBtns = document.querySelectorAll('.sidebar [data-nav]');
   /* rebuild sidebar nav in place */
-  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', premium:'Premium', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', wallet:'Wallet', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', providers:'Login providers', profile:'Profile' };
-  var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, premium:ICONS.pro, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, wallet:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, mainnet:ICONS.mainnet, developers:ICONS.developers, marketplace:ICONS.marketplace, ecosystem:ICONS.ecosystem, creatorplan:ICONS.creatorplan, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, providers:ICONS.lock, profile:ICONS.profile };
+  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', premium:'Premium', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', wallet:'Wallet', crypto:'Crypto prices', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', providers:'Login providers', profile:'Profile' };
+  var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, premium:ICONS.pro, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, wallet:ICONS.wallet, crypto:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, mainnet:ICONS.mainnet, developers:ICONS.developers, marketplace:ICONS.marketplace, ecosystem:ICONS.ecosystem, creatorplan:ICONS.creatorplan, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, providers:ICONS.lock, profile:ICONS.profile };
   sidebarBtns.forEach(function(b){
     var k = b.getAttribute('data-nav');
     b.innerHTML = icons[k] + '<span>' + labels[k] + '</span>' + (k==='moderation' && openReportsCount() ? '<span class="badge">'+openReportsCount()+'</span>' : '');
@@ -726,7 +730,7 @@ function go(view, arg){
   if (view === 'watch') currentWatchId = arg;
   if (view === 'channelpage') currentChannelId = arg;
   document.querySelectorAll('.view').forEach(function(s){ s.classList.remove('active'); });
-  var map = { home:'view-home', shorts:'view-shorts', watch:'view-watch', channelpage:'view-channelpage', subscriptions:'view-subscriptions', channel:'view-channel', upload:'view-upload', profile:'view-profile', moderation:'view-moderation', providers:'view-providers', studio:'view-studio', pro:'view-pro', premium:'view-premium', payouts:'view-payouts', notifications:'view-notifications', live:'view-live', network:'view-network', blockchain:'view-blockchain', wallet:'view-wallet', explorer:'view-explorer', security:'view-security', mainnet:'view-mainnet', developers:'view-developers', marketplace:'view-marketplace', ecosystem:'view-ecosystem', creatorplan:'view-creatorplan' };
+  var map = { home:'view-home', shorts:'view-shorts', watch:'view-watch', channelpage:'view-channelpage', subscriptions:'view-subscriptions', channel:'view-channel', upload:'view-upload', profile:'view-profile', moderation:'view-moderation', providers:'view-providers', studio:'view-studio', pro:'view-pro', premium:'view-premium', payouts:'view-payouts', notifications:'view-notifications', live:'view-live', network:'view-network', blockchain:'view-blockchain', wallet:'view-wallet', crypto:'view-crypto', explorer:'view-explorer', security:'view-security', mainnet:'view-mainnet', developers:'view-developers', marketplace:'view-marketplace', ecosystem:'view-ecosystem', creatorplan:'view-creatorplan' };
   $(map[view]).classList.add('active');
   pauseAllVideos();
   renderChrome();
@@ -749,6 +753,7 @@ function go(view, arg){
   if (view==='network' && typeof renderNetwork==='function') renderNetwork();
   if (view==='blockchain' && typeof renderBlockchain==='function') renderBlockchain();
   if (view==='wallet' && typeof renderWallet==='function') renderWallet();
+  if (view==='crypto') renderCrypto();
   if (view==='explorer' && typeof renderExplorer==='function') renderExplorer();
   if (view==='security' && typeof renderSecurity==='function') renderSecurity();
   if (view==='mainnet' && typeof renderMainnet==='function') renderMainnet();
@@ -911,7 +916,7 @@ function renderCreatorPlan(){
     'NexaStream Pro subscription (Google Play)',
     'Per-creator revenue panel',
     '50/50 split of net revenue with creators',
-    'Payouts to creators in any country and currency',
+    'Crypto payouts to creators in any country, to any wallet address',
     'Ads with 50% of the revenue to creators',
     'Notifications (subscribers, comments, new videos)',
     'Push notifications on mobile',
@@ -1468,14 +1473,35 @@ $('recReset').addEventListener('click', function(){
   sha256Hex(new TextEncoder().encode(np)).then(function(h){ u.passHash = h; save(); try{ sessionStorage.removeItem('nx_rec'); }catch(e){} ok.textContent='Password reset. You can log in now with the new password.'; ok.style.display='block'; });
 });
 
-/* ---------- ETH price (CoinGecko) ---------- */
+/* ---------- Crypto prices (CoinGecko) + token payments ----------
+   Crypto-only platform: every payment is a real on-chain transaction from
+   the user's injected wallet. Supported on Ethereum Mainnet: ETH and the
+   ERC-20 stablecoins USDT, USDC and DAI. Only Ethereum-chain tokens can be
+   sent from an Ethereum wallet — BTC, SOL and other non-Ethereum coins are
+   NOT sent from here, and that limit is stated in the UI wherever it matters. */
+var TOKENS = {
+  ETH:  { symbol:'ETH',  name:'Ethereum', decimals:18, cgId:'ethereum', contract:null },
+  USDT: { symbol:'USDT', name:'Tether USD', decimals:6,  cgId:'tether',  contract:'0xdAC17F958D2ee523a2206206994597C13D831ec7' },
+  USDC: { symbol:'USDC', name:'USD Coin', decimals:6,  cgId:'usd-coin', contract:'0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' },
+  DAI:  { symbol:'DAI',  name:'Dai', decimals:18, cgId:'dai',     contract:'0x6B175474E89094C44Da98b954EedeAC495271d0F' }
+};
+var tokenPrices = { ETH:null, USDT:null, USDC:null, DAI:null, asOf:null };
 var ethPrice = { usd:null, asOf:null };
-function fetchEthPrice(){
-  return fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd').then(function(r){ return r.json(); }).then(function(j){
-    if (j && j.ethereum && j.ethereum.usd){ ethPrice = { usd:j.ethereum.usd, asOf:new Date() }; }
-    return ethPrice;
-  }).catch(function(){ return ethPrice; });
+function fetchTokenPrices(){
+  return fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum,tether,usd-coin,dai&vs_currencies=usd').then(function(r){ return r.json(); }).then(function(j){
+    if (j){
+      if (j.ethereum && j.ethereum.usd) tokenPrices.ETH = j.ethereum.usd;
+      if (j.tether && j.tether.usd) tokenPrices.USDT = j.tether.usd;
+      if (j['usd-coin'] && j['usd-coin'].usd) tokenPrices.USDC = j['usd-coin'].usd;
+      if (j.dai && j.dai.usd) tokenPrices.DAI = j.dai.usd;
+      if (tokenPrices.ETH){ ethPrice = { usd:tokenPrices.ETH, asOf:new Date() }; tokenPrices.asOf = new Date(); }
+    }
+    return tokenPrices;
+  }).catch(function(){ return tokenPrices; });
 }
+function fetchEthPrice(){ return fetchTokenPrices().then(function(){ return ethPrice; }); }
+function usdToToken(usd, symbol){ var p = tokenPrices[symbol]; return p ? usd / p : null; }
+function ethEquivalentForUsd(usd){ return tokenPrices.ETH ? usd / tokenPrices.ETH : null; }
 function usdFromEth(eth){ return ethPrice.usd ? eth*ethPrice.usd : null; }
 function fmtUSD(n){ return n==null ? '—' : '$'+n.toFixed(2); }
 
@@ -1488,6 +1514,29 @@ function sendEth(to, amountEth){
       return window.ethereum.request({ method:'eth_sendTransaction', params:[{ from:accts[0], to:to, value:'0x'+wei.toString(16) }] });
     }).then(res).catch(rej);
   });
+}
+/* Real ERC-20 transfer: standard transfer(address,uint256) call data. */
+function sendToken(to, symbol, amountTokens){
+  var tok = TOKENS[symbol];
+  if (!tok || !tok.contract) return Promise.reject(new Error('Unknown token: ' + symbol));
+  if (!/^0x[0-9a-fA-F]{40}$/.test(to || '')) return Promise.reject(new Error('Invalid destination wallet address.'));
+  return new Promise(function(res, rej){
+    if (!window.ethereum) return rej(new Error('No injected wallet found. Install MetaMask (or another Web3 wallet) to pay with crypto.'));
+    var units = BigInt(Math.round(amountTokens * Math.pow(10, tok.decimals)));
+    var data = '0xa9059cbb' + to.slice(2).toLowerCase().padStart(64, '0') + units.toString(16).padStart(64, '0');
+    window.ethereum.request({ method:'eth_requestAccounts' }).then(function(accts){
+      return window.ethereum.request({ method:'eth_sendTransaction', params:[{ from:accts[0], to:tok.contract, value:'0x0', data:data }] });
+    }).then(res).catch(rej);
+  });
+}
+/* One entry point for every crypto payment on the platform. */
+function payCrypto(to, symbol, amount){
+  if (symbol === 'ETH') return sendEth(to, amount);
+  return sendToken(to, symbol, amount);
+}
+function tokenSelectHTML(id, selected){
+  return '<select id="'+id+'" style="background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:8px 10px;font-weight:700;font-size:13px;font-family:inherit">' +
+    Object.keys(TOKENS).map(function(s){ return '<option value="'+s+'"'+(s===(selected||'ETH')?' selected':'')+'>'+s+'</option>'; }).join('') + '</select>';
 }
 function addLedger(entry){
   entry.id = uid('led'); entry.ts = Date.now();
@@ -1543,17 +1592,23 @@ function renderPro(){
   var el = $('proContent'); var u = me(); var isPro = u && DB.pro[u.id];
   el.innerHTML = '<h2 class="section-title">'+esc(t('proTitle'))+(isPro?' <span class="pro-badge">PRO ACTIVE</span>':'')+'</h2>'+
     '<div class="two-col"><div class="panel"><h2>Pro on Google Play (Android app)</h2><p style="line-height:1.6;font-size:14.5px">In the NexaStream Android app, Pro is a Google Play subscription. On the web there is no Google Play billing, so a Play purchase cannot happen here and is never claimed. Status: <b>pending on web</b> — subscribe inside the Android app via Google Play, or use the real crypto option on this page.</p></div>'+
-    '<div class="panel"><h2>Pro via crypto (works on web now)</h2><p style="line-height:1.6;font-size:14.5px">Connect an injected wallet (e.g. MetaMask) and send ETH to the owner wallet. This is a real on-chain payment; Pro activates here only after your wallet returns a transaction hash.</p><div class="hash-box" style="margin-bottom:12px">Owner wallet: '+OWNER_WALLET+'</div>'+
-    (u ? (isPro ? '<p class="kv"><b style="color:var(--accent)">Pro is active on your profile.</b><br>Tx: <a href="https://etherscan.io/tx/'+esc(DB.pro[u.id].txHash)+'" target="_blank" rel="noopener">'+esc(DB.pro[u.id].txHash)+'</a><br>Paid: '+DB.pro[u.id].amountETH+' ETH · Split recorded 50/50 in the ledger.</p>' : '<div class="field"><label for="proAmt">Amount (ETH)</label><input id="proAmt" type="number" step="0.001" min="0.001" value="0.005"></div><div class="form-err" id="proErr"></div><button class="btn primary" id="proPay">Connect wallet &amp; pay for Pro</button>') : '<p class="kv">Log in first to buy Pro.</p>')+
+    '<div class="panel"><h2>Pro via crypto (works on web now)</h2><p style="line-height:1.6;font-size:14.5px">Connect an injected wallet (e.g. MetaMask) and pay with crypto — ETH or a stablecoin (USDT, USDC, DAI). This is a real on-chain payment; Pro activates here only after your wallet returns a transaction hash.</p><div class="hash-box" style="margin-bottom:12px">Owner wallet: '+OWNER_WALLET+'</div>'+
+    (u ? (isPro ? '<p class="kv"><b style="color:var(--accent)">Pro is active on your profile.</b><br>Tx: <a href="https://etherscan.io/tx/'+esc(DB.pro[u.id].txHash)+'" target="_blank" rel="noopener">'+esc(DB.pro[u.id].txHash)+'</a><br>Paid: '+esc(DB.pro[u.id].amount||DB.pro[u.id].amountETH)+' '+(DB.pro[u.id].token||'ETH')+' · Split recorded 50/50 in the ledger.</p>' : '<div class="field"><label for="proAmt">Amount</label><input id="proAmt" type="number" step="0.001" min="0.001" value="0.005"></div><div class="field"><label for="proToken">Pay with</label>'+tokenSelectHTML('proToken','ETH')+'</div><div class="form-err" id="proErr"></div><button class="btn primary" id="proPay">Connect wallet &amp; pay for Pro</button>') : '<p class="kv">Log in first to buy Pro.</p>')+
     '</div></div>';
   var btn = $('proPay');
   if (btn) btn.onclick = function(){
     var amt = parseFloat($('proAmt').value); var err = $('proErr'); err.style.display='none';
-    if (!amt || amt<=0){ err.textContent='Enter a valid ETH amount.'; err.style.display='block'; return; }
+    var sym = $('proToken') ? $('proToken').value : 'ETH';
+    if (!amt || amt<=0){ err.textContent='Enter a valid amount.'; err.style.display='block'; return; }
     btn.disabled = true; btn.textContent = 'Waiting for wallet…';
-    sendEth(OWNER_WALLET, amt).then(function(tx){
-      DB.pro[u.id] = { txHash:tx, amountETH:amt, ts:Date.now() };
-      addLedger({ type:'pro', grossETH:amt, creatorId:null, payerId:u.id, txHash:tx, note:'Pro payment by @'+u.username+' — full amount sent on-chain to owner wallet; 50/50 split shown for accounting.' });
+    fetchTokenPrices().then(function(){
+      if (sym !== 'ETH' && !tokenPrices[sym]) throw new Error('Live price for '+sym+' is unavailable right now — try again in a moment.');
+      if (sym !== 'ETH' && !tokenPrices.ETH) throw new Error('Live ETH price is unavailable right now — try again in a moment.');
+      return payCrypto(OWNER_WALLET, sym, amt);
+    }).then(function(tx){
+      var grossEth = sym==='ETH' ? amt : ethEquivalentForUsd(amt * tokenPrices[sym]);
+      DB.pro[u.id] = { txHash:tx, token:sym, amount:amt, amountETH:grossEth, ts:Date.now() };
+      addLedger({ type:'pro', grossETH:grossEth||0, creatorId:null, payerId:u.id, txHash:tx, note:'Pro payment by @'+u.username+' — '+amt+' '+sym+' sent on-chain to owner wallet; 50/50 split shown for accounting.' });
       save(); toast('Pro activated — transaction submitted.'); renderPro(); renderChrome();
     }).catch(function(e){ err.textContent = (e && e.message) || 'Payment cancelled.'; err.style.display='block'; btn.disabled=false; btn.textContent='Connect wallet & pay for Pro'; });
   };
@@ -1562,15 +1617,18 @@ function renderPro(){
 /* ---------- Premium subscription — $2.50 USD/month, 50/50, optional ----------
    Platform subscription (distinct from per-creator channel subscriptions).
    ALL amounts are in US dollars (USD) only — never BRL. The $2.50 is paid in
-   one real on-chain ETH transaction to the owner wallet; the ledger records
-   the 50/50 split ($1.25 owner / $1.25 creators pool) for accounting. The
-   creators pool is allocated by this subscriber's watch time. */
+   one real on-chain transaction to the owner wallet, in ETH or a stablecoin
+   (USDT, USDC or DAI) at the live CoinGecko price; the ledger records the
+   50/50 split ($1.25 owner / $1.25 creators pool) for accounting. The
+   creators pool is allocated by this subscriber's watch time. There is no
+   automatic charge: on-chain subscriptions are not native, so Premium never
+   renews by itself — the subscriber pays again each month. Crypto wallet is
+   the ONLY payment method: crypto wallet, nothing else. */
 var PREMIUM_PRICE_USD = 2.50;
 var PREMIUM_OWNER_USD = 1.25;
 var PREMIUM_POOL_USD = 1.25;
 function premiumSub(u){ u = u || me(); if (!u || !DB.premium) return null; return DB.premium[u.id] || null; }
 function isPremiumSubscriber(u){ var s = premiumSub(u); return !!(s && s.until && s.until > Date.now()); }
-function premiumEthAmount(){ return ethPrice.usd ? PREMIUM_PRICE_USD / ethPrice.usd : null; }
 /* Creators-pool breakdown for this subscriber: their $1.25 pool share split
    by watch time among the creators they watched since the subscription started. */
 function premiumPoolBreakdown(u){
@@ -1605,22 +1663,26 @@ function renderPremium(){
     '<div><div class="panel" style="margin-bottom:22px"><h2>Where your $2.50 goes — 50/50</h2>'+
     '<div class="stat-grid"><div class="stat-card"><b>$1.25</b><span>Platform owner (50%)</span></div><div class="stat-card"><b>$1.25</b><span>Creators pool (50%)</span></div></div>'+
     '<p style="line-height:1.6;font-size:14.5px">Every month, <b>$1.25</b> goes to the platform owner and <b>$1.25</b> goes to a creators pool. The pool is split among the creators <b>you actually watched</b>, in proportion to your watch time. Watch one creator all month and they get the whole $1.25; split your time and the pool splits with it.</p>'+
-    '<p class="kv">Payment: one real on-chain ETH transaction for the full $2.50 USD to the owner wallet (converted at the live CoinGecko ETH price). The $1.25 / $1.25 split is recorded in the revenue ledger for accounting; creator payouts from the pool are settled by the platform owner — see your Creator Studio revenue. The automatic on-chain RevenueSplitter contract is NOT deployed yet.</p></div>'+
+    '<p class="kv">Payment: one real on-chain transaction for the full $2.50 USD to the owner wallet — pay in ETH or a stablecoin (USDT, USDC or DAI) at the live CoinGecko price. Crypto wallet is the only payment method. The $1.25 / $1.25 split is recorded in the revenue ledger for accounting; creator payouts from the pool are settled by the platform owner — see your Creator Studio revenue. The automatic on-chain RevenueSplitter contract is NOT deployed yet. No auto-charge: on-chain subscriptions are not native, so Premium never renews by itself — pay again before it ends to stay Premium.</p></div>'+
     '<div class="panel"><h2>Subscribe</h2>'+
     (!u ? '<p class="kv">Log in first to subscribe to Premium.</p><button class="btn primary" onclick="openAuth(\'login\')">Log in</button>'
-    : active ? '<p class="kv"><b style="color:var(--accent)">Premium is active.</b><br>Active until: <b>'+new Date(s.until).toLocaleDateString()+'</b><br>Last payment: '+s.amountETH+' ETH ($'+s.amountUSD.toFixed(2)+' USD) · Tx: <a href="https://etherscan.io/tx/'+esc(s.txHash)+'" target="_blank" rel="noopener">Etherscan</a><br>There is no automatic charge — Premium does not renew by itself. Pay again before it ends to stay Premium.</p><button class="btn primary" id="premRenew">Renew for another month — $2.50</button> <button class="btn ghost" id="premEnd">End Premium now</button>'
-    : '<p class="kv" id="premPriceLine">Loading live ETH price…</p><div class="form-err" id="premErr"></div><button class="btn primary" id="premPay" disabled>Connect wallet &amp; pay $2.50</button> <button class="btn" disabled title="PayPal checkout is not connected yet">PayPal — coming soon</button><p class="hint" style="font-size:12px;color:var(--muted2);line-height:1.5;margin-top:10px">PayPal checkout coming — Business account setup in progress. The ETH option above works now and is a real on-chain payment.</p>')+
+    : active ? '<p class="kv"><b style="color:var(--accent)">Premium is active.</b><br>Active until: <b>'+new Date(s.until).toLocaleDateString()+'</b><br>Last payment: '+(s.amount||s.amountETH)+' '+(s.token||'ETH')+' ($'+s.amountUSD.toFixed(2)+' USD) · Tx: <a href="https://etherscan.io/tx/'+esc(s.txHash)+'" target="_blank" rel="noopener">Etherscan</a><br>There is no automatic charge — Premium does not renew by itself. Pay again before it ends to stay Premium.</p><div class="field"><label for="premToken">Renew with</label>'+tokenSelectHTML('premToken','ETH')+'</div><button class="btn primary" id="premRenew">Renew for another month — $2.50</button> <button class="btn ghost" id="premEnd">End Premium now</button>'
+    : '<p class="kv" id="premPriceLine">Loading live crypto prices…</p><div class="field"><label for="premToken">Pay with</label>'+tokenSelectHTML('premToken','ETH')+'</div><div class="form-err" id="premErr"></div><button class="btn primary" id="premPay" disabled>Connect wallet &amp; pay $2.50</button><p class="hint" style="font-size:12px;color:var(--muted2);line-height:1.5;margin-top:10px">Crypto wallet only — ETH or a stablecoin (USDT, USDC, DAI). One real on-chain transaction; your wallet asks you to confirm it.</p>')+
     '</div></div></div>'+
     (u ? '<div class="panel" style="margin-top:22px"><h2>Your $1.25 creators pool — this month</h2>'+(active ? (pool.length ? '<div class="tblwrap"><table class="tbl"><tr><th>Creator</th><th>Your watch time</th><th>Share of pool</th><th>From your $1.25</th></tr>'+pool.map(function(p){ return '<tr><td><b>'+esc(p.name)+'</b></td><td>'+fmtDur(p.seconds)+'</td><td>'+Math.round(p.share*100)+'%</td><td>$'+p.usd.toFixed(2)+'</td></tr>'; }).join('')+'</table></div><p class="kv">Based on your real watch time since '+new Date(s.startedAt).toLocaleDateString()+'. Totals always add up to $1.25.</p>' : '<p class="kv">No watch time yet this month — watch creators and your $1.25 pool share will be allocated here by watch time.</p>') : '<p class="kv">Subscribe to Premium and your $1.25 creators pool will be allocated here, by the watch time of the creators you watch.</p>')+'</div>' : '')+
-    '<p class="kv" style="margin-top:14px">Your subscription record lives in this browser only (local-first, like the rest of this MVP) — it is not synced to other devices. PayPal checkout is pending. The per-creator channel subscriptions in Subscriptions are separate and unchanged.</p>';
+    '<p class="kv" style="margin-top:14px">Your subscription record lives in this browser only (local-first, like the rest of this MVP) — it is not synced to other devices. Crypto wallet is the only payment method. The per-creator channel subscriptions in Subscriptions are separate and unchanged.</p>';
+  function updatePremPriceLine(){
+    var line = $('premPriceLine'); if (!line) return;
+    var sym = $('premToken') ? $('premToken').value : 'ETH';
+    var amt = usdToToken(PREMIUM_PRICE_USD, sym);
+    if (!amt){ line.textContent = 'Live price for '+sym+' is unavailable right now — try again in a moment.'; return; }
+    line.innerHTML = 'Price: <b>$2.50 USD / month</b> = <b>'+(sym==='ETH' ? amt.toFixed(6) : amt.toFixed(2))+' '+sym+'</b> at $'+tokenPrices[sym].toLocaleString()+' per '+sym+' (CoinGecko, as of '+tokenPrices.asOf.toLocaleString()+'). One transaction to the owner wallet.';
+    var pb = $('premPay'); if (pb) pb.disabled = false;
+  }
   var payBtn = $('premPay');
   if (payBtn){
-    fetchEthPrice().then(function(){
-      var amt = premiumEthAmount(); var line = $('premPriceLine');
-      if (!amt){ if (line) line.textContent = 'ETH price unavailable right now — USD totals paused, try again in a moment.'; return; }
-      if (line) line.innerHTML = 'Price: <b>$2.50 USD / month</b> = <b>'+amt.toFixed(6)+' ETH</b> at $'+ethPrice.usd.toLocaleString()+' per ETH (CoinGecko, as of '+ethPrice.asOf.toLocaleString()+'). One transaction to the owner wallet.';
-      payBtn.disabled = false;
-    });
+    fetchTokenPrices().then(updatePremPriceLine);
+    var tokSel = $('premToken'); if (tokSel) tokSel.onchange = updatePremPriceLine;
     payBtn.onclick = function(){ subscribePremium(false); };
   }
   var renewBtn = $('premRenew');
@@ -1633,14 +1695,17 @@ function subscribePremium(isRenewal){
   var err = $('premErr'); var btn = isRenewal ? $('premRenew') : $('premPay');
   if (err) err.style.display='none';
   if (btn){ btn.disabled = true; btn.textContent = 'Waiting for wallet…'; }
-  fetchEthPrice().then(function(){
-    var amt = premiumEthAmount();
-    if (!amt) throw new Error('ETH price unavailable right now — try again in a moment.');
-    return sendEth(OWNER_WALLET, amt).then(function(tx){
+  var sym = $('premToken') ? $('premToken').value : 'ETH';
+  fetchTokenPrices().then(function(){
+    var amt = usdToToken(PREMIUM_PRICE_USD, sym);
+    if (!amt) throw new Error('Live price for '+sym+' is unavailable right now — try again in a moment.');
+    if (!tokenPrices.ETH) throw new Error('Live ETH price is unavailable right now — try again in a moment.');
+    return payCrypto(OWNER_WALLET, sym, amt).then(function(tx){
+      var grossEth = ethEquivalentForUsd(PREMIUM_PRICE_USD);
       var s = DB.premium[u.id];
       var until = (s && s.until > Date.now()) ? s.until + 30*864e5 : Date.now() + 30*864e5;
-      DB.premium[u.id] = { txHash:tx, amountETH:amt, amountUSD:PREMIUM_PRICE_USD, startedAt:(s && s.startedAt) || Date.now(), until:until, ts:Date.now(), method:'eth' };
-      addLedger({ type:'premium', grossETH:amt, creatorId:null, payerId:u.id, txHash:tx, note:'Premium subscription $2.50 USD/month by @'+u.username+' — one on-chain payment to the owner wallet. Split for accounting: owner $1.25 USD (50%) / creators pool $1.25 USD (50%), allocated by this subscriber’s watch time.' });
+      DB.premium[u.id] = { txHash:tx, token:sym, amount:amt, amountETH:grossEth, amountUSD:PREMIUM_PRICE_USD, startedAt:(s && s.startedAt) || Date.now(), until:until, ts:Date.now(), method:'crypto' };
+      addLedger({ type:'premium', grossETH:grossEth||0, creatorId:null, payerId:u.id, txHash:tx, note:'Premium subscription $2.50 USD/month by @'+u.username+' — '+amt.toFixed(sym==='ETH'?6:2)+' '+sym+' paid in one on-chain transaction to the owner wallet. Split for accounting: owner $1.25 USD (50%) / creators pool $1.25 USD (50%), allocated by this subscriber’s watch time.' });
       save(); toast('Premium active until '+new Date(until).toLocaleDateString()+'.'); renderPremium(); renderChrome();
     });
   }).catch(function(e){
@@ -1666,29 +1731,29 @@ renderHome = function(){
   }
 };
 
-/* ---------- Payouts ---------- */
-var CURRENCIES = ['USD','EUR','BRL','GBP','JPY','CAD','AUD','INR','MXN','ARS','ZAR','NGN','KES','PHP','IDR'];
-var PAYOUT_REQS = { paypal:'Requires a PayPal merchant Client ID connected by the platform owner.', stripe:'Requires a Stripe publishable key (card payouts via Stripe Connect) connected by the platform owner.', pix:'Requires a Pix PSP / Pix key integration connected by the platform owner.' };
+/* ---------- Payouts — crypto wallet ONLY ----------
+   NexaStream pays creators only in crypto, on-chain, to a wallet address —
+   ETH or a stablecoin (USDT, USDC, DAI), any country. No fiat payment
+   provider, no card, no bank transfer. The wallet address below is the only
+   payout destination the platform stores. */
 function renderPayouts(){
   var el = $('payoutContent'); var u = me();
   if (!u){ el.innerHTML = '<div class="empty"><b>Log in to set up payouts</b></div>'; return; }
   var p = DB.payouts[u.id] || {};
-  el.innerHTML = '<h2 class="section-title">'+esc(t('payouts'))+'</h2><div class="panel" style="max-width:640px"><div class="form-ok" id="poOk"></div>'+
-    '<div class="field"><label for="poCountry">Country</label><input id="poCountry" placeholder="e.g. Brazil, United States, Japan…" value="'+esc(p.country||'')+'"></div>'+
-    '<div class="field"><label for="poCurrency">Payout currency</label><select id="poCurrency">'+CURRENCIES.map(function(c){ return '<option'+(p.currency===c?' selected':'')+'>'+c+'</option>'; }).join('')+'</select><div class="hint">Creators can be paid in their own country and currency. Crypto pays out on-chain today; local-currency conversion for other methods depends on the provider below.</div></div>'+
-    '<div class="field"><label>Payout method</label>'+
-    '<label class="radio-row"><input type="radio" name="poMethod" value="crypto"'+(p.method!=='paypal'&&p.method!=='pix'&&p.method!=='card'?' checked':'')+'><span><b>Crypto wallet — works now</b><br><span style="color:var(--muted);font-size:13px">Real on-chain payouts and tips to your wallet address, any country.</span></span></label>'+
-    '<label class="radio-row"><input type="radio" name="poMethod" value="paypal"'+(p.method==='paypal'?' checked':'')+'><span><b>PayPal — pending, provider not connected yet</b><br><span style="color:var(--muted);font-size:13px">'+PAYOUT_REQS.paypal+'</span></span></label>'+
-    '<label class="radio-row"><input type="radio" name="poMethod" value="pix"'+(p.method==='pix'?' checked':'')+'><span><b>Pix — pending, provider not connected yet</b><br><span style="color:var(--muted);font-size:13px">'+PAYOUT_REQS.pix+'</span></span></label>'+
-    '<label class="radio-row"><input type="radio" name="poMethod" value="card"'+(p.method==='card'?' checked':'')+'><span><b>Card / bank (Stripe) — pending, provider not connected yet</b><br><span style="color:var(--muted);font-size:13px">'+PAYOUT_REQS.stripe+'</span></span></label></div>'+
-    '<div class="field"><label for="poDest">Destination (wallet address, PayPal email, Pix key, or bank/card reference)</label><input id="poDest" value="'+esc(p.destination||'')+'" placeholder="0x… / email / pix key"></div>'+
-    '<button class="btn primary" id="poSave">Save payout settings</button>'+
-    (p.method ? '<p class="kv" style="margin-top:14px">Saved: <b>'+esc(p.method)+'</b> · '+esc(p.currency||'USD')+' · '+esc(p.country||'')+'<br>Status: '+(p.method==='crypto' ? '<b style="color:var(--accent)">Ready — crypto payouts work now.</b>' : '<b style="color:var(--warn)">Pending — provider not connected yet.</b> '+(p.method==='paypal'?PAYOUT_REQS.paypal:p.method==='pix'?PAYOUT_REQS.pix:PAYOUT_REQS.stripe))+'</p>' : '')+
+  var destOk = /^0x[0-9a-fA-F]{40}$/.test(p.destination||'');
+  el.innerHTML = '<h2 class="section-title">'+esc(t('payouts'))+'</h2><div class="panel" style="max-width:640px"><div class="form-ok" id="poOk"></div><div class="form-err" id="poErr"></div>'+
+    '<p style="line-height:1.6;font-size:14.5px"><b>Crypto wallet — the only payout method.</b><br>Real on-chain payouts and tips to your wallet address, in ETH or a stablecoin (USDT, USDC, DAI), any country. No fiat payment provider, no card or bank payouts — this platform pays in crypto only.</p>'+
+    '<div class="field"><label for="poCountry">Country (for your records)</label><input id="poCountry" placeholder="e.g. Brazil, United States, Japan…" value="'+esc(p.country||'')+'"></div>'+
+    '<div class="field"><label for="poDest">Payout wallet address (Ethereum, 0x…)</label><input id="poDest" value="'+esc(p.destination||'')+'" placeholder="0x…" autocapitalize="none" spellcheck="false"><div class="hint">Your 50% creator share is sent on-chain to this address. Only Ethereum wallet addresses are accepted — BTC, SOL and other non-Ethereum addresses cannot receive from an Ethereum wallet.</div></div>'+
+    '<button class="btn primary" id="poSave">Save payout wallet</button>'+
+    (p.destination ? '<p class="kv" style="margin-top:14px">Saved wallet: <span class="mono">'+esc(p.destination)+'</span> · '+esc(p.country||'')+'<br>Status: '+(destOk ? '<b style="color:var(--accent)">Ready — crypto payouts work now.</b>' : '<b style="color:var(--warn)">Not a valid wallet address — tips and payouts will go to the platform owner wallet until you save a valid 0x address.</b>')+'</p>' : '')+
     '</div>';
   $('poSave').onclick = function(){
-    var m = document.querySelector('input[name="poMethod"]:checked');
-    DB.payouts[u.id] = { country:$('poCountry').value.trim(), currency:$('poCurrency').value, method:m?m.value:'crypto', destination:$('poDest').value.trim(), updatedAt:Date.now() };
-    save(); var ok = $('poOk'); ok.textContent='Payout settings saved.'; ok.style.display='block'; renderPayouts();
+    var err = $('poErr'); err.style.display='none';
+    var dest = $('poDest').value.trim();
+    if (!/^0x[0-9a-fA-F]{40}$/.test(dest)){ err.textContent='Enter a valid Ethereum wallet address (0x followed by 40 hex characters).'; err.style.display='block'; return; }
+    DB.payouts[u.id] = { country:$('poCountry').value.trim(), currency:'USD', method:'crypto', destination:dest, updatedAt:Date.now() };
+    save(); var ok = $('poOk'); ok.textContent='Payout wallet saved.'; ok.style.display='block'; renderPayouts();
   };
 }
 
@@ -1920,16 +1985,21 @@ renderWatch = function(id){
   if (actions && v.source==='local'){
     var tipWrap = document.createElement('span');
     tipWrap.style.cssText = 'display:inline-flex;gap:6px;align-items:center';
-    tipWrap.innerHTML = '<input id="tipAmt" type="number" step="0.001" min="0.001" value="0.002" style="width:92px;background:var(--panel);border:1px solid var(--line);border-radius:99px;color:var(--text);padding:7px 10px;font-size:13px" aria-label="Tip amount in ETH"><button class="pill" id="tipBtn" type="button">Tip ETH (50/50 ledger)</button>';
+    tipWrap.innerHTML = '<input id="tipAmt" type="number" step="0.001" min="0.001" value="0.002" style="width:82px;background:var(--panel);border:1px solid var(--line);border-radius:99px;color:var(--text);padding:7px 10px;font-size:13px" aria-label="Tip amount">'+tokenSelectHTML('tipToken','ETH')+'<button class="pill" id="tipBtn" type="button">Tip crypto (50/50 ledger)</button>';
     actions.appendChild(tipWrap);
     $('tipBtn').onclick = function(){
       if (!requireAuth()) return;
-      var amt = parseFloat($('tipAmt').value); if (!amt || amt<=0){ toast('Enter a tip amount in ETH.'); return; }
+      var amt = parseFloat($('tipAmt').value); if (!amt || amt<=0){ toast('Enter a tip amount.'); return; }
+      var sym = $('tipToken') ? $('tipToken').value : 'ETH';
       var payout = DB.payouts[v.ownerId];
-      var to = (payout && payout.method==='crypto' && /^0x[0-9a-fA-F]{40}$/.test(payout.destination||'')) ? payout.destination : OWNER_WALLET;
-      sendEth(to, amt).then(function(tx){
-        addLedger({ type:'tip', grossETH:amt, creatorId:v.ownerId, payerId:me().id, txHash:tx, note:'Tip on “'+v.title+'” sent on-chain to '+(to===OWNER_WALLET?'owner wallet (creator payout wallet not set)':'creator payout wallet')+'. Ledger split: creator 50% / owner 50%.' });
-        notify(v.ownerId, 'tip', 'You received a tip of '+amt+' ETH on “'+v.title+'”.', v.id);
+      var to = (payout && /^0x[0-9a-fA-F]{40}$/.test(payout.destination||'')) ? payout.destination : OWNER_WALLET;
+      fetchTokenPrices().then(function(){
+        if (sym !== 'ETH' && (!tokenPrices[sym] || !tokenPrices.ETH)) throw new Error('Live price for '+sym+' is unavailable right now — try again in a moment.');
+        return payCrypto(to, sym, amt);
+      }).then(function(tx){
+        var grossEth = sym==='ETH' ? amt : ethEquivalentForUsd(amt * tokenPrices[sym]);
+        addLedger({ type:'tip', grossETH:grossEth||0, creatorId:v.ownerId, payerId:me().id, txHash:tx, note:'Tip of '+amt+' '+sym+' on “'+v.title+'” sent on-chain to '+(to===OWNER_WALLET?'owner wallet (creator payout wallet not set)':'creator payout wallet')+'. Ledger split: creator 50% / owner 50%. Only Ethereum-chain tokens can be sent from an Ethereum wallet.' });
+        notify(v.ownerId, 'tip', 'You received a tip of '+amt+' '+sym+' on “'+v.title+'”.', v.id);
         toast('Tip sent. Tx: '+tx); renderStudio && null;
       }).catch(function(e){ toast((e && e.message) || 'Tip cancelled.'); });
     };
@@ -3005,9 +3075,26 @@ function bcSendEth(to, amountStr){
     return hash;
   });
 }
+function bcSendToken(to, symbol, amountStr){
+  var tok = TOKENS[symbol];
+  if (!tok || !tok.contract) return Promise.reject(new Error('Unknown token: ' + symbol));
+  if (!BC.injected) return Promise.reject(new Error('Connect your wallet first.'));
+  if (!window.ethereum) return Promise.reject(new Error('No injected wallet found.'));
+  if (!bcIsValidAddress(to)) return Promise.reject(new Error('Destination address is invalid, or its EIP-55 checksum is wrong. Nothing was sent.'));
+  var units = bcParseUnits(amountStr, tok.decimals);
+  if (units === null || units <= 0n) return Promise.reject(new Error('Enter a valid '+symbol+' amount: a positive number with up to '+tok.decimals+' decimals. Nothing was sent.'));
+  var toC = eip55(to.toLowerCase());
+  var data = '0xa9059cbb' + toC.slice(2).toLowerCase().padStart(64, '0') + units.toString(16).padStart(64, '0');
+  return window.ethereum.request({ method:'eth_sendTransaction', params:[{ from: BC.injected.address, to: tok.contract, value: '0x0', data: data }] }).then(function(hash){
+    DB.ethTxs.push({ hash: hash, from: BC.injected.address, to: toC, amount: amountStr, token: symbol, chainId: BC.injected.chainId, ts: Date.now() });
+    save();
+    bcRefreshInjected().catch(function(){});
+    return hash;
+  });
+}
 function bcAllMainnetTxs(){
   var seen = {}, out = [];
-  DB.ethTxs.forEach(function(t){ if (t.hash && !seen[t.hash]){ seen[t.hash] = 1; out.push({ hash: t.hash, from: t.from, to: t.to, amount: t.amount, chainId: t.chainId || 1, ts: t.ts, kind: 'ETH transfer — Wallet' }); } });
+  DB.ethTxs.forEach(function(t){ if (t.hash && !seen[t.hash]){ seen[t.hash] = 1; out.push({ hash: t.hash, from: t.from, to: t.to, amount: t.amount, token: t.token || 'ETH', chainId: t.chainId || 1, ts: t.ts, kind: (t.token && t.token !== 'ETH' ? t.token + ' transfer — Wallet' : 'ETH transfer — Wallet') }); } });
   DB.ledger.forEach(function(l){ if (l.txHash && !seen[l.txHash]){ seen[l.txHash] = 1; out.push({ hash: l.txHash, from: null, to: null, amount: l.grossETH, chainId: 1, ts: l.ts, kind: 'ETH — ' + l.type }); } });
   if (DB.pro) Object.keys(DB.pro).forEach(function(k){ var p = DB.pro[k]; if (p && p.txHash && !seen[p.txHash]){ seen[p.txHash] = 1; out.push({ hash: p.txHash, from: null, to: null, amount: p.amountETH, chainId: 1, ts: p.ts, kind: 'ETH — Pro payment' }); } });
   return out.sort(function(a, b){ return b.ts - a.ts; });
@@ -3088,6 +3175,44 @@ function bcTxLine(tx){
   return esc(tx.type || 'tx');
 }
 
+/* ---------- Crypto prices — top 1,000 by market cap (CoinGecko) ----------
+   No top-1,000 list existed in this file before; this view adds one, fed by
+   the CoinGecko free public API (coins/markets, 250 per page x 4 pages).
+   It is labelled as CoinGecko data — never as CoinMarketCap. CoinMarketCap's
+   own feed needs a paid API key the owner has not provided. Stablecoins
+   (USDT, USDC, DAI...) are part of the top 1,000 by market cap, so they
+   appear in the ranking. */
+var cryptoListCache = { data:null, asOf:null };
+function renderCrypto(){
+  var el = $('cryptoContent'); if (!el) return;
+  el.innerHTML = '<h2 class="section-title">Crypto — top 1,000 by market cap</h2>' +
+    '<div class="panel"><p style="line-height:1.6;font-size:14.5px">Prices from <b>CoinGecko</b> (free public API), refreshed on demand. This is <b>not</b> CoinMarketCap data: the CoinMarketCap feed activates when the platform owner adds a CoinMarketCap API key. Stablecoins such as USDT, USDC and DAI are included in the top 1,000 by market cap. All prices in USD.</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn primary small" id="cxRefresh">Refresh prices</button><span id="cxAsOf" style="font-size:13px;color:var(--muted);align-self:center">' + (cryptoListCache.asOf ? 'As of ' + cryptoListCache.asOf.toLocaleString() : 'Not loaded yet.') + '</span></div>' +
+    '<div id="cxTable"><p class="kv">Loading top 1,000 coins from CoinGecko…</p></div></div>';
+  function draw(){
+    var tb = $('cxTable'); if (!tb) return;
+    var d = cryptoListCache.data;
+    if (!d){ tb.innerHTML = '<p class="kv">Could not load prices from CoinGecko right now — check your connection and press Refresh. Nothing is faked here: no prices are shown until the live API answers.</p>'; return; }
+    tb.innerHTML = '<div class="tblwrap"><table class="tbl"><tr><th>#</th><th>Coin</th><th>Price (USD)</th><th>24h</th><th>Market cap</th></tr>' + d.map(function(c){
+      var chg = (c.price_change_percentage_24h === null || c.price_change_percentage_24h === undefined) ? '—' : (c.price_change_percentage_24h >= 0 ? '+' : '') + c.price_change_percentage_24h.toFixed(2) + '%';
+      return '<tr><td>' + c.market_cap_rank + '</td><td><b>' + esc(c.name) + '</b> <span style="color:var(--muted);font-size:12px">' + esc((c.symbol || '').toUpperCase()) + '</span></td><td>$' + (c.current_price === null ? '—' : c.current_price.toLocaleString(undefined, { maximumFractionDigits: c.current_price < 1 ? 6 : 2 })) + '</td><td style="color:' + (c.price_change_percentage_24h >= 0 ? 'var(--accent)' : 'var(--danger)') + '">' + chg + '</td><td>$' + (c.market_cap === null ? '—' : c.market_cap.toLocaleString()) + '</td></tr>';
+    }).join('') + '</table></div><p class="kv">Showing ' + d.length + ' coins, ranked by market cap. Source: CoinGecko.</p>';
+  }
+  function load(){
+    var tb = $('cxTable'); if (tb) tb.innerHTML = '<p class="kv">Loading top 1,000 coins from CoinGecko…</p>';
+    var pages = [1,2,3,4].map(function(p){ return fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=' + p).then(function(r){ if (!r.ok) throw new Error('CoinGecko HTTP ' + r.status); return r.json(); }); });
+    Promise.all(pages).then(function(all){
+      var flat = []; all.forEach(function(page){ if (Array.isArray(page)) flat = flat.concat(page); });
+      flat.sort(function(a,b){ return (a.market_cap_rank||99999) - (b.market_cap_rank||99999); });
+      cryptoListCache = { data: flat.slice(0, 1000), asOf: new Date() };
+      var ao = $('cxAsOf'); if (ao) ao.textContent = 'As of ' + cryptoListCache.asOf.toLocaleString();
+      draw();
+    }).catch(function(){ cryptoListCache.data = null; draw(); });
+  }
+  $('cxRefresh').onclick = load;
+  if (cryptoListCache.data){ draw(); } else { load(); }
+}
+
 /* ---------- Wallet view ---------- */
 function renderWallet(){
   var el = $('walletContent'); if (!el) return;
@@ -3104,10 +3229,11 @@ function renderWallet(){
   (inj ?
     '<div class="kv" style="margin-bottom:12px"><b>Address:</b> <span class="mono">' + esc(inj.address) + '</span><br><b>Balance:</b> ' + weiToEthStr(inj.wei) + ' ETH <span style="color:var(--muted)">(live from public RPC)</span><br><b>Network:</b> ' + (inj.chainId === 1 ? 'Ethereum Mainnet (chain 1)' : inj.chainId === 11155111 ? 'Sepolia testnet (chain 11155111)' : 'Chain ID ' + inj.chainId) + '</div>' +
     '<div class="form-err" id="ethErr"></div><div class="form-ok" id="ethOk"></div>' +
-    '<div class="two-col" style="gap:14px"><div class="field"><label for="ethTo">Send ETH to (address)</label><input id="ethTo" placeholder="0x…" autocapitalize="none" spellcheck="false"></div>' +
-    '<div class="field"><label for="ethAmt">Amount (ETH)</label><input id="ethAmt" type="number" step="0.0001" min="0" placeholder="0.001"></div></div>' +
-    '<p class="hint" style="font-size:12px;color:var(--muted2);line-height:1.5;margin:0 0 10px">The address checksum (EIP-55) and the amount are validated here before anything is signed, and your wallet still asks you to confirm. This sends <b>real ETH</b>.</p>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="ethSend">Send ETH</button><button class="btn" id="ethRefresh">Refresh balance</button><button class="btn ghost" id="ethDisconnect">Disconnect</button></div><div id="ethResult" style="margin-top:10px"></div>'
+    '<div class="two-col" style="gap:14px"><div class="field"><label for="ethTo">Send crypto to (address)</label><input id="ethTo" placeholder="0x…" autocapitalize="none" spellcheck="false"></div>' +
+    '<div class="field"><label for="ethAmt">Amount</label><input id="ethAmt" type="number" step="0.0001" min="0" placeholder="0.001"></div></div>' +
+    '<div class="field"><label for="ethToken">Token (Ethereum Mainnet)</label>'+tokenSelectHTML('ethToken','ETH')+'<div class="hint">ETH or an ERC-20 stablecoin (USDT, USDC, DAI). Only Ethereum-chain tokens can be sent from an Ethereum wallet — BTC, SOL and other non-Ethereum coins are not sent from here.</div></div>' +
+    '<p class="hint" style="font-size:12px;color:var(--muted2);line-height:1.5;margin:0 0 10px">The address checksum (EIP-55) and the amount are validated here before anything is signed, and your wallet still asks you to confirm. This sends <b>real crypto</b>.</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="ethSend">Send crypto</button><button class="btn" id="ethRefresh">Refresh balance</button><button class="btn ghost" id="ethDisconnect">Disconnect</button></div><div id="ethResult" style="margin-top:10px"></div>'
   :
     '<div class="form-err" id="injErr"></div><button class="btn primary" id="injConnect">Connect wallet</button>' +
     (window.ethereum ? '' : '<p class="kv" style="margin-top:10px">No injected wallet was detected in this browser. On a phone, open this page inside MetaMask\u2019s browser (or another Web3 wallet); on desktop, install a wallet extension. The app wallet below works everywhere with no extension.</p>')
@@ -3152,10 +3278,12 @@ function renderWallet(){
   var es = $('ethSend'); if (es) es.onclick = function(){
     var err = $('ethErr'), ok = $('ethOk'); err.style.display = 'none'; ok.style.display = 'none';
     es.disabled = true; es.textContent = 'Waiting for wallet confirmation…';
-    bcSendEth($('ethTo').value.trim(), $('ethAmt').value).then(function(hash){
+    var sym = $('ethToken') ? $('ethToken').value : 'ETH';
+    var sendP = sym === 'ETH' ? bcSendEth($('ethTo').value.trim(), $('ethAmt').value) : bcSendToken($('ethTo').value.trim(), sym, $('ethAmt').value);
+    sendP.then(function(hash){
       $('ethResult').innerHTML = '<div class="hash-box">Transaction submitted: <span class="mono">' + esc(hash) + '</span><br><a href="' + bcEtherscanBase(BC.injected.chainId) + '/tx/' + esc(hash) + '" target="_blank" rel="noopener">View on Etherscan</a> · also listed in the Explorer.</div>';
-      es.disabled = false; es.textContent = 'Send ETH';
-    }).catch(function(e){ err.textContent = (e && e.message) || 'Transaction cancelled.'; err.style.display = 'block'; es.disabled = false; es.textContent = 'Send ETH'; });
+      es.disabled = false; es.textContent = 'Send crypto';
+    }).catch(function(e){ err.textContent = (e && e.message) || 'Transaction cancelled.'; err.style.display = 'block'; es.disabled = false; es.textContent = 'Send crypto'; });
   };
   /* B handlers */
   var cc = $('cwCreate'); if (cc) cc.onclick = function(){
@@ -3221,11 +3349,11 @@ function renderExplorer(){
     '<div class="kv" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;margin-top:5px">block hash ' + esc(x.block.hash) + '</div></div>';
   }).join('') : '<div class="empty"><b>No transactions yet</b>' + (q ? 'Nothing on the test chain matches this search.' : 'Claim test NST from the faucet or send an NST transfer in the Wallet — real blocks will appear here.') + '</div>') +
   '<h2 class="section-title" style="margin-top:28px">Ethereum Mainnet transactions <span class="tag remote" style="background:#2b3a12;color:var(--accent);border-radius:6px;padding:2px 8px;font-size:11px;font-weight:800">Real</span></h2>' +
-  '<p class="kv" style="margin-bottom:12px">Real on-chain transactions made from this device (wallet sends, tips, Pro payments). Every hash links to Etherscan — nothing here is invented; if no real ETH transaction was ever sent, this list is empty.</p>' +
+  '<p class="kv" style="margin-bottom:12px">Real on-chain transactions made from this device (wallet sends, tips, Pro payments). Every hash links to Etherscan — nothing here is invented; if no real crypto transaction was ever sent, this list is empty.</p>' +
   (mainTxs.length ? mainTxs.map(function(t){
-    return '<div class="block-card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:5px"><b>' + esc(t.kind) + '</b><span style="color:var(--muted);font-size:13px">' + new Date(t.ts).toLocaleString() + (t.amount !== null && t.amount !== undefined ? ' · ' + esc(String(t.amount)) + ' ETH' : '') + '</span></div>' +
+    return '<div class="block-card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:5px"><b>' + esc(t.kind) + '</b><span style="color:var(--muted);font-size:13px">' + new Date(t.ts).toLocaleString() + (t.amount !== null && t.amount !== undefined ? ' · ' + esc(String(t.amount)) + ' ' + esc(t.token || 'ETH') : '') + '</span></div>' +
     '<div class="kv" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px">tx <a href="' + bcEtherscanBase(t.chainId) + '/tx/' + esc(t.hash) + '" target="_blank" rel="noopener">' + esc(t.hash) + '</a>' + (t.from ? '<br>from ' + esc(t.from) : '') + (t.to ? '<br>to&nbsp;&nbsp; ' + esc(t.to) : '') + '</div></div>';
-  }).join('') : '<div class="empty"><b>No Mainnet transactions yet</b>Send real ETH from the Wallet (or tip a creator / buy Pro with a wallet) and the real transaction hash will appear here with its Etherscan link.</div>');
+  }).join('') : '<div class="empty"><b>No Mainnet transactions yet</b>Send real crypto from the Wallet (or tip a creator / buy Pro with a wallet) and the real transaction hash will appear here with its Etherscan link.</div>');
   bcBindTabs(el);
   var si = $('expSearch');
   si.addEventListener('input', function(){ BC.explorerQuery = this.value.trim(); var pos = this.selectionStart; renderExplorer(); var n = $('expSearch'); n.focus(); try { n.setSelectionRange(pos, pos); } catch(e){} });
