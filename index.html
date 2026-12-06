@@ -86,7 +86,7 @@ a{color:var(--accent)}
 
 /* ---------- Watch ---------- */
 .watch-layout{display:grid;grid-template-columns:1fr 340px;gap:26px;align-items:start}
-.player-wrap{background:#000;border-radius:var(--radius);overflow:hidden}
+.player-wrap{background:#000;border-radius:var(--radius);overflow:hidden;position:relative}
 .player-wrap video{width:100%;max-height:72vh;display:block;background:#000}
 .watch h1{font-size:21px;line-height:1.3;margin:16px 0 8px;letter-spacing:-.01em}
 .watch-stats{color:var(--muted);font-size:13.5px;display:flex;gap:14px;flex-wrap:wrap}
@@ -203,6 +203,22 @@ a{color:var(--accent)}
 .live-preview{width:100%;background:#000;border-radius:var(--radius);aspect-ratio:16/9;object-fit:cover}
 .chatbox{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6}
 .adslot{border:1px dashed #3a3a52;border-radius:10px;padding:10px 12px;color:var(--muted2);font-size:12px;margin-top:12px;min-height:44px}
+/* In-video ad break overlay: label, countdown, skip, unmute, promo cards */
+.ad-overlay{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:space-between;background:rgba(0,0,0,.28);color:#fff}
+.ad-overlay .ad-media{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:1}
+.ad-topbar{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:10px}
+.ad-label{background:rgba(0,0,0,.85);color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:4px 10px;letter-spacing:.02em;white-space:nowrap}
+.ad-count{background:rgba(0,0,0,.85);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:4px 10px;white-space:nowrap}
+.ad-actions{position:relative;z-index:3;display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:10px;flex-wrap:wrap}
+.ad-skip,.ad-unmute{border:0;border-radius:99px;font-weight:800;font-size:13px;padding:9px 16px;cursor:pointer;font-family:inherit}
+.ad-skip{background:#fff;color:#111}
+.ad-unmute{background:var(--accent);color:#0a0a0f}
+.ad-visit{background:rgba(0,0,0,.85);color:#fff;font-size:12.5px;font-weight:700;border-radius:99px;padding:9px 14px;text-decoration:none}
+.ad-card{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#171728,#0a0a11);padding:22px;text-align:center}
+.ad-card-inner{max-width:430px}
+.ad-card h3{margin:12px 0 8px;font-size:21px;line-height:1.3}
+.ad-card p{margin:0 0 16px;color:#c9c9d8;font-size:14px;line-height:1.55}
+.ad-house-tag{display:inline-block;background:#2b3a12;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:6px;padding:4px 9px}
 .pro-badge{background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;letter-spacing:.04em;vertical-align:middle}
 .net-dot{width:11px;height:11px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 0 4px rgba(184,241,53,.15)}
 .net-dot.off{background:#5a5a6e;box-shadow:none}
@@ -220,6 +236,31 @@ a{color:var(--accent)}
 .badge-fail{background:#2a1010;color:#ff9db1;border:1px solid #5a2b2b;font-size:11px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:3px 9px;display:inline-block;white-space:nowrap}
 .seed-toggle{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
 .seed-toggle input{width:18px;height:18px;accent-color:var(--accent)}
+
+/* ---------- Sign-in hub & login providers ---------- */
+.or-divider{display:flex;align-items:center;gap:12px;margin:20px 0 12px;color:var(--muted2);font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.or-divider:before,.or-divider:after{content:"";flex:1;height:1px;background:var(--line)}
+.method-btn{width:100%;display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 14px;font-weight:700;font-size:14.5px;text-align:left;margin-bottom:8px}
+.method-btn:hover:not(:disabled){border-color:#3a3a52}
+.method-btn:disabled{opacity:.5;cursor:not-allowed}
+.method-btn .m-ico{width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--accent)}
+.method-btn .m-note{display:block;font-size:11.5px;color:var(--warn);font-weight:600;margin-top:2px;line-height:1.4}
+.method-btn .m-note.ok{color:var(--accent)}
+.method-btn .grow{flex:1;min-width:0}
+.auth-status{font-size:13.5px;line-height:1.55;border-radius:10px;padding:10px 12px;margin:10px 0;display:none;text-align:left}
+.auth-status.show{display:block}
+.auth-status.err{background:#2a1010;color:#ff9db1;border:1px solid #5a2b2b}
+.auth-status.ok{background:#16240a;color:var(--accent);border:1px solid #3c5a16}
+.auth-status.info{background:var(--bg2);color:var(--muted);border:1px solid var(--line)}
+.bigcode{font-size:30px;font-weight:800;letter-spacing:.22em;text-align:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 10px;margin:10px 0;font-family:ui-monospace,Menlo,Consolas,monospace}
+.prov-row{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:flex-start;flex-wrap:wrap}
+.prov-row:last-child{border-bottom:0}
+.prov-row .grow{flex:1;min-width:230px}
+.prov-row b{font-size:15px}
+.prov-row p{color:var(--muted);font-size:13px;line-height:1.55;margin:5px 0 0}
+.prov-row code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;word-break:break-all}
+.prov-fields{flex:1 1 300px;min-width:240px}
+.prov-fields .field{margin-bottom:10px}
 
 /* ---------- Android app download ---------- */
 .app-dl{margin:16px 4px 0;padding:14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
@@ -292,6 +333,7 @@ a{color:var(--accent)}
     <button class="navitem" data-nav="notifications"></button>
     <button class="navitem" data-nav="channel"></button>
     <button class="navitem" data-nav="moderation"></button>
+    <button class="navitem" data-nav="providers"></button>
     <button class="navitem" data-nav="profile"></button>
     <div class="app-dl"><h3>Get the Android app</h3><p>Prefer the native app? Watch and publish on Android.</p><a class="btn primary small" style="width:100%" href="nexastream-app.apk" download>Download the NexaStream Android app (APK)</a></div>
     <div class="side-foot"><div id="sideAuth"></div><p class="local-note">Local-first MVP — accounts, videos and moderation live in this browser; server sync is the next phase.</p></div>
@@ -341,6 +383,9 @@ a{color:var(--accent)}
 
     <!-- MODERATION -->
     <section class="view" id="view-moderation"><div id="modContent"></div></section>
+
+    <!-- LOGIN PROVIDERS (owner settings) -->
+    <section class="view" id="view-providers"><div id="providersContent"></div></section>
 
     <!-- STUDIO (Phase 2) -->
     <section class="view" id="view-studio"><div id="studioContent"></div></section>
@@ -404,8 +449,10 @@ a{color:var(--accent)}
       <button class="btn primary" style="width:100%" type="submit" id="authSubmit">Sign up</button>
     </form>
     <p class="switch"><span id="authSwitchText">Already have an account?</span> <button id="authSwitch" type="button">Log in</button></p>
-    <button class="btn" id="googleBtn" disabled style="width:100%;margin-top:10px;opacity:.55">Continue with Google — pending</button>
-    <p style="font-size:12px;color:var(--muted2);line-height:1.5;margin:8px 0 0">Google sign-in needs a Google Cloud OAuth Client ID configured for this app. Until that is provided, this button stays disabled and no Google login is faked.</p>
+    <div class="or-divider"><span>or continue with</span></div>
+    <div id="authMethods" style="text-align:left"></div>
+    <div class="auth-status" id="authStatus"></div>
+    <div id="authFlowBox" style="text-align:left"></div>
     <p class="switch"><button id="forgotBtn" type="button" style="color:var(--accent)">Forgot password? Recover account</button></p>
     <div id="recoveryBox" class="hidden" style="margin-top:12px;text-align:left">
       <div class="form-err" id="recErr"></div><div class="form-ok" id="recOk"></div>
@@ -619,9 +666,10 @@ var ICONS = {
   mainnet:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>',
   developers:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>',
   marketplace:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7l1.5-4h13L20 7M4 7h16v3a2.5 2.5 0 01-5 0 2.5 2.5 0 01-5 0 2.5 2.5 0 01-5 0A2.5 2.5 0 014 7z"/><path d="M5 13v8h14v-8"/></svg>',
-  ecosystem:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5 5l2.8 2.8M16.2 16.2L19 19M19 5l-2.8 2.8M7.8 16.2L5 19"/></svg>'
+  ecosystem:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5 5l2.8 2.8M16.2 16.2L19 19M19 5l-2.8 2.8M7.8 16.2L5 19"/></svg>',
+  providers:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3m-3.5 1.5L19 7m-6-1l2.5 2.5"/></svg>'
 };
-var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['wallet','Wallet'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['profile','Profile'] ];
+var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['wallet','Wallet'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['providers','Login providers'], ['profile','Profile'] ];
 var currentView = 'home', currentWatchId = null, currentChannelId = null, activeCategory = 'All', searchQuery = '';
 
 function openReportsCount(){ return DB.reports.filter(function(r){ return r.status === 'open'; }).length; }
@@ -635,12 +683,12 @@ function renderChrome(){
   document.querySelectorAll('[data-nav]').forEach(function(b){ /* sidebar buttons replaced below */ });
   var sidebarBtns = document.querySelectorAll('.sidebar [data-nav]');
   /* rebuild sidebar nav in place */
-  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', wallet:'Wallet', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', profile:'Profile' };
-  var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, wallet:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, mainnet:ICONS.mainnet, developers:ICONS.developers, marketplace:ICONS.marketplace, ecosystem:ICONS.ecosystem, creatorplan:ICONS.creatorplan, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, profile:ICONS.profile };
+  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', wallet:'Wallet', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', providers:'Login providers', profile:'Profile' };
+  var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, wallet:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, mainnet:ICONS.mainnet, developers:ICONS.developers, marketplace:ICONS.marketplace, ecosystem:ICONS.ecosystem, creatorplan:ICONS.creatorplan, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, providers:ICONS.lock, profile:ICONS.profile };
   sidebarBtns.forEach(function(b){
     var k = b.getAttribute('data-nav');
     b.innerHTML = icons[k] + '<span>' + labels[k] + '</span>' + (k==='moderation' && openReportsCount() ? '<span class="badge">'+openReportsCount()+'</span>' : '');
-    b.style.display = (k === 'moderation' && !isAdmin(u)) ? 'none' : '';
+    b.style.display = ((k === 'moderation' || k === 'providers') && !isAdmin(u)) ? 'none' : '';
     b.classList.toggle('active', currentView === k);
   });
   var shortLabels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subs', studio:'Studio', pro:'Pro', live:'Live', network:'Network', blockchain:'Chain', wallet:'Wallet', mainnet:'Mainnet', marketplace:'Market', notifications:'Alerts', profile:'Profile' };
@@ -667,11 +715,12 @@ function bindChrome(){
 function go(view, arg){
   if (view === 'upload' && !requireAuth()) return;
   if (view === 'moderation' && !isAdmin(me())) { toast('The moderation panel is only visible to the owner/admin account.'); return; }
+  if (view === 'providers' && !isAdmin(me())) { toast('Login provider settings are only visible to the owner/admin account.'); return; }
   currentView = view;
   if (view === 'watch') currentWatchId = arg;
   if (view === 'channelpage') currentChannelId = arg;
   document.querySelectorAll('.view').forEach(function(s){ s.classList.remove('active'); });
-  var map = { home:'view-home', shorts:'view-shorts', watch:'view-watch', channelpage:'view-channelpage', subscriptions:'view-subscriptions', channel:'view-channel', upload:'view-upload', profile:'view-profile', moderation:'view-moderation', studio:'view-studio', pro:'view-pro', payouts:'view-payouts', notifications:'view-notifications', live:'view-live', network:'view-network', blockchain:'view-blockchain', wallet:'view-wallet', explorer:'view-explorer', security:'view-security', mainnet:'view-mainnet', developers:'view-developers', marketplace:'view-marketplace', ecosystem:'view-ecosystem', creatorplan:'view-creatorplan' };
+  var map = { home:'view-home', shorts:'view-shorts', watch:'view-watch', channelpage:'view-channelpage', subscriptions:'view-subscriptions', channel:'view-channel', upload:'view-upload', profile:'view-profile', moderation:'view-moderation', providers:'view-providers', studio:'view-studio', pro:'view-pro', payouts:'view-payouts', notifications:'view-notifications', live:'view-live', network:'view-network', blockchain:'view-blockchain', wallet:'view-wallet', explorer:'view-explorer', security:'view-security', mainnet:'view-mainnet', developers:'view-developers', marketplace:'view-marketplace', ecosystem:'view-ecosystem', creatorplan:'view-creatorplan' };
   $(map[view]).classList.add('active');
   pauseAllVideos();
   renderChrome();
@@ -684,6 +733,7 @@ function go(view, arg){
   if (view==='upload') renderUpload();
   if (view==='profile') renderProfile();
   if (view==='moderation') renderModeration();
+  if (view==='providers' && typeof renderProviders==='function') renderProviders();
   if (view==='studio') renderStudio();
   if (view==='pro') renderPro();
   if (view==='payouts') renderPayouts();
@@ -714,10 +764,10 @@ function toggleLike(videoId){
 }
 function shareVideo(v){
   var link = 'https://nexastream.org/watch?v=' + encodeURIComponent(v.id);
-  var data = { title: v.title, text: v.title + ' — on NexaStream', url: link };
-  if (navigator.share) { navigator.share(data).catch(function(){}); }
-  else if (navigator.clipboard) { navigator.clipboard.writeText(link).then(function(){ toast('Link copied: ' + link); }, function(){ toast(link); }); }
-  else toast(link);
+  $('sheetContent').innerHTML = '<h2 style="margin:0 0 4px;font-size:18px">Share this video</h2><p class="sub" style="color:var(--muted);font-size:13.5px;margin:0 0 16px;line-height:1.55">This is the public watch link for “'+esc(v.title)+'” on nexastream.org. Select it and copy it with your device to send it anywhere.</p><div class="field"><label for="shareLinkInput">Watch link</label><input id="shareLinkInput" readonly value="'+esc(link)+'"></div><p class="switch"><button type="button" id="shareSheetClose" style="color:var(--muted);background:none;border:0;font:inherit;font-weight:700">Close</button></p>';
+  $('sheetModal').classList.add('open');
+  var inp = $('shareLinkInput'); if (inp){ inp.focus(); try { inp.select(); } catch(e){} }
+  $('shareSheetClose').onclick = function(){ $('sheetModal').classList.remove('open'); };
 }
 function toggleSubscribe(channelId){
   if (!requireAuth()) return;
@@ -1406,7 +1456,6 @@ $('recReset').addEventListener('click', function(){
   var u = DB.users.find(function(x){ return x.username===stored.u; }); if (!u){ err.textContent='Account not found.'; err.style.display='block'; return; }
   sha256Hex(new TextEncoder().encode(np)).then(function(h){ u.passHash = h; save(); try{ sessionStorage.removeItem('nx_rec'); }catch(e){} ok.textContent='Password reset. You can log in now with the new password.'; ok.style.display='block'; });
 });
-$('googleBtn').addEventListener('click', function(){ toast('Google sign-in is pending: a Google Cloud OAuth Client ID is required first.'); });
 
 /* ---------- ETH price (CoinGecko) ---------- */
 var ethPrice = { usd:null, asOf:null };
@@ -1538,39 +1587,196 @@ function renderNotifications(){
   el.querySelectorAll('[data-nwatch]').forEach(function(b){ b.onclick = function(){ go('watch', b.getAttribute('data-nwatch')); }; });
 }
 
-/* ---------- Ads: real ExoClick VAST ---------- */
+/* ---------- Ads: ExoClick VAST with a visible break + fallback chain ----------
+   Every ad break runs the same chain, in order:
+     1. ExoClick VAST — primary endpoint, then the secondary tag_gen endpoint
+        for the same zone. Muted-autoplay rejection retries muted with a
+        visible "Tap to unmute" button; a media error or a 6-second
+        no-progress watchdog moves to the next step instead of hanging.
+     2. A real booked (sold) Marketplace promotion for this video/channel.
+     3. A clearly labelled house promo card — the break is always visible.
+   An impression is logged ONLY when an ad actually starts playing/showing,
+   never on a bare request. House promos log no revenue. */
+var EXO_VAST_URLS = [
+  function(z){ return 'https://s.magsrv.com/v1/vast.php?idzone=' + z; },
+  function(z){ return 'https://s.exoclick.com/tag_gen.php?goal=vast&zone_id=' + z; }
+];
+function parseVastXml(xml){
+  var doc = new DOMParser().parseFromString(xml, 'text/xml');
+  if (doc.querySelector('parsererror')) return null;
+  var mfs = Array.prototype.slice.call(doc.querySelectorAll('MediaFile'));
+  var media = null, best = -1;
+  mfs.forEach(function(mf){
+    var url = (mf.textContent || '').trim(); if (!url) return;
+    var w = parseInt(mf.getAttribute('width') || '0', 10) || 0;
+    var score = (/mp4/i.test(mf.getAttribute('type') || '') ? 1000000 : 0) + w;
+    if (score > best){ best = score; media = url; }
+  });
+  var imp = doc.querySelector('Impression');
+  var durEl = doc.querySelector('Duration'); var dur = 0;
+  if (durEl){ var p = (durEl.textContent || '').trim().split(':'); if (p.length === 3) dur = (+p[0]) * 3600 + (+p[1]) * 60 + parseFloat(p[2]); }
+  var ct = doc.querySelector('ClickThrough');
+  var wrap = doc.querySelector('VASTAdTagURI');
+  return { media: media, impression: imp ? imp.textContent.trim() : null, duration: dur, clickThrough: ct ? ct.textContent.trim() : null, wrapper: (!media && wrap) ? wrap.textContent.trim() : null };
+}
+function fetchVastUrl(url, depth){
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 6000) : null;
+  return fetch(url, ctrl ? { signal: ctrl.signal } : undefined).then(function(r){ return r.text(); }).then(function(xml){
+    if (timer) clearTimeout(timer);
+    var ad = parseVastXml(xml);
+    if (!ad) return null;
+    if (!ad.media && ad.wrapper && depth < 1) return fetchVastUrl(ad.wrapper, depth + 1);
+    return ad.media ? ad : null;
+  }).catch(function(){ if (timer) clearTimeout(timer); return null; });
+}
 function fetchVast(zoneId){
-  var url = 'https://s.magsrv.com/v1/vast.php?idzone=' + zoneId;
-  return fetch(url).then(function(r){ return r.text(); }).then(function(xml){
-    var doc = new DOMParser().parseFromString(xml, 'text/xml');
-    var mf = doc.querySelector('MediaFile');
-    var imp = doc.querySelector('Impression');
-    return { media: mf ? mf.textContent.trim() : null, impression: imp ? imp.textContent.trim() : null };
+  /* primary endpoint first; on no fill or failure, the secondary endpoint for the same zone */
+  return fetchVastUrl(EXO_VAST_URLS[0](zoneId), 0).then(function(ad){
+    if (ad){ ad.endpoint = 'primary'; return ad; }
+    return fetchVastUrl(EXO_VAST_URLS[1](zoneId), 0).then(function(ad2){ if (ad2) ad2.endpoint = 'secondary'; return ad2; });
   });
 }
 function logAdImpression(video, zoneId){
   DB.events.push({ type:'ad', videoId:video.id, userId:me()?me().id:null, ts:Date.now(), seconds:0 });
   if (video.source==='local' && video.ownerId){
-    DB.ledger.push({ id:uid('led'), ts:Date.now(), type:'ad_impression', grossETH:0, creatorETH:0, ownerETH:0, creatorId:video.ownerId, payerId:null, txHash:null, note:'ExoClick impression (zone '+zoneId+', site '+EXO.site+'). Revenue is settled by ExoClick and is $0.00 here until their report arrives — no amount is invented. Split will be 50/50.' });
+    DB.ledger.push({ id:uid('led'), ts:Date.now(), type:'ad_impression', grossETH:0, creatorETH:0, ownerETH:0, creatorId:video.ownerId, payerId:null, txHash:null, note:'ExoClick impression — ad actually played (zone '+zoneId+', site '+EXO.site+'). Revenue is settled by ExoClick\u2019s own report and shows $0.00 here until then — no amount is invented. Split when settled: creator 50% / owner 50%.' });
   }
   save();
 }
-function playVastAd(player, video, zoneId, done){
-  fetchVast(zoneId).then(function(ad){
-    if (!ad.media){ done(false); return; }
-    if (ad.impression){ try { fetch(ad.impression, { mode:'no-cors' }); } catch(e){} }
-    logAdImpression(video, zoneId);
-    var contentSrc = player.src, contentTime = player.currentTime || 0, wasMuted = player.muted;
-    var label = document.createElement('div');
-    label.textContent = 'Ad · ExoClick zone ' + zoneId; label.style.cssText = 'position:absolute;top:10px;left:10px;background:rgba(0,0,0,.8);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:3px 9px;z-index:5';
-    player.parentElement.style.position = 'relative'; player.parentElement.appendChild(label);
-    player.src = ad.media; player.muted = false;
-    player.play().catch(function(){ cleanup(); done(false); });
-    function cleanup(){ player.removeEventListener('ended', onEnd); if (label.parentElement) label.parentElement.removeChild(label); player.src = contentSrc; player.muted = wasMuted; try { player.currentTime = contentTime; } catch(e){} }
-    function onEnd(){ cleanup(); done(true); player.play().catch(function(){}); }
-    player.addEventListener('ended', onEnd);
-    setTimeout(function(){ if (label.parentElement){ cleanup(); done(true); } }, 35000);
-  }).catch(function(){ done(false); });
+function logMarketplaceImpression(video, listing){
+  DB.events.push({ type:'ad', videoId:video.id, userId:me()?me().id:null, ts:Date.now(), seconds:0 });
+  if (video.source==='local' && video.ownerId){
+    var price = parseFloat(listing.priceETH) || 0;
+    DB.ledger.push({ id:uid('led'), ts:Date.now(), type:'ad_impression', grossETH:0, creatorETH:0, ownerETH:0, creatorId:video.ownerId, payerId:listing.buyerId||null, txHash:(listing.txHashes && listing.txHashes[0]) || null, note:'Marketplace ad impression — the booked promotion \u201C'+listing.title+'\u201D was paid for at '+price+' ETH by the advertiser and split 50/50 at purchase (creator '+(price/2)+' ETH / owner '+(price/2)+' ETH). The payment is recorded once, at purchase — this impression adds no new amount, so nothing is double-counted.' });
+  }
+  save();
+}
+function findBookedPromo(video){
+  if (!video || !Array.isArray(DB.marketListings)) return null;
+  var sold = DB.marketListings.filter(function(l){ return l.status==='sold'; }).sort(function(a,b){ return (b.soldAt||0)-(a.soldAt||0); });
+  var i;
+  for (i=0;i<sold.length;i++){ if (sold[i].kind==='video' && sold[i].targetId===video.id) return sold[i]; }
+  for (i=0;i<sold.length;i++){ if (sold[i].kind==='channel' && video.channelId && sold[i].targetId===video.channelId) return sold[i]; }
+  return null;
+}
+function buildAdOverlay(container){
+  if (window.getComputedStyle(container).position === 'static') container.style.position = 'relative';
+  var ov = document.createElement('div'); ov.className = 'ad-overlay';
+  ov.innerHTML = '<div class="ad-topbar"><span class="ad-label">Ad</span><span class="ad-count">Loading ad\u2026</span></div>'+
+    '<div class="ad-card hidden"></div>'+
+    '<div class="ad-actions"><button type="button" class="ad-unmute hidden">\uD83D\uDD0A Tap to unmute</button><a class="ad-visit hidden" target="_blank" rel="noopener nofollow sponsored">Visit advertiser \u2197</a><button type="button" class="ad-skip hidden">Skip ad \u23ED</button></div>';
+  container.appendChild(ov);
+  return { el: ov, label: ov.querySelector('.ad-label'), count: ov.querySelector('.ad-count'), card: ov.querySelector('.ad-card'),
+    unmute: ov.querySelector('.ad-unmute'), visit: ov.querySelector('.ad-visit'), skip: ov.querySelector('.ad-skip'),
+    destroy: function(){ if (ov.parentElement) ov.parentElement.removeChild(ov); } };
+}
+/* Runs one full ad break. o = { container, adVideo, mountVideo, swapContent,
+   video, zoneId, resume } — resume() is called exactly once at the end. */
+function runAdBreak(o){
+  var finished = false, ui = null;
+  try { ui = buildAdOverlay(o.container); } catch(e){ ui = null; }
+  if (!ui){ toast('No ad available right now — playing video'); o.resume(); return; }
+  if (o.mountVideo && o.adVideo){ o.adVideo.className = 'ad-media'; ui.el.insertBefore(o.adVideo, ui.el.firstChild); }
+  ui.label.textContent = 'Ad · ExoClick';
+  function dead(){ return !document.contains(ui.el); }
+  function finish(){ if (finished) return; finished = true; ui.destroy(); o.resume(); }
+  function runCardTimer(totalSec){
+    var t0 = Date.now();
+    var iv = setInterval(function(){
+      if (finished){ clearInterval(iv); return; }
+      if (dead()){ finished = true; clearInterval(iv); return; }
+      var el = (Date.now()-t0)/1000;
+      ui.count.textContent = 'Ad ends in ' + Math.max(0, Math.ceil(totalSec - el)) + 's';
+      if (el >= 5) ui.skip.classList.remove('hidden');
+      if (el >= totalSec){ clearInterval(iv); finish(); }
+    }, 250);
+    ui.skip.onclick = function(){ clearInterval(iv); finish(); };
+  }
+  function houseStep(){
+    if (finished) return;
+    try {
+      ui.label.textContent = 'House ad · NexaStream';
+      ui.card.classList.remove('hidden');
+      ui.card.innerHTML = '<div class="ad-card-inner"><span class="ad-house-tag">House promo — not a paid ad</span><h3>Advertise on NexaStream — your ad here</h3><p>This ad break is open. Book a promotion in the Marketplace and your ad plays here, in front of every viewer of this video.</p><button type="button" class="btn primary" id="adHouseGo">Open the Marketplace</button></div>';
+      var b = ui.card.querySelector('#adHouseGo');
+      if (b) b.onclick = function(){ finish(); go('marketplace'); };
+      runCardTimer(8);
+    } catch(e){ toast('No ad available right now — playing video'); finish(); }
+  }
+  function marketStep(){
+    if (finished) return;
+    var listing = null;
+    try { listing = findBookedPromo(o.video); } catch(e){}
+    if (!listing){ houseStep(); return; }
+    try {
+      ui.label.textContent = 'Ad · Marketplace';
+      ui.card.classList.remove('hidden');
+      ui.card.innerHTML = '<div class="ad-card-inner"><span class="ad-house-tag" style="background:#12303a;color:#7fd4f2">Paid promotion · Marketplace</span><h3>'+esc(listing.title)+'</h3><p>Promoting: '+esc(listing.targetTitle || '')+'</p></div>';
+      logMarketplaceImpression(o.video, listing);
+      runCardTimer(10);
+    } catch(e){ houseStep(); }
+  }
+  function playExoMedia(ad, onFail){
+    var v = o.adVideo;
+    var saved = { src: v.src, t: v.currentTime || 0, muted: v.muted, controls: v.controls, poster: v.getAttribute('poster') };
+    var started = false, startedAt = 0, over = false, lastT = -1, lastProgress = Date.now(), t0 = Date.now(), mutedRetry = false;
+    if (ad.clickThrough){ ui.visit.href = ad.clickThrough; ui.visit.classList.remove('hidden'); }
+    if (saved.poster) v.removeAttribute('poster');
+    v.controls = false; v.muted = false; v.src = ad.media;
+    function markStarted(){
+      if (started || over) return; started = true; startedAt = Date.now(); lastProgress = Date.now();
+      if (ad.impression){ try { fetch(ad.impression, { mode:'no-cors' }); } catch(e){} }
+      logAdImpression(o.video, o.zoneId);
+    }
+    var iv = setInterval(function(){
+      if (over) return;
+      if (dead()){ over = true; detach(); finished = true; return; }
+      if (v.currentTime !== lastT){ lastT = v.currentTime; lastProgress = Date.now(); if (v.currentTime > 0.05) markStarted(); }
+      if (started && startedAt && (Date.now()-startedAt) >= 5000) ui.skip.classList.remove('hidden');
+      if (started){
+        var dur = (isFinite(v.duration) && v.duration > 0) ? v.duration : (ad.duration || 0);
+        ui.count.textContent = dur ? ('Ad ends in ' + Math.max(0, Math.ceil(dur - v.currentTime)) + 's') : ('Ad · ' + Math.floor(v.currentTime) + 's');
+      }
+      if (Date.now() - lastProgress > 6000) fail();                                  /* 6s no-progress watchdog */
+      if (Date.now() - t0 > ((ad.duration || 40) + 15) * 1000) succeed();           /* hard cap */
+    }, 400);
+    function detach(){ clearInterval(iv); v.removeEventListener('ended', onEnded); v.removeEventListener('error', onError); }
+    function restore(){
+      if (!o.swapContent) return;
+      v.src = saved.src; v.muted = saved.muted; v.controls = saved.controls;
+      if (saved.poster) v.setAttribute('poster', saved.poster);
+      var seek = function(){ try { v.currentTime = saved.t; } catch(e){} v.removeEventListener('loadedmetadata', seek); };
+      v.addEventListener('loadedmetadata', seek); seek();
+    }
+    function succeed(){ if (over) return; over = true; detach(); restore(); finish(); }
+    function fail(){ if (over) return; over = true; detach(); restore(); onFail(); }
+    function onEnded(){ succeed(); }
+    function onError(){ fail(); }
+    v.addEventListener('ended', onEnded);
+    v.addEventListener('error', onError);
+    ui.skip.onclick = function(){ if (started) succeed(); };
+    ui.unmute.onclick = function(){ v.muted = false; ui.unmute.classList.add('hidden'); try { v.play().catch(function(){}); } catch(e){} };
+    function tryPlay(){
+      var p; try { p = v.play(); } catch(e){ fail(); return; }
+      if (p && p.catch) p.catch(function(){
+        if (over) return;
+        if (!mutedRetry){
+          /* phone blocked autoplay with sound: retry muted — the ad stays VISIBLE */
+          mutedRetry = true; v.muted = true; ui.unmute.classList.remove('hidden');
+          var p2; try { p2 = v.play(); } catch(e){ fail(); return; }
+          if (p2 && p2.catch) p2.catch(function(){ fail(); });
+        } else fail();
+      });
+    }
+    tryPlay();
+  }
+  /* step 1: ExoClick VAST (primary, then secondary endpoint) */
+  fetchVast(o.zoneId).then(function(ad){
+    if (finished || dead()){ finished = true; return; }
+    if (!ad || !ad.media){ marketStep(); return; }
+    playExoMedia(ad, marketStep);
+  }).catch(function(){ if (!finished) marketStep(); });
 }
 
 /* ---------- Watch enhancements: view/watch events, tip, ads, banner/native slots ---------- */
@@ -1611,31 +1817,49 @@ renderWatch = function(id){
     };
   }
   /* playback metrics + ads */
-  var startedAt = null, viewLogged = false, adDone = false, midDone = false;
+  var startedAt = null, viewLogged = false, adDone = false, midDone = false, breakActive = false;
   function flushWatch(){
     if (startedAt){ var secs = Math.min(3600, (Date.now()-startedAt)/1000); startedAt = null;
       if (v.source==='local' && secs>=1){ DB.events.push({ type:'watch', videoId:v.id, userId:me()?me().id:null, ts:Date.now(), seconds:Math.round(secs) }); save(); } }
   }
+  function startBreak(zoneId){
+    breakActive = true; player.pause();
+    runAdBreak({ container: player.parentElement, adVideo: player, swapContent: true, video: v, zoneId: zoneId,
+      resume: function(){ breakActive = false; player.play().catch(function(){}); } });
+  }
   player.addEventListener('play', function(){
     startedAt = Date.now();
     if (!viewLogged){ viewLogged = true; if (v.source==='local'){ DB.events.push({ type:'view', videoId:v.id, userId:me()?me().id:null, ts:Date.now(), seconds:0 }); save(); } }
-    if (!adDone){ adDone = true; player.pause(); playVastAd(player, v, EXO.preroll, function(played){ if (!played) player.play().catch(function(){}); }); }
+    if (!adDone && !breakActive){ adDone = true; startBreak(EXO.preroll); }
   });
   player.addEventListener('pause', flushWatch);
   player.addEventListener('ended', flushWatch);
   player.addEventListener('timeupdate', function(){
-    if (!midDone && player.duration && player.currentTime > player.duration/2 && player.duration > 60){ midDone = true; player.pause(); playVastAd(player, v, EXO.midroll, function(){ player.play().catch(function(){}); }); }
+    if (breakActive) return;
+    if (!midDone && player.duration && player.currentTime > player.duration/2 && player.duration > 60){ midDone = true; startBreak(EXO.midroll); }
   });
 };
-/* Shorts: pre-roll attempt on first short + view events */
+/* Shorts: visible ad break on the first short + view events.
+   The same fallback chain as the watch page runs inside the slide; an
+   impression is logged only when an ad actually plays/shows. */
 var _origShorts = renderShorts;
+var shortsAdLastTry = 0;
 renderShorts = function(){
   _origShorts();
   var list = allShorts(); if (!list.length) return;
-  var first = list[0]; var slide = document.querySelector('.short-slide video');
-  if (slide && first.source==='local'){ DB.events.push({ type:'view', videoId:first.id, userId:me()?me().id:null, ts:Date.now(), seconds:0 }); save(); }
-  /* Shorts ad zone is requested for real; no fill = shorts play untouched */
-  fetchVast(EXO.shorts).then(function(ad){ if (ad.media) logAdImpression(first, EXO.shorts); }).catch(function(){});
+  var first = list[0];
+  var slide = document.querySelector('.short-slide');
+  var sv = slide ? slide.querySelector('video') : null;
+  if (!slide || !sv) return;
+  if (first.source==='local' && !slide.dataset.viewCounted){ slide.dataset.viewCounted = '1'; DB.events.push({ type:'view', videoId:first.id, userId:me()?me().id:null, ts:Date.now(), seconds:0 }); save(); }
+  if (Date.now() - shortsAdLastTry < 60000) return;
+  shortsAdLastTry = Date.now();
+  try { sv.pause(); } catch(e){}
+  var guard = setInterval(function(){ if (!document.contains(slide)){ clearInterval(guard); return; } if (sv && !sv.paused && slide.querySelector('.ad-overlay')){ try { sv.pause(); } catch(e){} } }, 300);
+  var adVideo = document.createElement('video');
+  adVideo.setAttribute('playsinline', '');
+  runAdBreak({ container: slide, adVideo: adVideo, mountVideo: true, video: first, zoneId: EXO.shorts,
+    resume: function(){ clearInterval(guard); try { sv.play().catch(function(){}); } catch(e){} } });
 };
 
 /* ---------- Live streams (local preview) ---------- */
@@ -3341,6 +3565,604 @@ window.renderSecurity = renderSecurity;
   }, 400);
 })();
 </script>
+
+<script>
+/* ================= Sign-in hub — all login methods =================
+   Email+password (above) plus: Ethereum (SIWE, verified in-browser),
+   Passkeys (WebAuthn), Google / Microsoft / X / Discord (OAuth 2.0 + PKCE),
+   Facebook (client-side token via the login dialog), GitHub (Device Flow),
+   Apple (authorize flow built; code exchange honestly pending a server) and
+   Phone/SMS (Twilio or Firebase, configured by the owner).
+   Provider credentials live in localStorage under PROV_KEY and are entered
+   by the owner on the "Login providers" page. Nothing here fakes a login:
+   a method without its real credential stays visibly pending. */
+'use strict';
+
+/* ---------- provider configuration (owner-entered, stored locally) ---------- */
+var PROV_KEY = 'nexastream_login_providers_v1';
+var PROV = { google:'', apple:'', facebook:'', github:'', microsoft:'', x:'', discord:'',
+  phone:{ provider:'', twilioSid:'', twilioToken:'', twilioFrom:'', firebaseApiKey:'', firebaseAuthDomain:'', firebaseProjectId:'', firebaseAppId:'' } };
+try {
+  var _praw = localStorage.getItem(PROV_KEY);
+  if (_praw){ var _pj = JSON.parse(_praw); for (var _pk in _pj){ if (_pk === 'phone') PROV.phone = Object.assign(PROV.phone, _pj.phone || {}); else if (_pk in PROV) PROV[_pk] = _pj[_pk]; } }
+} catch(e){}
+function provSaveAll(){ try { localStorage.setItem(PROV_KEY, JSON.stringify(PROV)); } catch(e){} }
+function provReady(k){ return !!(PROV[k] && String(PROV[k]).trim()); }
+var PROVIDER_LABELS = { email:'Email', ethereum:'Ethereum', passkey:'Passkey', google:'Google', apple:'Apple', facebook:'Facebook', github:'GitHub', microsoft:'Microsoft', x:'X', discord:'Discord', phone:'Phone' };
+function providerLabel(k){ return PROVIDER_LABELS[k] || k; }
+function redirectUri(){
+  /* Canonical public address of this site (nexastream.org). OAuth providers
+     must redirect to the exact URI registered with them, so this is a fixed
+     site constant — never derived from wherever the page is embedded or
+     previewed, and never read from the page's own address. */
+  return (typeof SITE_BASE === 'string' && SITE_BASE) ? SITE_BASE : 'https://nexastream.org/';
+}
+
+/* ---------- small helpers ---------- */
+var _ssMem = {};
+function ssSet(k, v){ try { sessionStorage.setItem(k, v); } catch(e){ _ssMem[k] = v; } }
+function ssGet(k){ try { return sessionStorage.getItem(k); } catch(e){ return _ssMem[k] || null; } }
+function ssDel(k){ try { sessionStorage.removeItem(k); } catch(e){ delete _ssMem[k]; } }
+function b64urlEncode(bytes){ var s = ''; bytes.forEach(function(b){ s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function b64urlDecode(str){ var s = String(str).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var bin = atob(s); var out = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+function decodeJwt(token){ var parts = String(token).split('.'); if (parts.length < 2) throw new Error('Malformed ID token'); return JSON.parse(new TextDecoder().decode(b64urlDecode(parts[1]))); }
+function makePkce(){ var verifier = b64urlEncode(crypto.getRandomValues(new Uint8Array(32))); return sha256Bytes(new TextEncoder().encode(verifier)).then(function(h){ return { verifier: verifier, challenge: b64urlEncode(h) }; }); }
+function authStatus(kind, msg){ var s = $('authStatus'); if (!s) return; s.className = 'auth-status show ' + kind; s.textContent = msg; if (kind === 'info') { var b = $('authModal'); if (b && !b.classList.contains('open')) b.classList.add('open'); } }
+function authFlowClear(){ var b = $('authFlowBox'); if (b) b.innerHTML = ''; }
+function cleanAuthUrl(){ try { history.replaceState(null, '', redirectUri()); } catch(e){} }
+
+/* ---------- one account model for every method ---------- */
+function deriveUsername(profile, provider){
+  var src = '';
+  if (profile.email) src = String(profile.email).split('@')[0];
+  if (!src && profile.name) src = String(profile.name);
+  if (!src) src = provider + ' user';
+  var base = src.toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20);
+  if (base.length < 3) base = (base + '_' + provider).slice(0, 20);
+  return base;
+}
+function finishExternalLogin(provider, profile){
+  var sub = profile && profile.sub != null ? String(profile.sub) : '';
+  if (!sub){ authStatus('err', providerLabel(provider) + ' did not return a user id — sign-in was NOT completed.'); return; }
+  var user = DB.users.find(function(u){ return (u.identities || []).some(function(i){ return i.provider === provider && i.sub === sub; }); });
+  if (!user){
+    var base = deriveUsername(profile, provider), username = base, n = 2;
+    while (DB.users.some(function(u){ return u.username === username; })) username = base + '_' + (n++);
+    user = { id: uid('usr'), username: username, displayName: profile.name || username, passHash: null, bio: '', avatar: (profile.picture && /^https:\/\//.test(profile.picture)) ? profile.picture : null,
+      createdAt: Date.now(), role: DB.users.length === 0 ? 'admin' : 'user', suspended: false, email: profile.email || null, identities: [{ provider: provider, sub: sub }] };
+    DB.users.push(user);
+  } else {
+    if (profile.email && !user.email) user.email = profile.email;
+    if (profile.name && (!user.displayName || user.displayName === user.username)) user.displayName = profile.name;
+  }
+  if (user.suspended){ authStatus('err', 'This account has been suspended by moderation.'); return; }
+  DB.session = user.id; save(); authFlowClear(); closeAuth(); afterAuthChange();
+  toast('Signed in as @' + user.username + ' via ' + providerLabel(provider) + '.');
+}
+
+/* ---------- Keccak-256 + secp256k1 recovery (pure JS, for SIWE) ---------- */
+var NX_MASK64 = (1n << 64n) - 1n;
+var NX_KECCAK_RC = ['0x0000000000000001','0x0000000000008082','0x800000000000808a','0x8000000080008000','0x000000000000808b','0x0000000080000001','0x8000000080008081','0x8000000000008009','0x000000000000008a','0x0000000000000088','0x0000000080008009','0x000000008000000a','0x000000008000808b','0x800000000000008b','0x8000000000008089','0x8000000000008003','0x8000000000008002','0x8000000000000080','0x000000000000800a','0x800000008000000a','0x8000000080008081','0x8000000000008080','0x0000000080000001','0x8000000080008008'].map(function(h){ return BigInt(h); });
+var NX_KECCAK_ROT = [[0,36,3,41,18],[1,44,10,45,2],[62,6,43,15,61],[28,55,25,21,56],[27,20,39,8,14]];
+function nxRotl64(x, n){ if (!n) return x & NX_MASK64; var b = BigInt(n); return ((x << b) | (x >> (64n - b))) & NX_MASK64; }
+function nxKeccakF1600(A){
+  for (var round = 0; round < 24; round++){
+    var C = [], D = [], B = new Array(25), x, y;
+    for (x = 0; x < 5; x++) C[x] = A[x] ^ A[x+5] ^ A[x+10] ^ A[x+15] ^ A[x+20];
+    for (x = 0; x < 5; x++) D[x] = C[(x+4)%5] ^ nxRotl64(C[(x+1)%5], 1);
+    for (x = 0; x < 5; x++) for (y = 0; y < 5; y++) A[x+5*y] = (A[x+5*y] ^ D[x]) & NX_MASK64;
+    for (x = 0; x < 5; x++) for (y = 0; y < 5; y++) B[y + 5*((2*x + 3*y) % 5)] = nxRotl64(A[x+5*y], NX_KECCAK_ROT[x][y]);
+    for (x = 0; x < 5; x++) for (y = 0; y < 5; y++) A[x+5*y] = B[x+5*y] ^ ((B[((x+1)%5)+5*y] ^ NX_MASK64) & B[((x+2)%5)+5*y]);
+    A[0] = (A[0] ^ NX_KECCAK_RC[round]) & NX_MASK64;
+  }
+}
+function nxKeccak256(bytes){
+  var rate = 136, A = new Array(25).fill(0n), padded = Array.from(bytes), i, j;
+  padded.push(1);
+  while (padded.length % rate !== rate - 1) padded.push(0);
+  padded.push(128);
+  for (var off = 0; off < padded.length; off += rate){
+    for (i = 0; i < rate; i++) A[(i / 8) | 0] = A[(i / 8) | 0] ^ (BigInt(padded[off + i]) << BigInt((i % 8) * 8));
+    nxKeccakF1600(A);
+  }
+  var out = new Uint8Array(32);
+  for (j = 0; j < 32; j++) out[j] = Number((A[(j / 8) | 0] >> BigInt((j % 8) * 8)) & 0xffn);
+  return out;
+}
+function nxBytesToHex(b){ return Array.from(b).map(function(x){ return x.toString(16).padStart(2, '0'); }).join(''); }
+var NX_EC_P = BigInt('0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F');
+var NX_EC_N = BigInt('0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141');
+var NX_EC_G = [BigInt('0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798'), BigInt('0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8')];
+function nxEcMod(a, m){ var r = a % m; return r >= 0n ? r : r + m; }
+function nxEcPow(a, e, m){ var r = 1n; a = nxEcMod(a, m); while (e > 0n){ if (e & 1n) r = (r * a) % m; a = (a * a) % m; e >>= 1n; } return r; }
+function nxEcInv(a, m){ return nxEcPow(a, m - 2n, m); }
+function nxEcDouble(p){ if (!p || p[1] === 0n) return null; var lam = nxEcMod(3n * p[0] * p[0] * nxEcInv(2n * p[1], NX_EC_P), NX_EC_P); var x = nxEcMod(lam * lam - 2n * p[0], NX_EC_P); return [x, nxEcMod(lam * (p[0] - x) - p[1], NX_EC_P)]; }
+function nxEcAdd(p, q){ if (!p) return q; if (!q) return p; if (p[0] === q[0]){ if (nxEcMod(p[1] + q[1], NX_EC_P) === 0n) return null; return nxEcDouble(p); } var lam = nxEcMod((q[1] - p[1]) * nxEcInv(q[0] - p[0], NX_EC_P), NX_EC_P); var x = nxEcMod(lam * lam - p[0] - q[0], NX_EC_P); return [x, nxEcMod(lam * (p[0] - x) - p[1], NX_EC_P)]; }
+function nxEcMul(k, p){ k = nxEcMod(k, NX_EC_N); var r = null, add = p; while (k > 0n){ if (k & 1n) r = nxEcAdd(r, add); add = nxEcDouble(add); k >>= 1n; } return r; }
+function nxBigIntTo32(x){ var h = x.toString(16).padStart(64, '0'); var out = new Uint8Array(32); for (var i = 0; i < 32; i++) out[i] = parseInt(h.slice(i*2, i*2+2), 16); return out; }
+function nxPubKeyToAddress(pt){
+  var buf = new Uint8Array(64); buf.set(nxBigIntTo32(pt[0]), 0); buf.set(nxBigIntTo32(pt[1]), 32);
+  var addr = nxBytesToHex(nxKeccak256(buf).slice(12));
+  var hash = nxBytesToHex(nxKeccak256(new TextEncoder().encode(addr)));
+  var out = '0x';
+  for (var i = 0; i < 40; i++){ var c = addr[i]; out += (c >= 'a' && parseInt(hash[i], 16) >= 8) ? c.toUpperCase() : c; }
+  return out;
+}
+function nxEcRecoverAddress(msgHashBytes, sigHex){
+  var sig = String(sigHex).replace(/^0x/, '');
+  if (sig.length !== 130) throw new Error('unexpected signature length');
+  var r = BigInt('0x' + sig.slice(0, 64)), s = BigInt('0x' + sig.slice(64, 128));
+  var v = parseInt(sig.slice(128, 130), 16);
+  var recid = v >= 27 ? v - 27 : v;
+  if (recid < 0 || recid > 3) throw new Error('bad recovery id');
+  var x = r + BigInt(recid >> 1) * NX_EC_N;
+  if (x >= NX_EC_P) throw new Error('recovery x out of range');
+  var y = nxEcPow(nxEcMod(x * x * x + 7n, NX_EC_P), (NX_EC_P + 1n) / 4n, NX_EC_P);
+  if (Number(y & 1n) !== (recid & 1)) y = NX_EC_P - y;
+  var e = nxEcMod(BigInt('0x' + nxBytesToHex(msgHashBytes)), NX_EC_N);
+  var eG = nxEcMul(e, NX_EC_G);
+  var Q = nxEcMul(nxEcInv(r, NX_EC_N), nxEcAdd(nxEcMul(s, [x, y]), eG ? [eG[0], nxEcMod(-eG[1], NX_EC_P)] : null));
+  if (!Q) throw new Error('recovery failed');
+  return nxPubKeyToAddress(Q);
+}
+function nxPersonalSignHash(message){
+  var mb = new TextEncoder().encode(message);
+  var prefix = new TextEncoder().encode('\x19Ethereum Signed Message:\n' + mb.length);
+  var all = new Uint8Array(prefix.length + mb.length);
+  all.set(prefix, 0); all.set(mb, prefix.length);
+  return nxKeccak256(all);
+}
+
+/* ---------- 2. Sign in with Ethereum (SIWE-style, works now) ---------- */
+function siweLogin(){
+  authFlowClear();
+  if (!window.ethereum || !window.ethereum.request){ authStatus('err', 'No injected Ethereum wallet was found in this browser. Install MetaMask (or another EIP-1193 wallet), unlock it, then try again. No login was faked.'); return; }
+  authStatus('info', 'Requesting your wallet account…');
+  window.ethereum.request({ method: 'eth_requestAccounts' }).then(function(accs){
+    var address = accs && accs[0];
+    if (!address) throw new Error('The wallet returned no account.');
+    var msg = 'NexaStream wants you to sign in with your Ethereum account:\n' + address + '\n\nSigning is free and sends no transaction. The signature is verified in this browser before any account is opened.\n\nURI: ' + redirectUri() + '\nVersion: 1\nNonce: ' + nxRandHex(16) + '\nIssued At: ' + new Date().toISOString();
+    authStatus('info', 'Please sign the message in your wallet — verifying the signature in-browser…');
+    return window.ethereum.request({ method: 'personal_sign', params: ['0x' + nxBytesToHex(new TextEncoder().encode(msg)), address] }).then(function(sig){
+      var recovered;
+      try { recovered = nxEcRecoverAddress(nxPersonalSignHash(msg), sig); } catch(e){ throw new Error('signature verification failed (' + e.message + ')'); }
+      if (recovered.toLowerCase() !== String(address).toLowerCase()) throw new Error('the signature does not match the wallet address — sign-in refused.');
+      finishExternalLogin('ethereum', { sub: String(address).toLowerCase(), name: 'Wallet ' + String(address).slice(0, 6) + '…' + String(address).slice(-4) });
+    });
+  }).catch(function(e){ authStatus('err', 'Ethereum sign-in failed: ' + (e && e.message ? e.message : e)); });
+}
+
+/* ---------- 3. Passkeys (WebAuthn, works now, no server) ---------- */
+var PK_KEY = 'nexastream_passkeys_v1';
+function pkLoad(){ try { return JSON.parse(localStorage.getItem(PK_KEY)) || []; } catch(e){ return []; } }
+function pkSaveAll(list){ try { localStorage.setItem(PK_KEY, JSON.stringify(list)); } catch(e){} }
+function passkeySupported(){ return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create); }
+function rpIdOpt(){ var h = location.hostname; return (h && (h.indexOf('.') >= 0 || h === 'localhost')) ? h : null; }
+function passkeyCreate(){
+  authFlowClear();
+  var name = $('authDisplay').value.trim(), uname = $('authUser').value.trim().toLowerCase();
+  if (!name || !/^[a-z0-9_]{3,24}$/.test(uname)){ authStatus('err', 'To create a passkey account, first fill in your display name and a username (3–24 characters: lowercase letters, numbers or underscore) in the form above, then tap “Create a passkey account” again.'); return; }
+  if (DB.users.some(function(u){ return u.username === uname; })){ authStatus('err', 'That username is already taken in this browser.'); return; }
+  var newId = uid('usr');
+  var pub = { challenge: crypto.getRandomValues(new Uint8Array(32)), user: { id: new TextEncoder().encode(newId), name: uname, displayName: name },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { residentKey: 'preferred', userVerification: 'preferred' }, timeout: 60000 };
+  var rpid = rpIdOpt(); pub.rp = rpid ? { name: 'NexaStream', id: rpid } : { name: 'NexaStream' };
+  authStatus('info', 'Follow your device prompt to create the passkey…');
+  navigator.credentials.create({ publicKey: pub }).then(function(cred){
+    if (!cred) throw new Error('no credential was created');
+    var credId = b64urlEncode(new Uint8Array(cred.rawId));
+    var user = { id: newId, username: uname, displayName: name, passHash: null, bio: '', avatar: null, createdAt: Date.now(), role: DB.users.length === 0 ? 'admin' : 'user', suspended: false, email: null, identities: [{ provider: 'passkey', sub: credId }] };
+    DB.users.push(user);
+    var list = pkLoad(); list.push({ credId: credId, userId: newId, label: name, createdAt: Date.now() }); pkSaveAll(list);
+    DB.session = user.id; save(); closeAuth(); afterAuthChange();
+    toast('Passkey account created — signed in as @' + uname + '.');
+  }).catch(function(e){ authStatus('err', 'Passkey creation failed: ' + (e && e.message ? e.message : e)); });
+}
+function passkeyLogin(){
+  authFlowClear();
+  var list = pkLoad();
+  if (!list.length){ authStatus('info', 'No passkey is stored on this device yet. Fill in your display name and username in the form above, then tap “Create a passkey account”.'); return; }
+  var pub = { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: list.map(function(p){ return { type: 'public-key', id: b64urlDecode(p.credId) }; }), userVerification: 'preferred', timeout: 60000 };
+  var rpid = rpIdOpt(); if (rpid) pub.rpId = rpid;
+  authStatus('info', 'Follow your device prompt to use your passkey…');
+  navigator.credentials.get({ publicKey: pub }).then(function(assertion){
+    if (!assertion) throw new Error('no assertion returned');
+    var credId = b64urlEncode(new Uint8Array(assertion.rawId));
+    var rec = list.find(function(p){ return p.credId === credId; });
+    var user = rec ? userById(rec.userId) : DB.users.find(function(u){ return (u.identities || []).some(function(i){ return i.provider === 'passkey' && i.sub === credId; }); });
+    if (!user) throw new Error('that passkey is not linked to an account in this browser');
+    if (user.suspended) throw new Error('this account has been suspended by moderation');
+    DB.session = user.id; save(); closeAuth(); afterAuthChange();
+    toast('Signed in with passkey as @' + user.username + '.');
+  }).catch(function(e){ authStatus('err', 'Passkey sign-in failed: ' + (e && e.message ? e.message : e)); });
+}
+</script>
+
+<script>
+/* ================= Sign-in hub — OAuth providers, phone, settings ================= */
+'use strict';
+
+/* ---------- 4/8/9. OAuth 2.0 Authorization Code + PKCE (Google, Microsoft, X, Discord) ---------- */
+var OAUTH_PROVIDERS = {
+  google:    { auth: 'https://accounts.google.com/o/oauth2/v2/auth', token: 'https://oauth2.googleapis.com/token', scope: 'openid email profile' },
+  microsoft: { auth: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize', token: 'https://login.microsoftonline.com/common/oauth2/v2.0/token', scope: 'openid email profile' },
+  x:         { auth: 'https://twitter.com/i/oauth2/authorize', token: 'https://api.twitter.com/2/oauth2/token', scope: 'tweet.read users.read offline.access' },
+  discord:   { auth: 'https://discord.com/oauth2/authorize', token: 'https://discord.com/api/oauth2/token', scope: 'identify email' }
+};
+function startOAuth(key){
+  var cfg = OAUTH_PROVIDERS[key];
+  if (!provReady(key)){ authStatus('err', providerLabel(key) + ' sign-in is pending — the owner has not configured it yet.'); return; }
+  makePkce().then(function(pk){
+    var state = nxRandHex(16);
+    ssSet('nx_oauth', JSON.stringify({ provider: key, state: state, verifier: pk.verifier, ts: Date.now() }));
+    var q = new URLSearchParams({ client_id: PROV[key], redirect_uri: redirectUri(), response_type: 'code', scope: cfg.scope, state: state, code_challenge: pk.challenge, code_challenge_method: 'S256' });
+    if (key === 'microsoft') q.set('response_mode', 'query');
+    authStatus('info', 'Opening ' + providerLabel(key) + '…');
+    location.assign(cfg.auth + '?' + q.toString());
+  }).catch(function(e){ authStatus('err', 'Could not start ' + providerLabel(key) + ' sign-in: ' + e.message); });
+}
+function exchangeOAuth(key, code, verifier){
+  var cfg = OAUTH_PROVIDERS[key];
+  var body = new URLSearchParams({ grant_type: 'authorization_code', code: code, redirect_uri: redirectUri(), client_id: PROV[key], code_verifier: verifier });
+  return fetch(cfg.token, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(res){
+      var t = res.j;
+      if (!res.ok || t.error) throw new Error(t.error_description || t.error || 'the token exchange was refused');
+      if (t.id_token){
+        var c = decodeJwt(t.id_token);
+        finishExternalLogin(key, { sub: c.sub, name: c.name || c.preferred_username || c.email, email: c.email || null, picture: c.picture || null });
+        return;
+      }
+      if (t.access_token && key === 'discord'){
+        return fetch('https://discord.com/api/users/@me', { headers: { 'Authorization': 'Bearer ' + t.access_token } }).then(function(r){ return r.json(); }).then(function(u){
+          if (!u.id) throw new Error('Discord did not return a profile');
+          finishExternalLogin('discord', { sub: String(u.id), name: u.global_name || u.username, email: u.email || null, picture: u.avatar ? 'https://cdn.discordapp.com/avatars/' + u.id + '/' + u.avatar + '.png' : null });
+        });
+      }
+      if (t.access_token && key === 'x'){
+        return fetch('https://api.twitter.com/2/users/me?user.fields=profile_image_url,name,username', { headers: { 'Authorization': 'Bearer ' + t.access_token } }).then(function(r){ return r.json(); }).then(function(j){
+          if (!j.data) throw new Error('X did not return a profile (its API may also block direct browser calls — nothing was faked)');
+          finishExternalLogin('x', { sub: String(j.data.id), name: j.data.name, picture: j.data.profile_image_url || null });
+        });
+      }
+      throw new Error(providerLabel(key) + ' returned neither an ID token nor an access token');
+    });
+}
+
+/* ---------- 6. Facebook — client-side token via the Facebook login dialog ---------- */
+function startFacebook(){
+  if (!provReady('facebook')){ authStatus('err', 'Facebook sign-in is pending — the owner has not added a Facebook App ID yet.'); return; }
+  var state = nxRandHex(16);
+  ssSet('nx_oauth', JSON.stringify({ provider: 'facebook', state: state, ts: Date.now() }));
+  var q = new URLSearchParams({ client_id: PROV.facebook, redirect_uri: redirectUri(), response_type: 'token', scope: 'public_profile,email', state: state });
+  authStatus('info', 'Opening Facebook…');
+  location.assign('https://www.facebook.com/v19.0/dialog/oauth?' + q.toString());
+}
+function facebookWithToken(token){
+  return fetch('https://graph.facebook.com/v19.0/me?fields=id,name,email,picture.type(large)&access_token=' + encodeURIComponent(token))
+    .then(function(r){ return r.json(); })
+    .then(function(u){
+      if (!u.id) throw new Error((u.error && u.error.message) || 'Facebook did not return a profile');
+      finishExternalLogin('facebook', { sub: String(u.id), name: u.name, email: u.email || null, picture: (u.picture && u.picture.data && u.picture.data.url) || null });
+    });
+}
+
+/* ---------- 5. Apple — real authorize flow; the code exchange needs a server ----------
+   Apple requires the token exchange to be authenticated with a client secret:
+   an ES256 JWT signed with the team's .p8 key, valid for up to 6 months. A static
+   page cannot hold that key safely, so the authorize URL is built for real but the
+   button stays pending until a server performs the exchange. */
+function appleAuthorizeUrl(){
+  var q = new URLSearchParams({ client_id: PROV.apple, redirect_uri: redirectUri(), response_type: 'code', response_mode: 'form_post', scope: 'name email', state: nxRandHex(16) });
+  return 'https://appleid.apple.com/auth/authorize?' + q.toString();
+}
+
+/* ---------- 7. GitHub — OAuth Device Flow (Client ID only, no secret) ---------- */
+var ghPollTimer = null;
+function githubLogin(){
+  authFlowClear();
+  if (!provReady('github')){ authStatus('err', 'GitHub sign-in is pending — the owner has not added a GitHub OAuth App Client ID yet.'); return; }
+  authStatus('info', 'Contacting GitHub for a device code…');
+  fetch('https://github.com/login/device/code', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ client_id: PROV.github, scope: 'read:user user:email' }) })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (!d.device_code) throw new Error(d.error_description || d.error || 'GitHub did not return a device code');
+      $('authFlowBox').innerHTML = '<p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin:4px 0">Open <a href="' + esc(d.verification_uri || 'https://github.com/login/device') + '" target="_blank" rel="noopener">github.com/login/device</a> and enter this code:</p>' +
+        '<div class="bigcode">' + esc(d.user_code) + '</div>' +
+        '<p style="font-size:13px;color:var(--muted)" id="ghPollStatus">Waiting for you to authorize on GitHub — this panel polls GitHub automatically.</p>' +
+        '<button class="btn small" id="ghCancel" type="button">Cancel</button>';
+      $('ghCancel').onclick = function(){ if (ghPollTimer) clearTimeout(ghPollTimer); authFlowClear(); authStatus('info', 'GitHub sign-in cancelled.'); };
+      var interval = Math.max(5, d.interval || 5) * 1000, deadline = Date.now() + (d.expires_in || 900) * 1000;
+      function poll(){
+        if (Date.now() > deadline){ var s0 = $('ghPollStatus'); if (s0) s0.textContent = 'That code expired — start GitHub sign-in again.'; return; }
+        fetch('https://github.com/login/oauth/access_token', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ client_id: PROV.github, device_code: d.device_code, grant_type: 'urn:ietf:params:oauth:grant-type:device_code' }) })
+          .then(function(r){ return r.json(); })
+          .then(function(t){
+            if (t.access_token){
+              fetch('https://api.github.com/user', { headers: { 'Authorization': 'Bearer ' + t.access_token, 'Accept': 'application/vnd.github+json' } })
+                .then(function(r){ return r.json(); })
+                .then(function(u){ authFlowClear(); finishExternalLogin('github', { sub: String(u.id), name: u.name || u.login, email: u.email || null, picture: u.avatar_url || null }); })
+                .catch(function(e){ authStatus('err', 'GitHub profile fetch failed: ' + e.message); });
+              return;
+            }
+            if (t.error === 'authorization_pending'){ ghPollTimer = setTimeout(poll, interval); return; }
+            if (t.error === 'slow_down'){ interval += 5000; ghPollTimer = setTimeout(poll, interval); return; }
+            var s = $('ghPollStatus'); if (s) s.textContent = 'GitHub sign-in ended: ' + (t.error_description || t.error || 'unknown error');
+          })
+          .catch(function(e){ var s = $('ghPollStatus'); if (s) s.textContent = 'Network error while polling GitHub: ' + e.message; });
+      }
+      ghPollTimer = setTimeout(poll, interval);
+    })
+    .catch(function(e){ authStatus('err', 'GitHub device flow failed: ' + (e && e.message ? e.message : e) + '. If the browser blocked the request to github.com (CORS), the flow cannot complete from this static page — no login was faked.'); });
+}
+
+/* ---------- 10. Phone / SMS ---------- */
+var COUNTRIES = ('Afghanistan|93;Albania|355;Algeria|213;American Samoa|1684;Andorra|376;Angola|244;Anguilla|1264;Antigua and Barbuda|1268;Argentina|54;Armenia|374;Aruba|297;Australia|61;Austria|43;Azerbaijan|994;Bahamas|1242;Bahrain|973;Bangladesh|880;Barbados|1246;Belarus|375;Belgium|32;Belize|501;Benin|229;Bermuda|1441;Bhutan|975;Bolivia|591;Bosnia and Herzegovina|387;Botswana|267;Brazil|55;British Virgin Islands|1284;Brunei|673;Bulgaria|359;Burkina Faso|226;Burundi|257;Cambodia|855;Cameroon|237;Canada|1;Cape Verde|238;Cayman Islands|1345;Central African Republic|236;Chad|235;Chile|56;China|86;Colombia|57;Comoros|269;Congo (DRC)|243;Congo (Republic)|242;Cook Islands|682;Costa Rica|506;Croatia|385;Cuba|53;Curaçao|599;Cyprus|357;Czechia|420;Denmark|45;Djibouti|253;Dominica|1767;Dominican Republic|1809;Ecuador|593;Egypt|20;El Salvador|503;Equatorial Guinea|240;Eritrea|291;Estonia|372;Eswatini|268;Ethiopia|251;Fiji|679;Finland|358;France|33;French Guiana|594;French Polynesia|689;Gabon|241;Gambia|220;Georgia|995;Germany|49;Ghana|233;Gibraltar|350;Greece|30;Greenland|299;Grenada|1473;Guadeloupe|590;Guam|1671;Guatemala|502;Guernsey|44;Guinea|224;Guinea-Bissau|245;Guyana|592;Haiti|509;Honduras|504;Hong Kong|852;Hungary|36;Iceland|354;India|91;Indonesia|62;Iran|98;Iraq|964;Ireland|353;Isle of Man|44;Israel|972;Italy|39;Ivory Coast|225;Jamaica|1876;Japan|81;Jersey|44;Jordan|962;Kazakhstan|7;Kenya|254;Kiribati|686;Kosovo|383;Kuwait|965;Kyrgyzstan|996;Laos|856;Latvia|371;Lebanon|961;Lesotho|266;Liberia|231;Libya|218;Liechtenstein|423;Lithuania|370;Luxembourg|352;Macao|853;Madagascar|261;Malawi|265;Malaysia|60;Maldives|960;Mali|223;Malta|356;Marshall Islands|692;Martinique|596;Mauritania|222;Mauritius|230;Mexico|52;Micronesia|691;Moldova|373;Monaco|377;Mongolia|976;Montenegro|382;Montserrat|1664;Morocco|212;Mozambique|258;Myanmar|95;Namibia|264;Nauru|674;Nepal|977;Netherlands|31;New Caledonia|687;New Zealand|64;Nicaragua|505;Niger|227;Nigeria|234;North Korea|850;North Macedonia|389;Norway|47;Oman|968;Pakistan|92;Palau|680;Palestine|970;Panama|507;Papua New Guinea|675;Paraguay|595;Peru|51;Philippines|63;Poland|48;Portugal|351;Puerto Rico|1787;Qatar|974;Romania|40;Russia|7;Rwanda|250;Saint Kitts and Nevis|1869;Saint Lucia|1758;Saint Vincent and the Grenadines|1784;Samoa|685;San Marino|378;São Tomé and Príncipe|239;Saudi Arabia|966;Senegal|221;Serbia|381;Seychelles|248;Sierra Leone|232;Singapore|65;Slovakia|421;Slovenia|386;Solomon Islands|677;Somalia|252;South Africa|27;South Korea|82;South Sudan|211;Spain|34;Sri Lanka|94;Sudan|249;Suriname|597;Sweden|46;Switzerland|41;Syria|963;Taiwan|886;Tajikistan|992;Tanzania|255;Thailand|66;Timor-Leste|670;Togo|228;Tonga|676;Trinidad and Tobago|1868;Tunisia|216;Turkey|90;Turkmenistan|993;Turks and Caicos|1649;Tuvalu|688;U.S. Virgin Islands|1340;Uganda|256;Ukraine|380;United Arab Emirates|971;United Kingdom|44;United States|1;Uruguay|598;Uzbekistan|998;Vanuatu|678;Vatican City|379;Venezuela|58;Vietnam|84;Yemen|967;Zambia|260;Zimbabwe|263').split(';').map(function(s){ var p = s.split('|'); return { name: p[0], dial: p[1] }; });
+function phoneConfigState(){
+  var p = PROV.phone || {};
+  if (p.provider === 'twilio') return (p.twilioSid && p.twilioToken && p.twilioFrom) ? 'twilio' : 'missing';
+  if (p.provider === 'firebase') return (p.firebaseApiKey && p.firebaseAuthDomain && p.firebaseProjectId && p.firebaseAppId) ? 'firebase' : 'missing';
+  return 'none';
+}
+var pendingPhone = null; /* { phone, hash, exp, tries, via } or { via:'firebase', confirmation } */
+function renderPhonePanel(){
+  var state = phoneConfigState();
+  var reqNote = state === 'none'
+    ? 'Phone sign-in is pending: the owner must choose an SMS provider in Login providers — Twilio (Account SID, Auth Token and a sender number) or Firebase (project config). Until then no code can be sent, and no code is ever faked.'
+    : state === 'missing'
+      ? 'Phone sign-in is pending: the owner picked ' + (PROV.phone.provider === 'twilio' ? 'Twilio but the Account SID, Auth Token or sender number is missing' : 'Firebase but part of the project config is missing') + ' in Login providers. No code can be sent yet.'
+      : 'SMS provider configured (' + (state === 'twilio' ? 'Twilio' : 'Firebase') + '). Codes are sent by the real provider.';
+  var opts = COUNTRIES.map(function(c){ return '<option value="' + c.dial + '"' + (c.name === 'United States' ? ' selected' : '') + '>' + esc(c.name) + ' (+' + c.dial + ')</option>'; }).join('');
+  $('authFlowBox').innerHTML =
+    '<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:14px">' +
+    '<div class="field"><label for="phCountry">Country</label><select id="phCountry">' + opts + '</select></div>' +
+    '<div class="field"><label for="phNumber">Mobile number</label><input id="phNumber" inputmode="tel" autocomplete="tel-national" placeholder="Number without the country code"><p class="hint">Enter the national number only — the country code above is added for you.</p></div>' +
+    '<div id="nxRecaptcha"></div>' +
+    '<button class="btn primary" id="phSend" type="button" style="width:100%">Send verification code</button>' +
+    '<p style="font-size:12px;color:var(--muted2);line-height:1.55;margin:9px 0 0">' + esc(reqNote) + '</p>' +
+    '<div id="phCodeWrap" class="hidden" style="margin-top:14px"><div class="field"><label for="phCode">6-digit code from the SMS</label><input id="phCode" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••"></div>' +
+    '<button class="btn primary" id="phVerify" type="button" style="width:100%">Verify code &amp; sign in</button></div></div>';
+  $('phSend').onclick = phoneSend;
+  $('phVerify').onclick = phoneVerify;
+}
+function phoneE164(){
+  var dial = $('phCountry').value;
+  var nat = $('phNumber').value.replace(/\D/g, '').replace(/^0+/, '');
+  if (nat.length < 5) return { err: 'That number looks too short — enter your full mobile number without the country code.' };
+  var full = dial + nat;
+  if (full.length > 15) return { err: 'That number is too long for an international (E.164) number — check the country and number.' };
+  return { e164: '+' + full };
+}
+function phoneSend(){
+  var st = phoneConfigState();
+  if (st === 'none' || st === 'missing'){ authStatus('err', 'Phone sign-in is pending: the owner must finish configuring an SMS provider in Login providers (Twilio: Account SID + Auth Token + sender number; or Firebase: full project config). No code was sent.'); return; }
+  var v = phoneE164();
+  if (v.err){ authStatus('err', v.err); return; }
+  if (st === 'twilio') phoneSendTwilio(v.e164); else phoneSendFirebase(v.e164);
+}
+function phoneSendTwilio(e164){
+  var code = String(Math.floor(100000 + Math.random() * 900000));
+  sha256Hex(new TextEncoder().encode(code)).then(function(hash){
+    pendingPhone = { phone: e164, hash: hash, exp: Date.now() + 10 * 60 * 1000, tries: 0, via: 'twilio' };
+    authStatus('info', 'Sending the SMS via Twilio to ' + e164 + '…');
+    var body = new URLSearchParams({ To: e164, From: PROV.phone.twilioFrom, Body: 'Your NexaStream verification code is ' + code + '. It expires in 10 minutes.' });
+    fetch('https://api.twilio.com/2010-04-01/Accounts/' + encodeURIComponent(PROV.phone.twilioSid) + '/Messages.json', { method: 'POST', headers: { 'Authorization': 'Basic ' + btoa(PROV.phone.twilioSid + ':' + PROV.phone.twilioToken), 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(res){
+        if (!res.ok){ pendingPhone = null; throw new Error('Twilio refused the send: ' + (res.j.message || ('HTTP ' + (res.j.status || '')))); }
+        $('phCodeWrap').classList.remove('hidden');
+        authStatus('ok', 'Code sent by SMS via Twilio to ' + e164 + '. Enter it below within 10 minutes.');
+      })
+      .catch(function(e){ pendingPhone = null; authStatus('err', 'The SMS was NOT sent: ' + (e && e.message ? e.message : e) + ' — if the browser blocked the call to api.twilio.com (CORS), a server-side sender is required. No code exists, so nothing can be verified.'); });
+  });
+}
+var _fbSdkPromise = null;
+function loadFirebaseSdk(){
+  if (window.firebase && window.firebase.auth) return Promise.resolve();
+  if (_fbSdkPromise) return _fbSdkPromise;
+  function load(src){ return new Promise(function(res, rej){ var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function(){ rej(new Error('failed to load ' + src)); }; document.head.appendChild(s); }); }
+  _fbSdkPromise = load('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js').then(function(){ return load('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js'); });
+  return _fbSdkPromise;
+}
+function phoneSendFirebase(e164){
+  authStatus('info', 'Loading Firebase Authentication…');
+  loadFirebaseSdk().then(function(){
+    var cfg = { apiKey: PROV.phone.firebaseApiKey, authDomain: PROV.phone.firebaseAuthDomain, projectId: PROV.phone.firebaseProjectId, appId: PROV.phone.firebaseAppId };
+    var app = window.firebase.apps && window.firebase.apps.length ? window.firebase.apps[0] : window.firebase.initializeApp(cfg);
+    var auth = window.firebase.auth(app);
+    var verifier = new window.firebase.auth.RecaptchaVerifier('nxRecaptcha', { size: 'invisible' });
+    return auth.signInWithPhoneNumber(e164, verifier).then(function(confirmation){
+      pendingPhone = { phone: e164, via: 'firebase', confirmation: confirmation };
+      $('phCodeWrap').classList.remove('hidden');
+      authStatus('ok', 'Code sent by SMS via Firebase to ' + e164 + '. Enter it below.');
+    });
+  }).catch(function(e){ authStatus('err', 'Firebase phone sign-in failed: ' + (e && e.message ? e.message : e)); });
+}
+function phoneVerify(){
+  var code = $('phCode').value.replace(/\D/g, '');
+  if (!pendingPhone){ authStatus('err', 'No code is outstanding — tap “Send verification code” first.'); return; }
+  if (pendingPhone.via === 'firebase'){
+    if (code.length < 6){ authStatus('err', 'Enter the 6-digit code from the SMS.'); return; }
+    var phF = pendingPhone.phone;
+    var confirmWithCode = pendingPhone.confirmation.confirm.bind(pendingPhone.confirmation);
+    confirmWithCode(code).then(function(result){
+      var u = result.user; pendingPhone = null;
+      finishExternalLogin('phone', { sub: u.uid, name: u.phoneNumber || phF, email: null });
+    }).catch(function(e){ authStatus('err', 'Firebase rejected that code: ' + (e && e.message ? e.message : e)); });
+    return;
+  }
+  if (Date.now() > pendingPhone.exp){ pendingPhone = null; authStatus('err', 'That code expired — request a new one.'); return; }
+  if (pendingPhone.tries >= 5){ pendingPhone = null; authStatus('err', 'Too many wrong attempts — request a new code.'); return; }
+  sha256Hex(new TextEncoder().encode(code)).then(function(hash){
+    if (hash !== pendingPhone.hash){ pendingPhone.tries++; authStatus('err', 'That code does not match the one sent. ' + (5 - pendingPhone.tries) + ' attempts left.'); return; }
+    var ph = pendingPhone.phone; pendingPhone = null;
+    finishExternalLogin('phone', { sub: ph, name: ph, email: null });
+  });
+}
+</script>
+
+<script>
+/* ================= Sign-in hub — rendering, provider settings, returns ================= */
+'use strict';
+function methodBtn(id, ico, label, note, disabled, noteOk){
+  return '<button type="button" class="method-btn" id="' + id + '"' + (disabled ? ' disabled' : '') + '><span class="m-ico">' + ico + '</span><span class="grow">' + label + (note ? '<span class="m-note' + (noteOk ? ' ok' : '') + '">' + note + '</span>' : '') + '</span></button>';
+}
+function renderAuthMethods(){
+  var box = $('authMethods'); if (!box) return;
+  var h = '';
+  h += methodBtn('mEth', 'Ξ', 'Continue with Ethereum', window.ethereum ? 'Wallet detected — you sign a message, verified in-browser' : 'No injected wallet detected in this browser', false, !!window.ethereum);
+  if (passkeySupported()){
+    h += methodBtn('mPasskeyLogin', 'PK', 'Continue with a passkey', pkLoad().length ? 'Passkey stored on this device' : 'No passkey on this device yet — create one below', false, !!pkLoad().length);
+    h += methodBtn('mPasskeyCreate', 'PK', 'Create a passkey account', 'Uses the display name + username in the form above', false, false);
+  } else {
+    h += methodBtn('mPasskeyOff', 'PK', 'Passkey', 'WebAuthn is not available in this browser', true, false);
+  }
+  h += provReady('google')
+    ? methodBtn('mGoogle', 'G', 'Continue with Google', 'OAuth 2.0 + PKCE — opens Google', false, true)
+    : methodBtn('mGoogle', 'G', 'Continue with Google', 'Needs your Google Cloud OAuth Client ID — the owner adds it in Login providers', true, false);
+  h += methodBtn('mApple', 'A', 'Continue with Apple', provReady('apple') ? 'Services ID saved — still pending: needs a server to exchange the code, Apple requires a signed client secret' : 'Needs a server to exchange the code — Apple requires a signed client secret', true, false);
+  h += provReady('facebook')
+    ? methodBtn('mFacebook', 'f', 'Continue with Facebook', 'Opens the Facebook login dialog', false, true)
+    : methodBtn('mFacebook', 'f', 'Continue with Facebook', 'Needs your Facebook App ID — the owner adds it in Login providers', true, false);
+  h += provReady('github')
+    ? methodBtn('mGithub', 'GH', 'Continue with GitHub', 'Device flow — you approve a code on github.com', false, true)
+    : methodBtn('mGithub', 'GH', 'Continue with GitHub', 'Needs your GitHub OAuth App Client ID — the owner adds it in Login providers', true, false);
+  h += provReady('microsoft')
+    ? methodBtn('mMicrosoft', 'M', 'Continue with Microsoft', 'OAuth 2.0 + PKCE — opens Microsoft', false, true)
+    : methodBtn('mMicrosoft', 'M', 'Continue with Microsoft', 'Needs your Microsoft Entra Application (client) ID — the owner adds it in Login providers', true, false);
+  h += provReady('x')
+    ? methodBtn('mX', 'X', 'Continue with X', 'OAuth 2.0 + PKCE — opens X', false, true)
+    : methodBtn('mX', 'X', 'Continue with X', 'Needs your X Developer Portal Client ID — the owner adds it in Login providers', true, false);
+  h += provReady('discord')
+    ? methodBtn('mDiscord', 'D', 'Continue with Discord', 'OAuth 2.0 + PKCE — opens Discord', false, true)
+    : methodBtn('mDiscord', 'D', 'Continue with Discord', 'Needs your Discord Application Client ID — the owner adds it in Login providers', true, false);
+  var pst = phoneConfigState();
+  h += methodBtn('mPhone', '+', 'Continue with phone (SMS)', pst === 'twilio' || pst === 'firebase' ? 'SMS provider configured — real codes via ' + (pst === 'twilio' ? 'Twilio' : 'Firebase') : 'Needs an SMS provider — the owner configures Twilio or Firebase in Login providers', false, pst === 'twilio' || pst === 'firebase');
+  box.innerHTML = h;
+  function wire(id, fn){ var b = $(id); if (b) b.onclick = fn; }
+  wire('mEth', siweLogin);
+  wire('mPasskeyLogin', passkeyLogin);
+  wire('mPasskeyCreate', passkeyCreate);
+  wire('mGoogle', function(){ startOAuth('google'); });
+  wire('mFacebook', startFacebook);
+  wire('mGithub', githubLogin);
+  wire('mMicrosoft', function(){ startOAuth('microsoft'); });
+  wire('mX', function(){ startOAuth('x'); });
+  wire('mDiscord', function(){ startOAuth('discord'); });
+  wire('mPhone', function(){ authFlowClear(); renderPhonePanel(); });
+}
+
+/* ---------- OAuth / Facebook return handling (runs on page load) ---------- */
+function handleAuthReturn(){
+  var q = new URLSearchParams(location.search);
+  var hsh = new URLSearchParams(location.hash.replace(/^#/, ''));
+  var pending = null;
+  try { pending = JSON.parse(ssGet('nx_oauth') || 'null'); } catch(e){}
+  if (hsh.get('access_token') && pending && pending.provider === 'facebook'){
+    var st = hsh.get('state'); ssDel('nx_oauth'); cleanAuthUrl();
+    if (st !== pending.state){ openAuth('login'); authStatus('err', 'Facebook sign-in refused: OAuth state mismatch.'); return; }
+    openAuth('login'); authStatus('info', 'Facebook approved — loading your real Facebook profile…');
+    facebookWithToken(hsh.get('access_token')).catch(function(e){ authStatus('err', 'Facebook sign-in failed: ' + e.message); });
+    return;
+  }
+  var code = q.get('code');
+  if (code && pending && OAUTH_PROVIDERS[pending.provider]){
+    var key = pending.provider, verifier = pending.verifier, st2 = q.get('state');
+    ssDel('nx_oauth'); cleanAuthUrl();
+    if (st2 !== pending.state){ openAuth('login'); authStatus('err', 'Sign-in refused: OAuth state mismatch.'); return; }
+    openAuth('login'); authStatus('info', providerLabel(key) + ' approved — exchanging the authorization code (PKCE) with ' + providerLabel(key) + '…');
+    exchangeOAuth(key, code, verifier).catch(function(e){ authStatus('err', providerLabel(key) + ' sign-in failed: ' + (e && e.message ? e.message : e)); });
+    return;
+  }
+  var errParam = q.get('error') || hsh.get('error');
+  if (errParam && pending){
+    ssDel('nx_oauth'); cleanAuthUrl(); openAuth('login');
+    authStatus('err', 'The provider returned an error: ' + errParam + (q.get('error_description') ? ' — ' + q.get('error_description') : ''));
+  }
+}
+
+/* ---------- Login providers settings page (owner only) ---------- */
+function provBadge(ok, pendingText){ return ok ? '<span class="badge-pass">READY</span>' : '<span class="badge-pend">' + pendingText + '</span>'; }
+function provRow(name, desc, badge, fieldsHtml){
+  return '<div class="prov-row"><div class="grow"><b>' + name + '</b> ' + badge + '<p>' + desc + '</p></div><div class="prov-fields">' + fieldsHtml + '</div></div>';
+}
+function provInput(id, label, val, placeholder){
+  return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" value="' + esc(val || '') + '" placeholder="' + esc(placeholder) + '" autocapitalize="none" autocomplete="off" spellcheck="false"></div>';
+}
+function renderProviders(){
+  var el = $('providersContent'); if (!el) return;
+  var u = me();
+  if (!u){ el.innerHTML = '<div class="empty"><b>Log in as the owner</b>Login provider settings are owner-only.<br><br><button class="btn primary" onclick="openAuth(\'login\')">Log in</button></div>'; return; }
+  if (!isAdmin(u)){ el.innerHTML = '<div class="empty"><b>Owner only</b>Only the owner/admin account can change login provider settings.</div>'; return; }
+  var uri = redirectUri();
+  var pst = phoneConfigState();
+  var h = '<h2 class="section-title">Login providers <span class="tag">Owner</span></h2>' +
+    '<p style="color:var(--muted);font-size:14.5px;line-height:1.65;max-width:720px">Every sign-in method on NexaStream is configured here. Credentials are saved only in this browser. A method shows <b style="color:var(--text)">READY</b> only when its real credential is present — until then its button in the sign-in hub stays disabled or pending, and no login is ever faked.</p>' +
+    '<div class="panel" style="margin-bottom:22px"><h3 style="margin:0 0 8px;font-size:15.5px">Register this redirect URI with every provider</h3>' +
+    '<div class="hash-box">' + esc(uri) + '</div>' +
+    '<p style="color:var(--muted);font-size:13px;line-height:1.55;margin:10px 0 0">Paste this exact URL as an authorized redirect URI in each provider\u2019s console, and add its origin under authorized JavaScript origins where asked. If the site moves to another domain, update every provider with the new URL.</p></div>' +
+    '<div class="panel"><h3 style="margin:0 0 4px;font-size:16px">Sign-in methods</h3>';
+  h += provRow('Email + password', 'Built in. Passwords are hashed with SHA-256 and never stored in plain text; sessions persist in this browser and log out clears them. No configuration needed.', provBadge(true, ''), '');
+  h += provRow('Ethereum (SIWE)', 'Built in. The visitor signs a message with an injected wallet (MetaMask); the signature is verified in-browser with real secp256k1 recovery before an account is opened. No configuration needed.', provBadge(true, ''), '');
+  h += provRow('Passkey (WebAuthn)', 'Built in. Real passkey registration and sign-in through the browser\u2019s WebAuthn API; credentials are created by the device and the credential ID is stored locally. No configuration needed.', provBadge(passkeySupported(), 'UNAVAILABLE IN THIS BROWSER'), '');
+  h += provRow('Google', 'Real OAuth 2.0 Authorization Code flow with PKCE against accounts.google.com. Create an OAuth 2.0 Client ID (Web application) in Google Cloud Console → APIs &amp; Services → Credentials.', provBadge(provReady('google'), 'PENDING — MISSING CLIENT ID'), provInput('pvGoogle', 'Google OAuth Client ID', PROV.google, '….apps.googleusercontent.com'));
+  h += provRow('Apple', 'The authorize flow is built, but Apple requires the code exchange to be authenticated with a client secret — an ES256 JWT signed with your team\u2019s .p8 key. That signing must happen on a server, so Apple sign-in stays pending here no matter what is entered.', '<span class="badge-pend">PENDING — NEEDS A SERVER</span>', provInput('pvApple', 'Apple Services ID', PROV.apple, 'e.g. org.nexastream.signin'));
+  h += provRow('Facebook', 'Real client-side token flow through the Facebook login dialog. Create an app at developers.facebook.com and add Facebook Login with this page\u2019s domain.', provBadge(provReady('facebook'), 'PENDING — MISSING APP ID'), provInput('pvFacebook', 'Facebook App ID', PROV.facebook, 'Numeric App ID'));
+  h += provRow('GitHub', 'Real OAuth Device Flow — works with a Client ID only, no secret. Create an OAuth App at github.com → Settings → Developer settings and enable “Device Flow”.', provBadge(provReady('github'), 'PENDING — MISSING CLIENT ID'), provInput('pvGithub', 'GitHub OAuth App Client ID', PROV.github, 'e.g. Ov23li…'));
+  h += provRow('Microsoft', 'Real OAuth 2.0 + PKCE against the Microsoft identity platform. Register an app in Microsoft Entra ID (Azure portal) as a Single-page application with this redirect URI.', provBadge(provReady('microsoft'), 'PENDING — MISSING CLIENT ID'), provInput('pvMicrosoft', 'Microsoft Entra Application (client) ID', PROV.microsoft, 'GUID'));
+  h += provRow('X (Twitter)', 'Real OAuth 2.0 + PKCE. Create a project/app in the X Developer Portal, enable OAuth 2.0 (Web App) and register this redirect URI. Note: X\u2019s token endpoint may require a confidential client, in which case the exchange needs a server too — the flow reports the real error if X refuses.', provBadge(provReady('x'), 'PENDING — MISSING CLIENT ID'), provInput('pvX', 'X Client ID', PROV.x, 'Client ID from the X Developer Portal'));
+  h += provRow('Discord', 'Real OAuth 2.0 + PKCE. Create an application at discord.dev, add this redirect URI under OAuth2 → Redirects.', provBadge(provReady('discord'), 'PENDING — MISSING CLIENT ID'), provInput('pvDiscord', 'Discord Application Client ID', PROV.discord, 'Numeric Client ID'));
+  var phoneFields =
+    '<div class="field"><label for="pvPhoneProvider">SMS provider</label><select id="pvPhoneProvider">' +
+    '<option value=""' + (PROV.phone.provider === '' ? ' selected' : '') + '>Not configured</option>' +
+    '<option value="twilio"' + (PROV.phone.provider === 'twilio' ? ' selected' : '') + '>Twilio</option>' +
+    '<option value="firebase"' + (PROV.phone.provider === 'firebase' ? ' selected' : '') + '>Firebase Authentication</option></select></div>' +
+    provInput('pvTwilioSid', 'Twilio Account SID', PROV.phone.twilioSid, 'AC…') +
+    provInput('pvTwilioToken', 'Twilio Auth Token', PROV.phone.twilioToken, 'Auth Token') +
+    provInput('pvTwilioFrom', 'Twilio sender number', PROV.phone.twilioFrom, '+15551234567') +
+    provInput('pvFbKey', 'Firebase API key', PROV.phone.firebaseApiKey, 'AIza…') +
+    provInput('pvFbDomain', 'Firebase authDomain', PROV.phone.firebaseAuthDomain, 'project.firebaseapp.com') +
+    provInput('pvFbProject', 'Firebase project ID', PROV.phone.firebaseProjectId, 'project-id') +
+    provInput('pvFbApp', 'Firebase app ID', PROV.phone.firebaseAppId, '1:…:web:…');
+  h += provRow('Phone / SMS', 'The sign-in hub has a country picker with real calling codes for 200+ countries and E.164 validation. Codes are only ever sent by the configured provider: Twilio sends through its real Messages API (note: Twilio may block direct browser calls via CORS — then a server-side sender is required), Firebase uses its official Authentication SDK with reCAPTCHA. No fake codes, ever. Caution: the Twilio Auth Token is a real secret — here it is stored only in this browser and used from it, exactly as entered; for production, a server-side sender should hold it instead.', provBadge(pst === 'twilio' || pst === 'firebase', pst === 'missing' ? 'PENDING — CREDENTIALS INCOMPLETE' : 'PENDING — NO PROVIDER'), phoneFields);
+  h += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn primary" id="pvSave">Save provider settings</button><span id="pvOk" style="align-self:center;color:var(--accent);font-weight:700;font-size:13.5px"></span></div>';
+  h += '</div>';
+  el.innerHTML = h;
+  $('pvSave').onclick = function(){
+    PROV.google = $('pvGoogle').value.trim();
+    PROV.apple = $('pvApple').value.trim();
+    PROV.facebook = $('pvFacebook').value.trim();
+    PROV.github = $('pvGithub').value.trim();
+    PROV.microsoft = $('pvMicrosoft').value.trim();
+    PROV.x = $('pvX').value.trim();
+    PROV.discord = $('pvDiscord').value.trim();
+    PROV.phone.provider = $('pvPhoneProvider').value;
+    PROV.phone.twilioSid = $('pvTwilioSid').value.trim();
+    PROV.phone.twilioToken = $('pvTwilioToken').value.trim();
+    PROV.phone.twilioFrom = $('pvTwilioFrom').value.trim();
+    PROV.phone.firebaseApiKey = $('pvFbKey').value.trim();
+    PROV.phone.firebaseAuthDomain = $('pvFbDomain').value.trim();
+    PROV.phone.firebaseProjectId = $('pvFbProject').value.trim();
+    PROV.phone.firebaseAppId = $('pvFbApp').value.trim();
+    provSaveAll(); renderProviders(); renderAuthMethods();
+    toast('Login provider settings saved in this browser.');
+  };
+}
+
+/* ---------- wiring: refresh the hub every time the modal opens ---------- */
+var _nxOpenAuth = openAuth;
+openAuth = function(mode){ _nxOpenAuth(mode); renderAuthMethods(); };
+renderAuthMethods();
+handleAuthReturn();
+</script>
+
+</body>
+</html>
+
+</body>
+</html>
 
 </body>
 </html>
