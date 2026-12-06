@@ -319,6 +319,7 @@ a{color:var(--accent)}
     <button class="navitem" data-nav="subscriptions"></button>
     <button class="navitem" data-nav="studio"></button>
     <button class="navitem" data-nav="pro"></button>
+    <button class="navitem" data-nav="premium"></button>
     <button class="navitem" data-nav="live"></button>
     <button class="navitem" data-nav="network"></button>
     <button class="navitem" data-nav="blockchain"></button>
@@ -392,6 +393,9 @@ a{color:var(--accent)}
 
     <!-- PRO (Phase 2) -->
     <section class="view" id="view-pro"><div id="proContent"></div></section>
+
+    <!-- PREMIUM — $2.50/month platform subscription (50/50) -->
+    <section class="view" id="view-premium"><div id="premiumContent"></div></section>
 
     <!-- PAYOUTS (Phase 2) -->
     <section class="view" id="view-payouts"><div id="payoutContent"></div></section>
@@ -495,10 +499,10 @@ var CHUNK = 1024 * 1024;
 
 /* ---------- persistence: metadata in localStorage, blobs in IndexedDB ---------- */
 var LS_KEY = 'nexastream_phase1_v1';
-var DB = { users:[], channels:[], videos:[], comments:[], likes:[], subs:[], reports:[], blocks:{}, session:null, events:[], notifications:[], ledger:[], payouts:{}, pro:{}, lives:[], liveChats:[] };
+var DB = { users:[], channels:[], videos:[], comments:[], likes:[], subs:[], reports:[], blocks:{}, session:null, events:[], notifications:[], ledger:[], payouts:{}, pro:{}, premium:{}, lives:[], liveChats:[] };
 try { var raw = localStorage.getItem(LS_KEY); if (raw) DB = Object.assign(DB, JSON.parse(raw)); } catch(e){}
 ['events','notifications','ledger','lives','liveChats'].forEach(function(k){ if(!Array.isArray(DB[k])) DB[k]=[]; });
-['payouts','pro','blocks'].forEach(function(k){ if(!DB[k]||typeof DB[k]!=='object') DB[k]={}; });
+['payouts','pro','premium','blocks'].forEach(function(k){ if(!DB[k]||typeof DB[k]!=='object') DB[k]={}; });
 function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch(e){ toast('Storage is full — large data could not be saved.'); } }
 
 var idb = null;
@@ -643,7 +647,7 @@ $('authForm').addEventListener('submit', function(ev){
 });
 function requireAuth(){ if (me()) return true; openAuth('signup'); toast('Create an account or log in to continue.'); return false; }
 function logout(){ DB.session = null; save(); afterAuthChange(); toast('Logged out.'); }
-function afterAuthChange(){ renderChrome(); if (currentView==='home') renderHome(); if (currentView==='shorts') renderShorts(); if (currentView==='channel') renderMyChannel(); if (currentView==='profile') renderProfile(); if (currentView==='moderation') renderModeration(); if (currentView==='subscriptions') renderSubs(); if (currentView==='watch') renderWatch(currentWatchId); }
+function afterAuthChange(){ renderChrome(); if (currentView==='home') renderHome(); if (currentView==='shorts') renderShorts(); if (currentView==='channel') renderMyChannel(); if (currentView==='profile') renderProfile(); if (currentView==='premium') renderPremium(); if (currentView==='moderation') renderModeration(); if (currentView==='subscriptions') renderSubs(); if (currentView==='watch') renderWatch(currentWatchId); }
 </script>
 <script>
 /* ---------- chrome & navigation ---------- */
@@ -671,7 +675,7 @@ var ICONS = {
   ecosystem:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5 5l2.8 2.8M16.2 16.2L19 19M19 5l-2.8 2.8M7.8 16.2L5 19"/></svg>',
   providers:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3m-3.5 1.5L19 7m-6-1l2.5 2.5"/></svg>'
 };
-var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['wallet','Wallet'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['providers','Login providers'], ['profile','Profile'] ];
+var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['premium','Premium'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['wallet','Wallet'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['providers','Login providers'], ['profile','Profile'] ];
 var currentView = 'home', currentWatchId = null, currentChannelId = null, activeCategory = 'All', searchQuery = '';
 
 function openReportsCount(){ return DB.reports.filter(function(r){ return r.status === 'open'; }).length; }
@@ -685,16 +689,16 @@ function renderChrome(){
   document.querySelectorAll('[data-nav]').forEach(function(b){ /* sidebar buttons replaced below */ });
   var sidebarBtns = document.querySelectorAll('.sidebar [data-nav]');
   /* rebuild sidebar nav in place */
-  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', wallet:'Wallet', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', providers:'Login providers', profile:'Profile' };
-  var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, wallet:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, mainnet:ICONS.mainnet, developers:ICONS.developers, marketplace:ICONS.marketplace, ecosystem:ICONS.ecosystem, creatorplan:ICONS.creatorplan, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, providers:ICONS.lock, profile:ICONS.profile };
+  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', premium:'Premium', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', wallet:'Wallet', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', providers:'Login providers', profile:'Profile' };
+  var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, premium:ICONS.pro, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, wallet:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, mainnet:ICONS.mainnet, developers:ICONS.developers, marketplace:ICONS.marketplace, ecosystem:ICONS.ecosystem, creatorplan:ICONS.creatorplan, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, providers:ICONS.lock, profile:ICONS.profile };
   sidebarBtns.forEach(function(b){
     var k = b.getAttribute('data-nav');
     b.innerHTML = icons[k] + '<span>' + labels[k] + '</span>' + (k==='moderation' && openReportsCount() ? '<span class="badge">'+openReportsCount()+'</span>' : '');
     b.style.display = ((k === 'moderation' || k === 'providers') && !isAdmin(u)) ? 'none' : '';
     b.classList.toggle('active', currentView === k);
   });
-  var shortLabels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subs', studio:'Studio', pro:'Pro', live:'Live', network:'Network', blockchain:'Chain', wallet:'Wallet', mainnet:'Mainnet', marketplace:'Market', notifications:'Alerts', profile:'Profile' };
-  $('bottomNav').innerHTML = NAV.filter(function(n){ return !(n[0]==='moderation' && !isAdmin(u)) && ['home','shorts','upload','subscriptions','studio','pro','live','network','blockchain','wallet','mainnet','marketplace','notifications','profile'].indexOf(n[0])>=0; }).map(function(n){
+  var shortLabels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subs', studio:'Studio', pro:'Pro', premium:'Premium', live:'Live', network:'Network', blockchain:'Chain', wallet:'Wallet', mainnet:'Mainnet', marketplace:'Market', notifications:'Alerts', profile:'Profile' };
+  $('bottomNav').innerHTML = NAV.filter(function(n){ return !(n[0]==='moderation' && !isAdmin(u)) && ['home','shorts','upload','subscriptions','studio','pro','premium','live','network','blockchain','wallet','mainnet','marketplace','notifications','profile'].indexOf(n[0])>=0; }).map(function(n){
     return '<button data-nav="'+n[0]+'" class="'+(currentView===n[0]?'active':'')+'">'+icons[n[0]]+'<span>'+(shortLabels[n[0]]||n[1])+'</span></button>';
   }).join('');
   var authHTML = u
@@ -722,7 +726,7 @@ function go(view, arg){
   if (view === 'watch') currentWatchId = arg;
   if (view === 'channelpage') currentChannelId = arg;
   document.querySelectorAll('.view').forEach(function(s){ s.classList.remove('active'); });
-  var map = { home:'view-home', shorts:'view-shorts', watch:'view-watch', channelpage:'view-channelpage', subscriptions:'view-subscriptions', channel:'view-channel', upload:'view-upload', profile:'view-profile', moderation:'view-moderation', providers:'view-providers', studio:'view-studio', pro:'view-pro', payouts:'view-payouts', notifications:'view-notifications', live:'view-live', network:'view-network', blockchain:'view-blockchain', wallet:'view-wallet', explorer:'view-explorer', security:'view-security', mainnet:'view-mainnet', developers:'view-developers', marketplace:'view-marketplace', ecosystem:'view-ecosystem', creatorplan:'view-creatorplan' };
+  var map = { home:'view-home', shorts:'view-shorts', watch:'view-watch', channelpage:'view-channelpage', subscriptions:'view-subscriptions', channel:'view-channel', upload:'view-upload', profile:'view-profile', moderation:'view-moderation', providers:'view-providers', studio:'view-studio', pro:'view-pro', premium:'view-premium', payouts:'view-payouts', notifications:'view-notifications', live:'view-live', network:'view-network', blockchain:'view-blockchain', wallet:'view-wallet', explorer:'view-explorer', security:'view-security', mainnet:'view-mainnet', developers:'view-developers', marketplace:'view-marketplace', ecosystem:'view-ecosystem', creatorplan:'view-creatorplan' };
   $(map[view]).classList.add('active');
   pauseAllVideos();
   renderChrome();
@@ -738,6 +742,7 @@ function go(view, arg){
   if (view==='providers' && typeof renderProviders==='function') renderProviders();
   if (view==='studio') renderStudio();
   if (view==='pro') renderPro();
+  if (view==='premium') renderPremium();
   if (view==='payouts') renderPayouts();
   if (view==='notifications') renderNotifications();
   if (view==='live') renderLive();
@@ -1117,7 +1122,7 @@ function renderChannelPage(id){
   var owner = userById(ch.ownerId); var u = me();
   var vids = DB.videos.filter(function(v){ return v.channelId===ch.id && visibleOwner(v.ownerId); }).sort(function(a,b){ return b.createdAt-a.createdAt; }).map(localVideoView);
   el.innerHTML = '<div class="banner">'+(ch.banner ? '<img src="'+ch.banner+'" alt="">' : '')+'</div>'+
-    '<div class="chan-head">'+channelAvatarHTML(ch,'xl')+'<div style="flex:1;min-width:200px"><h1>'+esc(ch.name)+'</h1><div class="sub">@'+esc(ch.handle)+' · '+fmtCount(subCount(ch.id))+' subscribers · '+vids.length+' videos</div><div class="sub">'+esc(ch.description || '')+'</div>'+(owner && owner.bio ? '<div class="sub">Creator: '+esc(owner.displayName)+' — '+esc(owner.bio)+'</div>' : '')+(ch.walletAddress ? '<div class="sub"><span class="tag" style="background:#12303a;color:#7fd4f2">Wallet-verified channel</span> <span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">'+esc(ch.walletAddress.slice(0,10))+'…'+esc(ch.walletAddress.slice(-6))+'</span> — this channel\u2019s identity is its wallet address, verifiable without any server.</div>' : '')+'</div>'+
+    '<div class="chan-head">'+channelAvatarHTML(ch,'xl')+'<div style="flex:1;min-width:200px"><h1>'+esc(ch.name)+(owner && isPremiumSubscriber(owner) ? ' <span class="pro-badge">PREMIUM</span>' : '')+'</h1><div class="sub">@'+esc(ch.handle)+' · '+fmtCount(subCount(ch.id))+' subscribers · '+vids.length+' videos</div><div class="sub">'+esc(ch.description || '')+'</div>'+(owner && owner.bio ? '<div class="sub">Creator: '+esc(owner.displayName)+' — '+esc(owner.bio)+'</div>' : '')+(ch.walletAddress ? '<div class="sub"><span class="tag" style="background:#12303a;color:#7fd4f2">Wallet-verified channel</span> <span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">'+esc(ch.walletAddress.slice(0,10))+'…'+esc(ch.walletAddress.slice(-6))+'</span> — this channel\u2019s identity is its wallet address, verifiable without any server.</div>' : '')+'</div>'+
     (!(u && u.id===ch.ownerId) ? '<button class="btn '+(isSubbed(ch.id)?'':'primary')+'" id="cpSub">'+(isSubbed(ch.id)?'Subscribed':'Subscribe')+'</button>' : '<button class="btn" id="cpEdit">Edit channel</button>')+
     (u && u.id!==ch.ownerId ? '<button class="btn ghost" id="cpReport">Report user</button><button class="btn ghost" id="cpBlock">'+(isBlocked(ch.ownerId)?'Unblock user':'Block user')+'</button>' : '')+
     '</div><h2 class="section-title">Videos</h2>'+
@@ -1283,7 +1288,7 @@ function renderProfile(){
   var blocked = (DB.blocks[u.id] || []).map(function(id){ return userById(id); }).filter(Boolean);
   var myReports = DB.reports.filter(function(r){ return r.reporterId === u.id; });
   el.innerHTML = '<div class="two-col"><div class="panel"><h2>Your profile</h2><div class="form-ok" id="pfOk"></div><div class="form-err" id="pfErr"></div>'+
-    '<div style="display:flex;gap:14px;align-items:center;margin-bottom:16px">'+avatarHTML(u,'lg')+'<div><b>'+esc(u.displayName)+'</b>'+(DB.pro && DB.pro[u.id] ? ' <span class="pro-badge">PRO</span>' : '')+'<div style="color:var(--muted);font-size:13px">@'+esc(u.username)+(isAdmin(u)?' · owner/admin':'')+' · joined '+new Date(u.createdAt).toLocaleDateString()+'</div></div></div>'+
+    '<div style="display:flex;gap:14px;align-items:center;margin-bottom:16px">'+avatarHTML(u,'lg')+'<div><b>'+esc(u.displayName)+'</b>'+(DB.pro && DB.pro[u.id] ? ' <span class="pro-badge">PRO</span>' : '')+(isPremiumSubscriber(u) ? ' <span class="pro-badge">PREMIUM</span>' : '')+'<div style="color:var(--muted);font-size:13px">@'+esc(u.username)+(isAdmin(u)?' · owner/admin':'')+' · joined '+new Date(u.createdAt).toLocaleDateString()+'</div></div></div>'+
     '<div class="field"><label for="pfName">Display name</label><input id="pfName" value="'+esc(u.displayName)+'"></div>'+
     '<div class="field"><label for="pfBio">Bio</label><textarea id="pfBio" rows="3" placeholder="Tell people about yourself">'+esc(u.bio||'')+'</textarea></div>'+
     '<div class="field"><label for="pfAvatar">Avatar image</label><input id="pfAvatar" type="file" accept="image/*"></div>'+
@@ -1368,9 +1373,9 @@ var EXO = { site:1122964, preroll:6120014, midroll:6120016, shorts:6120018, bann
 
 /* ---------- i18n (EN / PT / ES) ---------- */
 var I18N = {
-  en:{home:'Home',shorts:'Shorts',upload:'Upload',subscriptions:'Subscriptions',studio:'Creator Studio',pro:'NexaStream Pro',live:'Go Live',network:'NexaStream Network',blockchain:'Blockchain',wallet:'Wallet',explorer:'Explorer',security:'Security',mainnet:'Mainnet',developers:'Developers',marketplace:'Marketplace',ecosystem:'Ecosystem',creatorplan:'Creator Plan',notifications:'Notifications',channel:'My Channel',moderation:'Moderation',profile:'Profile',search:'Search videos and channels…',yourVideos:'Your videos',fromNetwork:'From the NexaStream network',studioTitle:'Creator Studio — last 14 days',views:'Views',likes:'Likes',comments:'Comments',watchTime:'Watch time',revenue:'Revenue (50/50)',noData:'No playback recorded yet. Watch your videos and real metrics will appear here — nothing is invented.',liveNow:'Live activity',payouts:'Payout settings',proTitle:'NexaStream Pro',notifs:'Notifications',markRead:'Mark all read',goLive:'Go Live',startCam:'Start camera',publish:'Publish recording'},
-  pt:{home:'Início',shorts:'Shorts',upload:'Enviar',subscriptions:'Inscrições',studio:'Estúdio do Criador',pro:'NexaStream Pro',live:'Ao vivo',network:'Rede NexaStream',blockchain:'Blockchain',wallet:'Carteira',explorer:'Explorador',security:'Segurança',mainnet:'Rede principal',developers:'Desenvolvedores',marketplace:'Marketplace',ecosystem:'Ecossistema',creatorplan:'Plano para Criadores',notifications:'Notificações',channel:'Meu canal',moderation:'Moderação',profile:'Perfil',search:'Pesquisar vídeos e canais…',yourVideos:'Seus vídeos',fromNetwork:'Da rede NexaStream',studioTitle:'Estúdio do Criador — últimos 14 dias',views:'Visualizações',likes:'Curtidas',comments:'Comentários',watchTime:'Tempo assistido',revenue:'Receita (50/50)',noData:'Nenhuma reprodução registrada ainda. Assista aos seus vídeos e as métricas reais aparecerão aqui — nada é inventado.',liveNow:'Atividade ao vivo',payouts:'Configurações de pagamento',proTitle:'NexaStream Pro',notifs:'Notificações',markRead:'Marcar tudo como lido',goLive:'Entrar ao vivo',startCam:'Iniciar câmera',publish:'Publicar gravação'},
-  es:{home:'Inicio',shorts:'Shorts',upload:'Subir',subscriptions:'Suscripciones',studio:'Estudio del Creador',pro:'NexaStream Pro',live:'En vivo',network:'Red NexaStream',blockchain:'Blockchain',wallet:'Billetera',explorer:'Explorador',security:'Seguridad',mainnet:'Red principal',developers:'Desarrolladores',marketplace:'Marketplace',ecosystem:'Ecosistema',creatorplan:'Plan para Creadores',notifications:'Notificaciones',channel:'Mi canal',moderation:'Moderación',profile:'Perfil',search:'Buscar videos y canales…',yourVideos:'Tus videos',fromNetwork:'De la red NexaStream',studioTitle:'Estudio del Creador — últimos 14 días',views:'Vistas',likes:'Me gusta',comments:'Comentarios',watchTime:'Tiempo de visualización',revenue:'Ingresos (50/50)',noData:'Aún no hay reproducciones registradas. Mira tus videos y las métricas reales aparecerán aquí — nada es inventado.',liveNow:'Actividad en vivo',payouts:'Configuración de pagos',proTitle:'NexaStream Pro',notifs:'Notificaciones',markRead:'Marcar todo como leído',goLive:'Transmitir en vivo',startCam:'Iniciar cámara',publish:'Publicar grabación'}
+  en:{home:'Home',shorts:'Shorts',upload:'Upload',subscriptions:'Subscriptions',studio:'Creator Studio',pro:'NexaStream Pro',premium:'Premium',live:'Go Live',network:'NexaStream Network',blockchain:'Blockchain',wallet:'Wallet',explorer:'Explorer',security:'Security',mainnet:'Mainnet',developers:'Developers',marketplace:'Marketplace',ecosystem:'Ecosystem',creatorplan:'Creator Plan',notifications:'Notifications',channel:'My Channel',moderation:'Moderation',profile:'Profile',search:'Search videos and channels…',yourVideos:'Your videos',fromNetwork:'From the NexaStream network',studioTitle:'Creator Studio — last 14 days',views:'Views',likes:'Likes',comments:'Comments',watchTime:'Watch time',revenue:'Revenue (50/50)',noData:'No playback recorded yet. Watch your videos and real metrics will appear here — nothing is invented.',liveNow:'Live activity',payouts:'Payout settings',proTitle:'NexaStream Pro',notifs:'Notifications',markRead:'Mark all read',goLive:'Go Live',startCam:'Start camera',publish:'Publish recording'},
+  pt:{home:'Início',shorts:'Shorts',upload:'Enviar',subscriptions:'Inscrições',studio:'Estúdio do Criador',pro:'NexaStream Pro',premium:'Premium',live:'Ao vivo',network:'Rede NexaStream',blockchain:'Blockchain',wallet:'Carteira',explorer:'Explorador',security:'Segurança',mainnet:'Rede principal',developers:'Desenvolvedores',marketplace:'Marketplace',ecosystem:'Ecossistema',creatorplan:'Plano para Criadores',notifications:'Notificações',channel:'Meu canal',moderation:'Moderação',profile:'Perfil',search:'Pesquisar vídeos e canais…',yourVideos:'Seus vídeos',fromNetwork:'Da rede NexaStream',studioTitle:'Estúdio do Criador — últimos 14 dias',views:'Visualizações',likes:'Curtidas',comments:'Comentários',watchTime:'Tempo assistido',revenue:'Receita (50/50)',noData:'Nenhuma reprodução registrada ainda. Assista aos seus vídeos e as métricas reais aparecerão aqui — nada é inventado.',liveNow:'Atividade ao vivo',payouts:'Configurações de pagamento',proTitle:'NexaStream Pro',notifs:'Notificações',markRead:'Marcar tudo como lido',goLive:'Entrar ao vivo',startCam:'Iniciar câmera',publish:'Publicar gravação'},
+  es:{home:'Inicio',shorts:'Shorts',upload:'Subir',subscriptions:'Suscripciones',studio:'Estudio del Creador',pro:'NexaStream Pro',premium:'Premium',live:'En vivo',network:'Red NexaStream',blockchain:'Blockchain',wallet:'Billetera',explorer:'Explorador',security:'Seguridad',mainnet:'Red principal',developers:'Desarrolladores',marketplace:'Marketplace',ecosystem:'Ecosistema',creatorplan:'Plan para Creadores',notifications:'Notificaciones',channel:'Mi canal',moderation:'Moderación',profile:'Perfil',search:'Buscar videos y canales…',yourVideos:'Tus videos',fromNetwork:'De la red NexaStream',studioTitle:'Estudio del Creador — últimos 14 días',views:'Vistas',likes:'Me gusta',comments:'Comentarios',watchTime:'Tiempo de visualización',revenue:'Ingresos (50/50)',noData:'Aún no hay reproducciones registradas. Mira tus videos y las métricas reales aparecerán aquí — nada es inventado.',liveNow:'Actividad en vivo',payouts:'Configuración de pagos',proTitle:'NexaStream Pro',notifs:'Notificaciones',markRead:'Marcar todo como leído',goLive:'Transmitir en vivo',startCam:'Iniciar cámara',publish:'Publicar grabación'}
 };
 var LANG = localStorage.getItem('nexastream_lang') || ((navigator.language||'en').slice(0,2) === 'pt' ? 'pt' : (navigator.language||'en').slice(0,2) === 'es' ? 'es' : 'en');
 if (!I18N[LANG]) LANG = 'en';
@@ -1378,7 +1383,7 @@ function t(k){ return (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; }
 function applyI18n(){
   var sel = $('langSelect'); if (sel) sel.value = LANG;
   document.querySelectorAll('.sidebar [data-nav]').forEach(function(b){ var k = b.getAttribute('data-nav'); var span = b.querySelector('span:not(.badge)'); if (span && I18N[LANG][k]) span.textContent = t(k); });
-  var shortMap = { subscriptions: LANG==='pt'?'Inscr.':LANG==='es'?'Suscr.':'Subs', notifications: LANG==='pt'?'Avisos':LANG==='es'?'Avisos':'Alerts', studio:'Studio', live: LANG==='pt'?'Ao vivo':LANG==='es'?'En vivo':'Live', pro:'Pro' };
+  var shortMap = { subscriptions: LANG==='pt'?'Inscr.':LANG==='es'?'Suscr.':'Subs', notifications: LANG==='pt'?'Avisos':LANG==='es'?'Avisos':'Alerts', studio:'Studio', live: LANG==='pt'?'Ao vivo':LANG==='es'?'En vivo':'Live', pro:'Pro', premium:'Premium' };
   document.querySelectorAll('#bottomNav [data-nav]').forEach(function(b){ var k = b.getAttribute('data-nav'); var span = b.querySelector('span'); if (span) span.textContent = shortMap[k] || t(k); });
   var ub = $('topUploadBtn'); if (ub) ub.textContent = t('upload');
   var si = $('searchInput'); if (si) si.placeholder = t('search');
@@ -1553,6 +1558,113 @@ function renderPro(){
     }).catch(function(e){ err.textContent = (e && e.message) || 'Payment cancelled.'; err.style.display='block'; btn.disabled=false; btn.textContent='Connect wallet & pay for Pro'; });
   };
 }
+
+/* ---------- Premium subscription — $2.50 USD/month, 50/50, optional ----------
+   Platform subscription (distinct from per-creator channel subscriptions).
+   ALL amounts are in US dollars (USD) only — never BRL. The $2.50 is paid in
+   one real on-chain ETH transaction to the owner wallet; the ledger records
+   the 50/50 split ($1.25 owner / $1.25 creators pool) for accounting. The
+   creators pool is allocated by this subscriber's watch time. */
+var PREMIUM_PRICE_USD = 2.50;
+var PREMIUM_OWNER_USD = 1.25;
+var PREMIUM_POOL_USD = 1.25;
+function premiumSub(u){ u = u || me(); if (!u || !DB.premium) return null; return DB.premium[u.id] || null; }
+function isPremiumSubscriber(u){ var s = premiumSub(u); return !!(s && s.until && s.until > Date.now()); }
+function premiumEthAmount(){ return ethPrice.usd ? PREMIUM_PRICE_USD / ethPrice.usd : null; }
+/* Creators-pool breakdown for this subscriber: their $1.25 pool share split
+   by watch time among the creators they watched since the subscription started. */
+function premiumPoolBreakdown(u){
+  var s = premiumSub(u); if (!s) return [];
+  var since = s.startedAt || s.ts || 0;
+  var secsByCreator = {};
+  DB.events.filter(function(e){ return e.type==='watch' && e.userId===u.id && e.ts>=since; }).forEach(function(e){
+    var v = DB.videos.find(function(x){ return x.id===e.videoId; });
+    var cid = v ? v.ownerId : null; if (!cid || cid===u.id) return;
+    secsByCreator[cid] = (secsByCreator[cid]||0) + (e.seconds||0);
+  });
+  var total = Object.keys(secsByCreator).reduce(function(a,k){ return a+secsByCreator[k]; },0);
+  if (!total) return [];
+  return Object.keys(secsByCreator).map(function(cid){
+    var ch = DB.channels.find(function(c){ return c.ownerId===cid; });
+    var usr = userById(cid);
+    return { creatorId:cid, name:(ch && ch.name) || (usr && usr.displayName) || cid, seconds:secsByCreator[cid], share:secsByCreator[cid]/total, usd:PREMIUM_POOL_USD*secsByCreator[cid]/total };
+  }).sort(function(a,b){ return b.seconds-a.seconds; });
+}
+function renderPremium(){
+  var el = $('premiumContent'); var u = me(); var s = premiumSub(u); var active = isPremiumSubscriber(u);
+  var pool = u ? premiumPoolBreakdown(u) : [];
+  el.innerHTML = '<h2 class="section-title">NexaStream Premium'+(active?' <span class="pro-badge">PREMIUM ACTIVE</span>':'')+'</h2>'+
+    '<div class="two-col"><div class="panel"><h2>$2.50 / month <span class="tag">Optional</span></h2>'+
+    '<p style="line-height:1.6;font-size:14.5px">Premium is <b>completely optional</b> — everything on NexaStream stays free without it. It exists for viewers who want to support the platform and the creators they watch, and get an ad-free experience in return. All charges are in US dollars (USD).</p>'+
+    '<h2 style="margin-top:18px">What you get</h2><ul class="plan-items">'+
+    '<li><span class="ck">✓</span><span><b>Ad-free viewing</b> — no pre-roll or mid-roll ads while you are subscribed. The ad engine skips every break for Premium members.</span></li>'+
+    '<li><span class="ck">✓</span><span><b>Premium badge</b> on your profile and channel, visible to everyone.</span></li>'+
+    '<li><span class="ck">✓</span><span><b>Your money reaches the creators you watch</b> — half of your $2.50 goes to a creators pool split by your own watch time (see below).</span></li>'+
+    '<li><span class="ck">✓</span><span><b>Subscriber status</b> shown in your account, with your renewal date and payment receipt.</span></li></ul>'+
+    '<p class="kv" style="margin-top:14px">We only list benefits that exist. No higher video quality, no exclusive content and no extra downloads are promised — Premium is ad-free viewing, the badge, and the creators pool.</p></div>'+
+    '<div><div class="panel" style="margin-bottom:22px"><h2>Where your $2.50 goes — 50/50</h2>'+
+    '<div class="stat-grid"><div class="stat-card"><b>$1.25</b><span>Platform owner (50%)</span></div><div class="stat-card"><b>$1.25</b><span>Creators pool (50%)</span></div></div>'+
+    '<p style="line-height:1.6;font-size:14.5px">Every month, <b>$1.25</b> goes to the platform owner and <b>$1.25</b> goes to a creators pool. The pool is split among the creators <b>you actually watched</b>, in proportion to your watch time. Watch one creator all month and they get the whole $1.25; split your time and the pool splits with it.</p>'+
+    '<p class="kv">Payment: one real on-chain ETH transaction for the full $2.50 USD to the owner wallet (converted at the live CoinGecko ETH price). The $1.25 / $1.25 split is recorded in the revenue ledger for accounting; creator payouts from the pool are settled by the platform owner — see your Creator Studio revenue. The automatic on-chain RevenueSplitter contract is NOT deployed yet.</p></div>'+
+    '<div class="panel"><h2>Subscribe</h2>'+
+    (!u ? '<p class="kv">Log in first to subscribe to Premium.</p><button class="btn primary" onclick="openAuth(\'login\')">Log in</button>'
+    : active ? '<p class="kv"><b style="color:var(--accent)">Premium is active.</b><br>Active until: <b>'+new Date(s.until).toLocaleDateString()+'</b><br>Last payment: '+s.amountETH+' ETH ($'+s.amountUSD.toFixed(2)+' USD) · Tx: <a href="https://etherscan.io/tx/'+esc(s.txHash)+'" target="_blank" rel="noopener">Etherscan</a><br>There is no automatic charge — Premium does not renew by itself. Pay again before it ends to stay Premium.</p><button class="btn primary" id="premRenew">Renew for another month — $2.50</button> <button class="btn ghost" id="premEnd">End Premium now</button>'
+    : '<p class="kv" id="premPriceLine">Loading live ETH price…</p><div class="form-err" id="premErr"></div><button class="btn primary" id="premPay" disabled>Connect wallet &amp; pay $2.50</button> <button class="btn" disabled title="PayPal checkout is not connected yet">PayPal — coming soon</button><p class="hint" style="font-size:12px;color:var(--muted2);line-height:1.5;margin-top:10px">PayPal checkout coming — Business account setup in progress. The ETH option above works now and is a real on-chain payment.</p>')+
+    '</div></div></div>'+
+    (u ? '<div class="panel" style="margin-top:22px"><h2>Your $1.25 creators pool — this month</h2>'+(active ? (pool.length ? '<div class="tblwrap"><table class="tbl"><tr><th>Creator</th><th>Your watch time</th><th>Share of pool</th><th>From your $1.25</th></tr>'+pool.map(function(p){ return '<tr><td><b>'+esc(p.name)+'</b></td><td>'+fmtDur(p.seconds)+'</td><td>'+Math.round(p.share*100)+'%</td><td>$'+p.usd.toFixed(2)+'</td></tr>'; }).join('')+'</table></div><p class="kv">Based on your real watch time since '+new Date(s.startedAt).toLocaleDateString()+'. Totals always add up to $1.25.</p>' : '<p class="kv">No watch time yet this month — watch creators and your $1.25 pool share will be allocated here by watch time.</p>') : '<p class="kv">Subscribe to Premium and your $1.25 creators pool will be allocated here, by the watch time of the creators you watch.</p>')+'</div>' : '')+
+    '<p class="kv" style="margin-top:14px">Your subscription record lives in this browser only (local-first, like the rest of this MVP) — it is not synced to other devices. PayPal checkout is pending. The per-creator channel subscriptions in Subscriptions are separate and unchanged.</p>';
+  var payBtn = $('premPay');
+  if (payBtn){
+    fetchEthPrice().then(function(){
+      var amt = premiumEthAmount(); var line = $('premPriceLine');
+      if (!amt){ if (line) line.textContent = 'ETH price unavailable right now — USD totals paused, try again in a moment.'; return; }
+      if (line) line.innerHTML = 'Price: <b>$2.50 USD / month</b> = <b>'+amt.toFixed(6)+' ETH</b> at $'+ethPrice.usd.toLocaleString()+' per ETH (CoinGecko, as of '+ethPrice.asOf.toLocaleString()+'). One transaction to the owner wallet.';
+      payBtn.disabled = false;
+    });
+    payBtn.onclick = function(){ subscribePremium(false); };
+  }
+  var renewBtn = $('premRenew');
+  if (renewBtn) renewBtn.onclick = function(){ subscribePremium(true); };
+  var endBtn = $('premEnd');
+  if (endBtn) endBtn.onclick = function(){ delete DB.premium[u.id]; save(); toast('Premium ended. Ads will play again on your next video.'); renderPremium(); renderChrome(); };
+}
+function subscribePremium(isRenewal){
+  var u = me(); if (!u) return;
+  var err = $('premErr'); var btn = isRenewal ? $('premRenew') : $('premPay');
+  if (err) err.style.display='none';
+  if (btn){ btn.disabled = true; btn.textContent = 'Waiting for wallet…'; }
+  fetchEthPrice().then(function(){
+    var amt = premiumEthAmount();
+    if (!amt) throw new Error('ETH price unavailable right now — try again in a moment.');
+    return sendEth(OWNER_WALLET, amt).then(function(tx){
+      var s = DB.premium[u.id];
+      var until = (s && s.until > Date.now()) ? s.until + 30*864e5 : Date.now() + 30*864e5;
+      DB.premium[u.id] = { txHash:tx, amountETH:amt, amountUSD:PREMIUM_PRICE_USD, startedAt:(s && s.startedAt) || Date.now(), until:until, ts:Date.now(), method:'eth' };
+      addLedger({ type:'premium', grossETH:amt, creatorId:null, payerId:u.id, txHash:tx, note:'Premium subscription $2.50 USD/month by @'+u.username+' — one on-chain payment to the owner wallet. Split for accounting: owner $1.25 USD (50%) / creators pool $1.25 USD (50%), allocated by this subscriber’s watch time.' });
+      save(); toast('Premium active until '+new Date(until).toLocaleDateString()+'.'); renderPremium(); renderChrome();
+    });
+  }).catch(function(e){
+    if (err){ err.textContent = (e && e.message) || 'Payment cancelled.'; err.style.display='block'; }
+    if (btn){ btn.disabled=false; btn.textContent = isRenewal ? 'Renew for another month — $2.50' : 'Connect wallet & pay $2.50'; }
+  });
+}
+function premiumHomeCard(){
+  var u = me();
+  if (u && isPremiumSubscriber(u)){
+    var s = DB.premium[u.id];
+    return '<div class="panel" style="margin-bottom:22px"><h2>NexaStream Premium <span class="pro-badge">PREMIUM ACTIVE</span></h2><p style="line-height:1.6;font-size:14.5px">Ad-free viewing is on. Your subscription runs until <b>'+new Date(s.until).toLocaleDateString()+'</b> — your $1.25 creators pool this month is split by the watch time of the creators you watch.</p><button class="btn" onclick="go(\'premium\')">Manage Premium</button></div>';
+  }
+  return '<div class="panel" style="margin-bottom:22px"><h2>NexaStream Premium — $2.50 / month <span class="tag">Optional</span></h2><p style="line-height:1.6;font-size:14.5px;max-width:760px">Support NexaStream and the creators you watch — <b>ad-free viewing</b>, a <b>Premium badge</b> on your profile and channel, and <b>$1.25 of your $2.50</b> going to a creators pool split by your watch time. Free forever without it — Premium is an optional upgrade. All charges in US dollars (USD).</p><button class="btn primary" onclick="go(\'premium\')">See Premium benefits — $2.50/month</button></div>';
+}
+/* Home: show the Premium offer card above the feed (default view only). */
+var _origHome = renderHome;
+renderHome = function(){
+  _origHome();
+  if (!searchQuery && activeCategory==='All'){
+    var hc = $('homeContent');
+    if (hc && !hc.querySelector('[data-premium-card]')){ var d = document.createElement('div'); d.setAttribute('data-premium-card','1'); d.innerHTML = premiumHomeCard(); hc.insertBefore(d, hc.firstChild); }
+  }
+};
 
 /* ---------- Payouts ---------- */
 var CURRENCIES = ['USD','EUR','BRL','GBP','JPY','CAD','AUD','INR','MXN','ARS','ZAR','NGN','KES','PHP','IDR'];
@@ -1793,7 +1905,7 @@ renderWatch = function(id){
   var wrap = player.closest('.watch');
   /* banner + native ad slots */
   var descBox = wrap ? wrap.querySelector('.desc-box') : null;
-  if (descBox){
+  if (descBox && !isPremiumSubscriber()){
     var slots = document.createElement('div');
     slots.innerHTML = '<div class="adslot" id="adBanner">Banner ad slot — ExoClick zone '+EXO.banner+' (site '+EXO.site+'). If ExoClick has no fill, this stays empty and nothing is faked.</div><div class="adslot" id="adNative">Native ad slot — ExoClick zone '+EXO.native+' (site '+EXO.site+').</div>';
     descBox.parentElement.insertBefore(slots, descBox.nextSibling);
@@ -1836,13 +1948,13 @@ renderWatch = function(id){
   player.addEventListener('play', function(){
     startedAt = Date.now();
     if (!viewLogged){ viewLogged = true; if (v.source==='local'){ DB.events.push({ type:'view', videoId:v.id, userId:me()?me().id:null, ts:Date.now(), seconds:0 }); save(); } }
-    if (!adDone && !breakActive){ adDone = true; startBreak(EXO.preroll); }
+    if (!adDone && !breakActive){ adDone = true; if (!isPremiumSubscriber()) startBreak(EXO.preroll); }
   });
   player.addEventListener('pause', flushWatch);
   player.addEventListener('ended', flushWatch);
   player.addEventListener('timeupdate', function(){
     if (breakActive) return;
-    if (!midDone && player.duration && player.currentTime > player.duration/2 && player.duration > 60){ midDone = true; startBreak(EXO.midroll); }
+    if (!midDone && !isPremiumSubscriber() && player.duration && player.currentTime > player.duration/2 && player.duration > 60){ midDone = true; startBreak(EXO.midroll); }
   });
 };
 /* Shorts: visible ad break on the first short + view events.
@@ -1858,6 +1970,7 @@ renderShorts = function(){
   var sv = slide ? slide.querySelector('video') : null;
   if (!slide || !sv) return;
   if (first.source==='local' && !slide.dataset.viewCounted){ slide.dataset.viewCounted = '1'; DB.events.push({ type:'view', videoId:first.id, userId:me()?me().id:null, ts:Date.now(), seconds:0 }); save(); }
+  if (isPremiumSubscriber()) return; /* Premium: ad-free Shorts — no ad break */
   if (Date.now() - shortsAdLastTry < 60000) return;
   shortsAdLastTry = Date.now();
   try { sv.pause(); } catch(e){}
@@ -1925,7 +2038,7 @@ function renderLive(){
 }
 
 /* expose + initial chrome refresh */
-window.renderStudio = renderStudio; window.renderPro = renderPro; window.renderPayouts = renderPayouts; window.renderNotifications = renderNotifications; window.renderLive = renderLive;
+window.renderStudio = renderStudio; window.renderPro = renderPro; window.renderPremium = renderPremium; window.renderPayouts = renderPayouts; window.renderNotifications = renderNotifications; window.renderLive = renderLive;
 renderChrome(); updateBellBadge();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/webtorrent@2.2.1/webtorrent.min.js"></script>
