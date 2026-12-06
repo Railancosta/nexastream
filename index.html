@@ -913,7 +913,7 @@ function renderCreatorPlan(){
   html += planPhase(2, '', 'Phase 2 · Creator platform', 'The first creator economy', '14 / 14', '', ready, 100, [
     'Creator Studio and 14-day metrics',
     'Channel subscriptions',
-    'NexaStream Pro subscription (Google Play)',
+    'NexaStream Pro subscription (crypto)',
     'Per-creator revenue panel',
     '50/50 split of net revenue with creators',
     'Crypto payouts to creators in any country, to any wallet address',
@@ -1591,10 +1591,9 @@ function requestPushPermission(){
 function renderPro(){
   var el = $('proContent'); var u = me(); var isPro = u && DB.pro[u.id];
   el.innerHTML = '<h2 class="section-title">'+esc(t('proTitle'))+(isPro?' <span class="pro-badge">PRO ACTIVE</span>':'')+'</h2>'+
-    '<div class="two-col"><div class="panel"><h2>Pro on Google Play (Android app)</h2><p style="line-height:1.6;font-size:14.5px">In the NexaStream Android app, Pro is a Google Play subscription. On the web there is no Google Play billing, so a Play purchase cannot happen here and is never claimed. Status: <b>pending on web</b> — subscribe inside the Android app via Google Play, or use the real crypto option on this page.</p></div>'+
     '<div class="panel"><h2>Pro via crypto (works on web now)</h2><p style="line-height:1.6;font-size:14.5px">Connect an injected wallet (e.g. MetaMask) and pay with crypto — ETH or a stablecoin (USDT, USDC, DAI). This is a real on-chain payment; Pro activates here only after your wallet returns a transaction hash.</p><div class="hash-box" style="margin-bottom:12px">Owner wallet: '+OWNER_WALLET+'</div>'+
     (u ? (isPro ? '<p class="kv"><b style="color:var(--accent)">Pro is active on your profile.</b><br>Tx: <a href="https://etherscan.io/tx/'+esc(DB.pro[u.id].txHash)+'" target="_blank" rel="noopener">'+esc(DB.pro[u.id].txHash)+'</a><br>Paid: '+esc(DB.pro[u.id].amount||DB.pro[u.id].amountETH)+' '+(DB.pro[u.id].token||'ETH')+' · Split recorded 50/50 in the ledger.</p>' : '<div class="field"><label for="proAmt">Amount</label><input id="proAmt" type="number" step="0.001" min="0.001" value="0.005"></div><div class="field"><label for="proToken">Pay with</label>'+tokenSelectHTML('proToken','ETH')+'</div><div class="form-err" id="proErr"></div><button class="btn primary" id="proPay">Connect wallet &amp; pay for Pro</button>') : '<p class="kv">Log in first to buy Pro.</p>')+
-    '</div></div>';
+    '</div>';
   var btn = $('proPay');
   if (btn) btn.onclick = function(){
     var amt = parseFloat($('proAmt').value); var err = $('proErr'); err.style.display='none';
