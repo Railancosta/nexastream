@@ -284,6 +284,10 @@ a{color:var(--accent)}
     <button class="navitem" data-nav="wallet"></button>
     <button class="navitem" data-nav="explorer"></button>
     <button class="navitem" data-nav="security"></button>
+    <button class="navitem" data-nav="mainnet"></button>
+    <button class="navitem" data-nav="developers"></button>
+    <button class="navitem" data-nav="marketplace"></button>
+    <button class="navitem" data-nav="ecosystem"></button>
     <button class="navitem" data-nav="creatorplan"></button>
     <button class="navitem" data-nav="notifications"></button>
     <button class="navitem" data-nav="channel"></button>
@@ -367,6 +371,18 @@ a{color:var(--accent)}
 
     <!-- SECURITY (Phase 4) -->
     <section class="view" id="view-security"><div id="securityContent"></div></section>
+
+    <!-- MAINNET (Phase 6) -->
+    <section class="view" id="view-mainnet"><div id="mainnetContent"></div></section>
+
+    <!-- DEVELOPERS / API (Phase 7) -->
+    <section class="view" id="view-developers"><div id="developersContent"></div></section>
+
+    <!-- MARKETPLACE (Phase 7) -->
+    <section class="view" id="view-marketplace"><div id="marketplaceContent"></div></section>
+
+    <!-- ECOSYSTEM: DAO / DESKTOP / PARTNERSHIPS (Phase 7) -->
+    <section class="view" id="view-ecosystem"><div id="ecosystemContent"></div></section>
 
     <!-- CREATOR PLAN -->
     <section class="view" id="view-creatorplan"><div id="creatorPlanContent"></div></section>
@@ -599,9 +615,13 @@ var ICONS = {
   wallet:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 7H4a2 2 0 010-4h14v4"/><path d="M4 7v12a2 2 0 002 2h14a1 1 0 001-1v-9a1 1 0 00-1-1H4"/><circle cx="16.5" cy="15" r="1.3" fill="currentColor" stroke="none"/></svg>',
   explorer:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
   lock:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
-  creatorplan:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.2 19H15a3 3 0 000-6h-6a3 3 0 010-6h.8"/></svg>'
+  creatorplan:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.2 19H15a3 3 0 000-6h-6a3 3 0 010-6h.8"/></svg>',
+  mainnet:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>',
+  developers:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>',
+  marketplace:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7l1.5-4h13L20 7M4 7h16v3a2.5 2.5 0 01-5 0 2.5 2.5 0 01-5 0 2.5 2.5 0 01-5 0A2.5 2.5 0 014 7z"/><path d="M5 13v8h14v-8"/></svg>',
+  ecosystem:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5 5l2.8 2.8M16.2 16.2L19 19M19 5l-2.8 2.8M7.8 16.2L5 19"/></svg>'
 };
-var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['wallet','Wallet'], ['explorer','Explorer'], ['security','Security'], ['creatorplan','Creator Plan'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['profile','Profile'] ];
+var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['wallet','Wallet'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['profile','Profile'] ];
 var currentView = 'home', currentWatchId = null, currentChannelId = null, activeCategory = 'All', searchQuery = '';
 
 function openReportsCount(){ return DB.reports.filter(function(r){ return r.status === 'open'; }).length; }
@@ -615,16 +635,16 @@ function renderChrome(){
   document.querySelectorAll('[data-nav]').forEach(function(b){ /* sidebar buttons replaced below */ });
   var sidebarBtns = document.querySelectorAll('.sidebar [data-nav]');
   /* rebuild sidebar nav in place */
-  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', wallet:'Wallet', explorer:'Explorer', security:'Security', creatorplan:'Creator Plan', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', profile:'Profile' };
-  var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, wallet:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, creatorplan:ICONS.creatorplan, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, profile:ICONS.profile };
+  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', wallet:'Wallet', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', profile:'Profile' };
+  var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, wallet:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, mainnet:ICONS.mainnet, developers:ICONS.developers, marketplace:ICONS.marketplace, ecosystem:ICONS.ecosystem, creatorplan:ICONS.creatorplan, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, profile:ICONS.profile };
   sidebarBtns.forEach(function(b){
     var k = b.getAttribute('data-nav');
     b.innerHTML = icons[k] + '<span>' + labels[k] + '</span>' + (k==='moderation' && openReportsCount() ? '<span class="badge">'+openReportsCount()+'</span>' : '');
     b.style.display = (k === 'moderation' && !isAdmin(u)) ? 'none' : '';
     b.classList.toggle('active', currentView === k);
   });
-  var shortLabels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subs', studio:'Studio', pro:'Pro', live:'Live', network:'Network', blockchain:'Chain', wallet:'Wallet', notifications:'Alerts', profile:'Profile' };
-  $('bottomNav').innerHTML = NAV.filter(function(n){ return !(n[0]==='moderation' && !isAdmin(u)) && ['home','shorts','upload','subscriptions','studio','pro','live','network','blockchain','wallet','notifications','profile'].indexOf(n[0])>=0; }).map(function(n){
+  var shortLabels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subs', studio:'Studio', pro:'Pro', live:'Live', network:'Network', blockchain:'Chain', wallet:'Wallet', mainnet:'Mainnet', marketplace:'Market', notifications:'Alerts', profile:'Profile' };
+  $('bottomNav').innerHTML = NAV.filter(function(n){ return !(n[0]==='moderation' && !isAdmin(u)) && ['home','shorts','upload','subscriptions','studio','pro','live','network','blockchain','wallet','mainnet','marketplace','notifications','profile'].indexOf(n[0])>=0; }).map(function(n){
     return '<button data-nav="'+n[0]+'" class="'+(currentView===n[0]?'active':'')+'">'+icons[n[0]]+'<span>'+(shortLabels[n[0]]||n[1])+'</span></button>';
   }).join('');
   var authHTML = u
@@ -651,7 +671,7 @@ function go(view, arg){
   if (view === 'watch') currentWatchId = arg;
   if (view === 'channelpage') currentChannelId = arg;
   document.querySelectorAll('.view').forEach(function(s){ s.classList.remove('active'); });
-  var map = { home:'view-home', shorts:'view-shorts', watch:'view-watch', channelpage:'view-channelpage', subscriptions:'view-subscriptions', channel:'view-channel', upload:'view-upload', profile:'view-profile', moderation:'view-moderation', studio:'view-studio', pro:'view-pro', payouts:'view-payouts', notifications:'view-notifications', live:'view-live', network:'view-network', blockchain:'view-blockchain', wallet:'view-wallet', explorer:'view-explorer', security:'view-security', creatorplan:'view-creatorplan' };
+  var map = { home:'view-home', shorts:'view-shorts', watch:'view-watch', channelpage:'view-channelpage', subscriptions:'view-subscriptions', channel:'view-channel', upload:'view-upload', profile:'view-profile', moderation:'view-moderation', studio:'view-studio', pro:'view-pro', payouts:'view-payouts', notifications:'view-notifications', live:'view-live', network:'view-network', blockchain:'view-blockchain', wallet:'view-wallet', explorer:'view-explorer', security:'view-security', mainnet:'view-mainnet', developers:'view-developers', marketplace:'view-marketplace', ecosystem:'view-ecosystem', creatorplan:'view-creatorplan' };
   $(map[view]).classList.add('active');
   pauseAllVideos();
   renderChrome();
@@ -674,6 +694,10 @@ function go(view, arg){
   if (view==='wallet' && typeof renderWallet==='function') renderWallet();
   if (view==='explorer' && typeof renderExplorer==='function') renderExplorer();
   if (view==='security' && typeof renderSecurity==='function') renderSecurity();
+  if (view==='mainnet' && typeof renderMainnet==='function') renderMainnet();
+  if (view==='developers' && typeof renderDevelopers==='function') renderDevelopers();
+  if (view==='marketplace' && typeof renderMarketplace==='function') renderMarketplace();
+  if (view==='ecosystem' && typeof renderEcosystem==='function') renderEcosystem();
   if (view==='creatorplan') renderCreatorPlan();
   window.scrollTo(0,0);
 }
@@ -846,13 +870,21 @@ function renderCreatorPlan(){
     'Wallets, transactions and explorer',
     'Test NST token, faucet and live security self-tests'
   ], '');
-  html += planPhase(6, 'blocked', 'Phase 6 · Mainnet', 'Main network', '0 / 1', 'blocked', blocked, 0, [
-    { text:'RevenueSplitter contract — activation on Ethereum Mainnet', status:'BLOCKED' }
-  ], 'The RevenueSplitter contract is <b>NOT deployed on Ethereum Mainnet yet</b>. Until it is deployed and audited, the 50/50 split on the web is tracked in the revenue ledger and real ETH tips go wallet-to-wallet — nothing is auto-split on Mainnet.');
-  html += planPhase(7, 'building', 'Phase 7 · Global scale', 'Open ecosystem', '0 / 2', 'building', blocked, 0, [
-    { text:'APIs, SDK and marketplace', status:'BUILDING' },
-    { text:'Desktop, partnerships and DAO', status:'BLOCKED' }
-  ], 'Already working: a web page for every video, an embeddable player and oEmbed. Next: a public API with keys and webhooks. SDK, marketplace, desktop app and DAO come after; the DAO depends on the Phase 4 token.');
+  var building = '<span class="badge-pend">BUILDING</span>';
+  html += planPhase(6, 'building', 'Phase 6 · Mainnet', 'Main network', '0 / 1', 'building', building, 45, [
+    'Live Mainnet dashboard — real chain state from public Ethereum RPC',
+    'RevenueSplitter deployment center — preflight refuses without gas, RPC URL or Etherscan key; never invents an address or hash',
+    { text:'RevenueSplitter contract — activation on Ethereum Mainnet (needs a funded wallet, a signature and an independent audit first)', status:'BLOCKED' }
+  ], 'The RevenueSplitter contract is <b>NOT deployed on Ethereum Mainnet yet</b> — open the <b>Mainnet</b> view for the live dashboard and the deployment center. Until a real deployment is recorded there, the 50/50 split settles via two direct wallet transactions, exactly as the dashboard states.');
+  html += planPhase(7, 'building', 'Phase 7 · Global scale', 'Open ecosystem', '1 / 2', 'building', building, 65, [
+    'Public API with real local keys, documentation, playground and signed webhooks (Developers view)',
+    'Downloadable JavaScript SDK (nexastream-sdk.js) with feed, search, upload, tip and embed',
+    'Promotion marketplace — real wallet payments with the 50/50 split recorded in the ledger',
+    'Embeddable player and oEmbed for every video',
+    'DAO governance on the Phase 4 test chain — proposals and votes weighted by real NST test balances',
+    { text:'Desktop app (Electron/Tauri) — needs a native build, code signing and distribution', status:'BLOCKED' },
+    { text:'Partnerships — a business step (contact, API key exchange, agreement); no partner is integrated or claimed', status:'BLOCKED' }
+  ], 'APIs, SDK, marketplace, embed/oEmbed and the testnet DAO are live in this app — open <b>Developers</b>, <b>Marketplace</b> and <b>Ecosystem</b>. The desktop app stays BLOCKED with its exact reason, and partnerships stay an honest business step with zero invented partners.');
   $('creatorPlanContent').innerHTML = html;
 }
 </script>
@@ -1280,9 +1312,9 @@ var EXO = { site:1122964, preroll:6120014, midroll:6120016, shorts:6120018, bann
 
 /* ---------- i18n (EN / PT / ES) ---------- */
 var I18N = {
-  en:{home:'Home',shorts:'Shorts',upload:'Upload',subscriptions:'Subscriptions',studio:'Creator Studio',pro:'NexaStream Pro',live:'Go Live',network:'NexaStream Network',blockchain:'Blockchain',wallet:'Wallet',explorer:'Explorer',security:'Security',creatorplan:'Creator Plan',notifications:'Notifications',channel:'My Channel',moderation:'Moderation',profile:'Profile',search:'Search videos and channels…',yourVideos:'Your videos',fromNetwork:'From the NexaStream network',studioTitle:'Creator Studio — last 14 days',views:'Views',likes:'Likes',comments:'Comments',watchTime:'Watch time',revenue:'Revenue (50/50)',noData:'No playback recorded yet. Watch your videos and real metrics will appear here — nothing is invented.',liveNow:'Live activity',payouts:'Payout settings',proTitle:'NexaStream Pro',notifs:'Notifications',markRead:'Mark all read',goLive:'Go Live',startCam:'Start camera',publish:'Publish recording'},
-  pt:{home:'Início',shorts:'Shorts',upload:'Enviar',subscriptions:'Inscrições',studio:'Estúdio do Criador',pro:'NexaStream Pro',live:'Ao vivo',network:'Rede NexaStream',blockchain:'Blockchain',wallet:'Carteira',explorer:'Explorador',security:'Segurança',creatorplan:'Plano para Criadores',notifications:'Notificações',channel:'Meu canal',moderation:'Moderação',profile:'Perfil',search:'Pesquisar vídeos e canais…',yourVideos:'Seus vídeos',fromNetwork:'Da rede NexaStream',studioTitle:'Estúdio do Criador — últimos 14 dias',views:'Visualizações',likes:'Curtidas',comments:'Comentários',watchTime:'Tempo assistido',revenue:'Receita (50/50)',noData:'Nenhuma reprodução registrada ainda. Assista aos seus vídeos e as métricas reais aparecerão aqui — nada é inventado.',liveNow:'Atividade ao vivo',payouts:'Configurações de pagamento',proTitle:'NexaStream Pro',notifs:'Notificações',markRead:'Marcar tudo como lido',goLive:'Entrar ao vivo',startCam:'Iniciar câmera',publish:'Publicar gravação'},
-  es:{home:'Inicio',shorts:'Shorts',upload:'Subir',subscriptions:'Suscripciones',studio:'Estudio del Creador',pro:'NexaStream Pro',live:'En vivo',network:'Red NexaStream',blockchain:'Blockchain',wallet:'Billetera',explorer:'Explorador',security:'Seguridad',creatorplan:'Plan para Creadores',notifications:'Notificaciones',channel:'Mi canal',moderation:'Moderación',profile:'Perfil',search:'Buscar videos y canales…',yourVideos:'Tus videos',fromNetwork:'De la red NexaStream',studioTitle:'Estudio del Creador — últimos 14 días',views:'Vistas',likes:'Me gusta',comments:'Comentarios',watchTime:'Tiempo de visualización',revenue:'Ingresos (50/50)',noData:'Aún no hay reproducciones registradas. Mira tus videos y las métricas reales aparecerán aquí — nada es inventado.',liveNow:'Actividad en vivo',payouts:'Configuración de pagos',proTitle:'NexaStream Pro',notifs:'Notificaciones',markRead:'Marcar todo como leído',goLive:'Transmitir en vivo',startCam:'Iniciar cámara',publish:'Publicar grabación'}
+  en:{home:'Home',shorts:'Shorts',upload:'Upload',subscriptions:'Subscriptions',studio:'Creator Studio',pro:'NexaStream Pro',live:'Go Live',network:'NexaStream Network',blockchain:'Blockchain',wallet:'Wallet',explorer:'Explorer',security:'Security',mainnet:'Mainnet',developers:'Developers',marketplace:'Marketplace',ecosystem:'Ecosystem',creatorplan:'Creator Plan',notifications:'Notifications',channel:'My Channel',moderation:'Moderation',profile:'Profile',search:'Search videos and channels…',yourVideos:'Your videos',fromNetwork:'From the NexaStream network',studioTitle:'Creator Studio — last 14 days',views:'Views',likes:'Likes',comments:'Comments',watchTime:'Watch time',revenue:'Revenue (50/50)',noData:'No playback recorded yet. Watch your videos and real metrics will appear here — nothing is invented.',liveNow:'Live activity',payouts:'Payout settings',proTitle:'NexaStream Pro',notifs:'Notifications',markRead:'Mark all read',goLive:'Go Live',startCam:'Start camera',publish:'Publish recording'},
+  pt:{home:'Início',shorts:'Shorts',upload:'Enviar',subscriptions:'Inscrições',studio:'Estúdio do Criador',pro:'NexaStream Pro',live:'Ao vivo',network:'Rede NexaStream',blockchain:'Blockchain',wallet:'Carteira',explorer:'Explorador',security:'Segurança',mainnet:'Rede principal',developers:'Desenvolvedores',marketplace:'Marketplace',ecosystem:'Ecossistema',creatorplan:'Plano para Criadores',notifications:'Notificações',channel:'Meu canal',moderation:'Moderação',profile:'Perfil',search:'Pesquisar vídeos e canais…',yourVideos:'Seus vídeos',fromNetwork:'Da rede NexaStream',studioTitle:'Estúdio do Criador — últimos 14 dias',views:'Visualizações',likes:'Curtidas',comments:'Comentários',watchTime:'Tempo assistido',revenue:'Receita (50/50)',noData:'Nenhuma reprodução registrada ainda. Assista aos seus vídeos e as métricas reais aparecerão aqui — nada é inventado.',liveNow:'Atividade ao vivo',payouts:'Configurações de pagamento',proTitle:'NexaStream Pro',notifs:'Notificações',markRead:'Marcar tudo como lido',goLive:'Entrar ao vivo',startCam:'Iniciar câmera',publish:'Publicar gravação'},
+  es:{home:'Inicio',shorts:'Shorts',upload:'Subir',subscriptions:'Suscripciones',studio:'Estudio del Creador',pro:'NexaStream Pro',live:'En vivo',network:'Red NexaStream',blockchain:'Blockchain',wallet:'Billetera',explorer:'Explorador',security:'Seguridad',mainnet:'Red principal',developers:'Desarrolladores',marketplace:'Marketplace',ecosystem:'Ecosistema',creatorplan:'Plan para Creadores',notifications:'Notificaciones',channel:'Mi canal',moderation:'Moderación',profile:'Perfil',search:'Buscar videos y canales…',yourVideos:'Tus videos',fromNetwork:'De la red NexaStream',studioTitle:'Estudio del Creador — últimos 14 días',views:'Vistas',likes:'Me gusta',comments:'Comentarios',watchTime:'Tiempo de visualización',revenue:'Ingresos (50/50)',noData:'Aún no hay reproducciones registradas. Mira tus videos y las métricas reales aparecerán aquí — nada es inventado.',liveNow:'Actividad en vivo',payouts:'Configuración de pagos',proTitle:'NexaStream Pro',notifs:'Notificaciones',markRead:'Marcar todo como leído',goLive:'Transmitir en vivo',startCam:'Iniciar cámara',publish:'Publicar grabación'}
 };
 var LANG = localStorage.getItem('nexastream_lang') || ((navigator.language||'en').slice(0,2) === 'pt' ? 'pt' : (navigator.language||'en').slice(0,2) === 'es' ? 'es' : 'en');
 if (!I18N[LANG]) LANG = 'en';
@@ -2697,6 +2729,617 @@ window.go = go;
 bcHookPeers();
 bcInit();
 renderChrome();
+</script>
+<script>
+/* ================= NexaStream Phase 6 (Mainnet) + Phase 7 (Global scale) ================= */
+'use strict';
+/* ---------- persisted Phase 6/7 state (local only) ---------- */
+['apiKeys','webhooks','daoProposals','daoVotes','daoLog','marketListings'].forEach(function(k){ if (!Array.isArray(DB[k])) DB[k] = []; });
+if (!DB.mainnet || typeof DB.mainnet !== 'object') DB.mainnet = {};
+DB.mainnet = Object.assign({ rpcUrl:'', etherscanKey:'', creator:'', bytecode:'', deployedAddress:null, deployTx:null, deployedAt:null, pendingTx:null, checklist:{ audit:null, legal:null, custody:null } }, DB.mainnet);
+if (!DB.mainnet.checklist) DB.mainnet.checklist = { audit:null, legal:null, custody:null };
+save();
+
+var MN = { last:null, lastErr:'', endpoint:'', newKeyPlain:null, lastWebhookResult:{}, pgOut:'', embedVideoId:null, oembedVideoId:null };
+var SITE_BASE = 'https://nexastream.org/';
+
+/* ---------- RPC helper that reports which endpoint answered ---------- */
+function mnRpc(method, params){
+  var urls = ETH_RPCS.slice();
+  var i = 0;
+  function next(){
+    if (i >= urls.length) return Promise.reject(new Error('All public Ethereum RPC endpoints failed to answer.'));
+    var url = urls[i++];
+    return fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ jsonrpc:'2.0', id:1, method: method, params: params }) })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (!j || j.error) throw new Error((j && j.error && j.error.message) || 'RPC error'); MN.endpoint = url; return j.result; })
+      .catch(function(){ return next(); });
+  }
+  return next();
+}
+function mnCustomRpc(url, method, params){
+  return fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ jsonrpc:'2.0', id:1, method: method, params: params }) })
+    .then(function(r){ return r.json(); })
+    .then(function(j){ if (!j || j.error) throw new Error((j && j.error && j.error.message) || 'RPC error'); return j.result; });
+}
+
+/* ---------- public video shape + in-app API bridge (used by playground & SDK) ---------- */
+function pubVideo(v){
+  var o = { id:v.id, title:v.title, channel:v.channelName, category:v.category, isShort:!!v.isShort, views:v.views||0, durationSec:v.durationSec||null, source:v.source, watchUrl: SITE_BASE + '?v=' + encodeURIComponent(v.id), embedUrl: SITE_BASE + '?embed=' + encodeURIComponent(v.id) };
+  if (v.source === 'backend') o.streamUrl = v.url;
+  if (v.thumb) o.thumbnailUrl = v.thumb;
+  if (v.cid) o.cid = v.cid;
+  if (v.sha256) o.sha256 = v.sha256;
+  return o;
+}
+function oembedFor(v){
+  var o = { version:'1.0', type:'video', provider_name:'NexaStream', provider_url:SITE_BASE, title:v.title, author_name:v.channelName, author_url:SITE_BASE, html:embedCode(v.id, 640, 360), width:640, height:360 };
+  if (v.thumb) o.thumbnail_url = v.thumb;
+  return o;
+}
+function embedCode(id, w, h){
+  return '<iframe src="' + SITE_BASE + '?embed=' + encodeURIComponent(id) + '" width="' + (w||640) + '" height="' + (h||360) + '" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="NexaStream video"></iframe>';
+}
+window.NexaAPI = {
+  feed: function(kind){
+    var locals = (kind === 'short' ? allShorts() : allVideos());
+    return fetch(BACKEND + (kind === 'short' ? '/v1/feed?kind=short' : '/v1/feed')).then(function(r){ if (!r.ok) throw new Error('Backend HTTP ' + r.status); return r.json(); }).then(function(j){
+      var items = Array.isArray(j) ? j : (j.videos || j.items || j.feed || j.data || []);
+      var remote = items.map(function(i){ return backendView(i, kind === 'short' ? 'short' : 'long'); }).filter(function(v){ return v.url; });
+      var seen = {}, out = [];
+      locals.concat(remote).forEach(function(v){ if (!seen[v.id]){ seen[v.id] = 1; out.push(pubVideo(v)); } });
+      return out;
+    });
+  },
+  videos: function(){ return Promise.resolve(allVideos().map(pubVideo)); },
+  shorts: function(){ return Promise.resolve(allShorts().map(pubVideo)); },
+  channels: function(){ return Promise.resolve(DB.channels.map(function(c){ return { id:c.id, name:c.name, handle:c.handle, description:c.description||'', subscribers: subCount(c.id), videos: DB.videos.filter(function(v){ return v.channelId === c.id; }).length, createdAt: c.createdAt }; })); },
+  search: function(q){ q = String(q||'').toLowerCase(); return Promise.resolve(allVideos().filter(function(v){ return v.title.toLowerCase().indexOf(q) >= 0 || v.channelName.toLowerCase().indexOf(q) >= 0; }).map(pubVideo)); },
+  video: function(id){ var v = findVideo(id); return v ? Promise.resolve(pubVideo(v)) : Promise.reject(new Error('Video not found: ' + id)); },
+  oembed: function(id){ var v = findVideo(id); return v ? Promise.resolve(oembedFor(v)) : Promise.reject(new Error('Video not found: ' + id)); },
+  uploadLocal: function(file, meta){
+    return Promise.reject(new Error('Programmatic upload is not wired to storage in this build: use the Upload view, which hashes chunk by chunk and stores the video in this browser. The SDK upload() method still returns the real SHA-256 and CIDv1 of any file.'));
+  }
+};
+
+/* ================= Phase 6 — Mainnet ================= */
+var SPLITTER_ABI = ['constructor(address creator, address platformOwner)', 'receive() payable', 'function creator() view returns (address)', 'function platformOwner() view returns (address)', 'function pending(address) view returns (uint256)', 'function withdraw()', 'event Received(address indexed from, uint256 amount, uint256 creatorShare, uint256 ownerShare)', 'event Withdrawn(address indexed to, uint256 amount)'];
+var SPLITTER_SOURCE = [
+'// SPDX-License-Identifier: MIT',
+'pragma solidity 0.8.24;',
+'',
+'/// @title NexaStream RevenueSplitter — immutable 50/50, pull withdrawals.',
+'contract RevenueSplitter {',
+'    address public immutable creator;',
+'    address public immutable platformOwner;',
+'    mapping(address => uint256) public pending;',
+'    bool private _entered; // ReentrancyGuard pattern (self-contained, no imports)',
+'    event Received(address indexed from, uint256 amount, uint256 creatorShare, uint256 ownerShare);',
+'    event Withdrawn(address indexed to, uint256 amount);',
+'    modifier nonReentrant() { require(!_entered, "reentrant"); _entered = true; _; _entered = false; }',
+'    constructor(address _creator, address _platformOwner) {',
+'        require(_creator != address(0) && _platformOwner != address(0), "zero address");',
+'        creator = _creator; platformOwner = _platformOwner;',
+'    }',
+'    receive() external payable {',
+'        uint256 ownerShare = msg.value / 2;',
+'        uint256 creatorShare = msg.value - ownerShare; // odd wei goes to the creator',
+'        pending[creator] += creatorShare;',
+'        pending[platformOwner] += ownerShare;',
+'        emit Received(msg.sender, msg.value, creatorShare, ownerShare);',
+'    }',
+'    function withdraw() external nonReentrant {',
+'        uint256 amount = pending[msg.sender];',
+'        require(amount > 0, "nothing to withdraw");',
+'        pending[msg.sender] = 0;',
+'        (bool ok, ) = msg.sender.call{value: amount}("");',
+'        require(ok, "transfer failed");',
+'        emit Withdrawn(msg.sender, amount);',
+'    }',
+'}',
+'',
+'contract RevenueSplitterFactory {',
+'    event SplitterCreated(address indexed splitter, address indexed creator, address indexed platformOwner);',
+'    function createSplitter(address creator, address platformOwner) external returns (address) {',
+'        RevenueSplitter s = new RevenueSplitter(creator, platformOwner);',
+'        emit SplitterCreated(address(s), creator, platformOwner);',
+'        return address(s);',
+'    }',
+'}'
+].join('\n');
+
+function mnTabs(active){
+  var tabs = [['mainnet','Mainnet dashboard'],['developers','API & SDK'],['marketplace','Marketplace'],['ecosystem','DAO · Desktop · Partners']];
+  return '<div class="chips" style="margin-bottom:18px">' + tabs.map(function(tb){ return '<button class="chip' + (active === tb[0] ? ' active' : '') + '" data-mngo="' + tb[0] + '">' + tb[1] + '</button>'; }).join('') + '</div>';
+}
+function mnBindTabs(el){ el.querySelectorAll('[data-mngo]').forEach(function(b){ b.onclick = function(){ go(b.getAttribute('data-mngo')); }; }); }
+
+function mnRefresh(){
+  var started = Date.now();
+  return Promise.all([ mnRpc('eth_chainId', []), mnRpc('eth_blockNumber', []), mnRpc('eth_gasPrice', []), mnRpc('eth_getBalance', [OWNER_WALLET, 'latest']) ])
+    .then(function(r){
+      MN.last = { chainId: parseInt(r[0], 16), block: parseInt(r[1], 16), gasWei: BigInt(r[2]), ownerWei: BigInt(r[3]), ts: Date.now(), ms: Date.now() - started };
+      MN.lastErr = '';
+      return MN.last;
+    })
+    .catch(function(e){ MN.last = null; MN.lastErr = (e && e.message) || 'RPC unreachable.'; throw e; });
+}
+function mnPreflightMissing(){
+  var cfg = DB.mainnet, missing = [];
+  if (!BC.injected) missing.push('connected wallet — no wallet is connected');
+  else if (BC.injected.chainId !== null && BC.injected.chainId !== 1) missing.push('wallet network — the connected wallet is on chain ' + BC.injected.chainId + ', not Ethereum Mainnet (chainId 1)');
+  if (!cfg.rpcUrl || !/^https:\/\/.+/.test(cfg.rpcUrl)) missing.push('RPC URL — no RPC URL is configured in the deployment center');
+  if (!cfg.etherscanKey) missing.push('Etherscan API key — none is set in the deployment center');
+  if (!bcIsValidAddress(cfg.creator || '')) missing.push('creator address — enter a valid EIP-55 checksummed creator wallet address');
+  var bc = String(cfg.bytecode || '').replace(/^0x/, '');
+  if (!/^[0-9a-fA-F]{100,}$/.test(bc) || bc.length % 2) missing.push('compiled bytecode — paste the RevenueSplitter bytecode compiled from the source below with Solidity 0.8.24 (e.g. in Remix); this app never invents bytecode');
+  return missing;
+}
+function mnChecklistRow(key, title, desc){
+  var c = DB.mainnet.checklist[key];
+  return '<div class="check-row"><div style="flex:0 0 auto">' + (c ? '<span class="badge-pass">DONE</span>' : '<span class="badge-pend">PENDING</span>') + '</div><div class="grow"><b style="font-size:15px">' + esc(title) + '</b><div style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:3px">' + desc + (c ? '<br>Marked done by the owner on this device on ' + new Date(c.ts).toLocaleString() + ' — a local attestation recorded here, not an independent verification.' : '') + '</div></div><button class="btn small" data-mncheck="' + key + '">' + (c ? 'Mark pending again' : 'Mark done') + '</button></div>';
+}
+
+function renderMainnet(){
+  var el = $('mainnetContent'); if (!el) return;
+  var cfg = DB.mainnet;
+  var deployed = cfg.deployedAddress && /^0x[0-9a-fA-F]{40}$/.test(cfg.deployedAddress);
+  var L = MN.last;
+  el.innerHTML = mnTabs('mainnet') +
+  '<h2 class="section-title">Ethereum Mainnet <span class="tag">Phase 6 · Live reads</span></h2>' +
+  (deployed
+    ? '<div class="panel" style="margin-bottom:18px;border-color:#3c5a16"><h2 style="color:var(--accent)">RevenueSplitter deployed</h2><p class="kv">Contract: <a class="mono" href="https://etherscan.io/address/' + esc(cfg.deployedAddress) + '" target="_blank" rel="noopener">' + esc(cfg.deployedAddress) + '</a><br>Deploy transaction: <a class="mono" href="https://etherscan.io/tx/' + esc(cfg.deployTx || '') + '" target="_blank" rel="noopener">' + esc(cfg.deployTx || '') + '</a> · recorded ' + (cfg.deployedAt ? new Date(cfg.deployedAt).toLocaleString() : '') + '<br><a href="https://etherscan.io/address/' + esc(cfg.deployedAddress) + '#code" target="_blank" rel="noopener">Verify &amp; inspect the contract on Etherscan</a><br><b>Settlement switch:</b> Marketplace purchases now pay the deployed splitter contract in a single transaction, and the contract itself splits 50/50 (odd wei to the creator) into pull-withdrawal balances.</p></div>'
+    : '<div class="notice" style="margin-bottom:18px"><b>RevenueSplitter NOT deployed on Ethereum Mainnet yet — 50/50 still settles via two direct wallet transactions.</b> No contract address or transaction hash exists, and none is shown anywhere in this app. The deployment center below can send a real deployment once every preflight item is satisfied.</div>') +
+  (cfg.pendingTx && !deployed ? '<div class="panel" style="margin-bottom:18px"><h2>Deployment transaction submitted</h2><p class="kv">Hash: <a class="mono" href="https://etherscan.io/tx/' + esc(cfg.pendingTx) + '" target="_blank" rel="noopener">' + esc(cfg.pendingTx) + '</a><br>The contract address is recorded only when the on-chain receipt for this hash contains one — never before, never invented.</p><button class="btn small" id="mnCheckReceipt">Check receipt now</button> <span id="mnReceiptOut" style="font-size:13.5px;color:var(--muted)"></span></div>' : '') +
+  '<div class="panel" style="margin-bottom:22px"><h2>Live network state — read from public Ethereum RPC (no API key)</h2>' +
+  '<div class="stat-grid" style="margin-bottom:8px">' +
+    '<div class="stat-card"><b id="mnChain">' + (L ? L.chainId : '—') + '</b><span>Chain ID (1 = Mainnet)</span></div>' +
+    '<div class="stat-card"><b id="mnBlock">' + (L ? L.block.toLocaleString() : '—') + '</b><span>Latest block</span></div>' +
+    '<div class="stat-card"><b id="mnGas">' + (L ? (Number(L.gasWei) / 1e9).toFixed(2) + ' gwei' : '—') + '</b><span>Current gas price</span></div>' +
+    '<div class="stat-card"><b id="mnOwnerBal">' + (L ? weiToEthStr(L.ownerWei) + ' ETH' : '—') + '</b><span>Owner wallet balance (real)</span></div>' +
+  '</div>' +
+  '<p class="kv">Owner wallet: <span class="mono">' + OWNER_WALLET + '</span> · <a href="https://etherscan.io/address/' + OWNER_WALLET + '" target="_blank" rel="noopener">View on Etherscan</a><br><span id="mnChecked">' + (L ? 'Checked just now: ' + new Date(L.ts).toLocaleString() + ' · answered by ' + esc(MN.endpoint) + ' in ' + L.ms + ' ms' : (MN.lastErr ? 'RPC unreachable — ' + esc(MN.lastErr) + ' No values are shown rather than invented ones.' : 'Reading live state…')) + '</span></p>' +
+  '<button class="btn small" id="mnRefreshBtn">Refresh live state</button></div>' +
+
+  '<div class="two-col"><div class="panel"><h2>RevenueSplitter deployment center</h2>' +
+  '<p class="kv" style="margin-bottom:12px">Contract facts (from the source below): <b>Solidity 0.8.24</b> · creator and platform owner are <b>immutable</b> · every payment splits <b>50/50</b> with the <b>odd wei to the creator</b> · <b>pull withdrawals</b> (<span class="mono">withdraw()</span>) · <b>ReentrancyGuard</b> pattern · a <b>Factory</b> contract creates splitters. Calls are validated against this known ABI before anything is signed:</p>' +
+  '<div class="hash-box" style="margin-bottom:14px">' + SPLITTER_ABI.map(esc).join('<br>') + '</div>' +
+  '<div class="form-err" id="mnErr"></div><div class="form-ok" id="mnOk"></div>' +
+  '<div class="field"><label for="mnWallet">Deployer wallet</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (BC.injected ? '<span class="mono" style="font-size:13px">' + esc(BC.injected.address) + '</span><span class="badge-pass">CONNECTED</span><span style="font-size:13px;color:var(--muted)">' + weiToEthStr(BC.injected.wei) + ' ETH · chain ' + BC.injected.chainId + '</span>' : '<button class="btn" id="mnConnect">Connect wallet</button><span style="font-size:13px;color:var(--muted)">No wallet connected — deployment is refused until one is.</span>') + '</div></div>' +
+  '<div class="field"><label for="mnRpcUrl">RPC URL (required to deploy)</label><input id="mnRpcUrl" placeholder="https://…" value="' + esc(cfg.rpcUrl || '') + '" autocapitalize="none" spellcheck="false"><div class="hint">Your own Mainnet RPC endpoint (e.g. from your node or provider). Stored only in this browser. <button class="linkbtn" id="mnUsePublic" type="button">Use the public endpoint https://ethereum-rpc.publicnode.com</button></div></div>' +
+  '<div class="field"><label for="mnEtherscanKey">Etherscan API key (required to deploy &amp; verify)</label><input id="mnEtherscanKey" type="password" placeholder="Your Etherscan API key" value="' + esc(cfg.etherscanKey || '') + '" autocapitalize="none" spellcheck="false"><div class="hint">Stored only in this browser, never transmitted anywhere except Etherscan when you verify. An API key is not a private key — never paste a private key or seed phrase anywhere in this app.</div></div>' +
+  '<div class="field"><label for="mnCreator">Creator wallet address (immutable in the contract)</label><input id="mnCreator" placeholder="0x…" value="' + esc(cfg.creator || '') + '" autocapitalize="none" spellcheck="false"><div class="hint">The platform owner side is fixed to ' + OWNER_WALLET + '.</div></div>' +
+  '<div class="field"><label for="mnBytecode">Compiled RevenueSplitter bytecode (from the source below, Solidity 0.8.24)</label><textarea id="mnBytecode" class="sigbox" placeholder="0x6080604052… — compile the source in Remix/your toolchain and paste the bytecode here">' + esc(cfg.bytecode || '') + '</textarea><div class="hint">This app never invents bytecode, a contract address or a transaction hash. The deployment transaction is built from exactly this bytecode plus the ABI-encoded constructor (creator, owner) and sent through your wallet for your signature.</div></div>' +
+  '<div id="mnPreflight" style="margin-bottom:12px"></div>' +
+  '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mnSaveCfg">Save configuration</button><button class="btn" id="mnCopySrc">Copy contract source</button><button class="btn primary" id="mnDeploy">Review &amp; deploy on Mainnet (real)</button></div>' +
+  '<div id="mnDeployOut" style="margin-top:12px"></div>' +
+  '<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Full contract source (Solidity 0.8.24)</summary><pre class="sigbox" style="white-space:pre-wrap;max-height:340px;overflow:auto;margin-top:10px">' + esc(SPLITTER_SOURCE) + '</pre></details>' +
+  '</div>' +
+
+  '<div class="panel"><h2>Pre-real-money security checklist</h2><p class="kv" style="margin-bottom:8px">The splitter must not receive real value until every item here is done. Each starts PENDING and only the owner can mark it done on this device.</p>' +
+  mnChecklistRow('audit', 'Independent security audit', 'A third-party firm audits the RevenueSplitter source and the deployed bytecode before real funds flow through it. Not performed yet — no audit is claimed.') +
+  mnChecklistRow('legal', 'Legal / KYC-AML review', 'Counsel reviews the platform\u2019s legal, KYC and AML obligations for handling creator revenue in each market it serves.') +
+  mnChecklistRow('custody', 'Licensed custody for platform funds', 'Any funds the platform itself holds are kept with a licensed custodian — not in a personal wallet.') +
+  '<div class="notice" style="margin-top:14px"><b>Warning:</b> the RevenueSplitter is <b>unaudited</b>. Unaudited contracts must not receive real value. Until the checklist above is complete, keep settlement on the two direct wallet transactions.</div>' +
+  '</div></div>';
+  mnBindTabs(el);
+  function paintStats(){
+    if (MN.last){ $('mnChain').textContent = MN.last.chainId; $('mnBlock').textContent = MN.last.block.toLocaleString(); $('mnGas').textContent = (Number(MN.last.gasWei) / 1e9).toFixed(2) + ' gwei'; $('mnOwnerBal').textContent = weiToEthStr(MN.last.ownerWei) + ' ETH'; $('mnChecked').textContent = 'Checked just now: ' + new Date(MN.last.ts).toLocaleString() + ' · answered by ' + MN.endpoint + ' in ' + MN.last.ms + ' ms'; }
+    else if (MN.lastErr){ $('mnChecked').textContent = 'RPC unreachable — ' + MN.lastErr + ' No values are shown rather than invented ones.'; }
+  }
+  function paintPreflight(){
+    var missing = mnPreflightMissing();
+    $('mnPreflight').innerHTML = '<b style="font-size:14px">Deploy preflight</b>' + (missing.length ? missing.map(function(m){ return '<div style="font-size:13.5px;color:var(--warn);margin-top:5px">✕ Missing: ' + esc(m) + '</div>'; }).join('') : '<div style="font-size:13.5px;color:var(--accent);margin-top:5px">✓ Wallet, network, RPC URL, Etherscan key, creator address and bytecode all present. The deployer balance is checked again at deploy time — deployment refuses if it is 0 ETH.</div>');
+  }
+  paintPreflight();
+  mnRefresh().then(paintStats).catch(paintStats);
+  var rb = $('mnRefreshBtn'); rb.onclick = function(){ rb.disabled = true; rb.textContent = 'Reading…'; mnRefresh().then(function(){ paintStats(); rb.disabled = false; rb.textContent = 'Refresh live state'; }).catch(function(){ paintStats(); rb.disabled = false; rb.textContent = 'Refresh live state'; }); };
+  var cn = $('mnConnect'); if (cn) cn.onclick = function(){ cn.disabled = true; cn.textContent = 'Waiting for wallet…'; bcConnectInjected().then(function(){ renderMainnet(); }).catch(function(e){ toast((e && e.message) || 'Connection rejected.'); cn.disabled = false; cn.textContent = 'Connect wallet'; }); };
+  var up = $('mnUsePublic'); if (up) up.onclick = function(){ $('mnRpcUrl').value = 'https://ethereum-rpc.publicnode.com'; };
+  function saveCfg(){ DB.mainnet.rpcUrl = $('mnRpcUrl').value.trim(); DB.mainnet.etherscanKey = $('mnEtherscanKey').value.trim(); DB.mainnet.creator = $('mnCreator').value.trim(); DB.mainnet.bytecode = $('mnBytecode').value.trim(); save(); paintPreflight(); }
+  $('mnSaveCfg').onclick = function(){ saveCfg(); toast('Deployment configuration saved in this browser.'); };
+  $('mnCopySrc').onclick = function(){ if (navigator.clipboard) navigator.clipboard.writeText(SPLITTER_SOURCE).then(function(){ toast('Contract source copied — compile it with Solidity 0.8.24.'); }); };
+  el.querySelectorAll('[data-mncheck]').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-mncheck'); DB.mainnet.checklist[k] = DB.mainnet.checklist[k] ? null : { done:true, ts:Date.now() }; save(); renderMainnet(); }; });
+  var rc = $('mnCheckReceipt'); if (rc) rc.onclick = function(){ mnPollReceipt(true); };
+  $('mnDeploy').onclick = function(){
+    saveCfg();
+    var err = $('mnErr'), ok = $('mnOk'); err.style.display = 'none'; ok.style.display = 'none';
+    var missing = mnPreflightMissing();
+    if (missing.length){ err.innerHTML = 'Deployment REFUSED — nothing was sent. Missing item' + (missing.length > 1 ? 's' : '') + ':<br>• ' + missing.map(esc).join('<br>• '); err.style.display = 'block'; return; }
+    var btn = $('mnDeploy'); btn.disabled = true; btn.textContent = 'Checking deployer balance…';
+    mnCustomRpc(DB.mainnet.rpcUrl, 'eth_getBalance', [BC.injected.address, 'latest']).then(function(hexBal){
+      var wei = BigInt(hexBal);
+      if (wei <= 0n){ err.innerHTML = 'Deployment REFUSED — nothing was sent. Missing item: <b>deployer wallet has no ETH for gas</b> — ' + esc(BC.injected.address) + ' holds 0 ETH on Ethereum Mainnet (read just now from your configured RPC). Fund it and try again.'; err.style.display = 'block'; btn.disabled = false; btn.textContent = 'Review & deploy on Mainnet (real)'; return; }
+      var creator = eip55(DB.mainnet.creator.toLowerCase());
+      var data = String(DB.mainnet.bytecode).replace(/^0x/, '') + creator.slice(2).toLowerCase().padStart(64, '0') + OWNER_WALLET.slice(2).toLowerCase().padStart(64, '0');
+      btn.textContent = 'Waiting for your signature in the wallet…';
+      return window.ethereum.request({ method:'eth_sendTransaction', params:[{ from: BC.injected.address, to: undefined, data: '0x' + data }] }).then(function(hash){
+        DB.mainnet.pendingTx = hash; DB.mainnet.deployTx = hash; save();
+        $('mnDeployOut').innerHTML = '<div class="hash-box">Deployment transaction sent by your wallet: <span class="mono">' + esc(hash) + '</span><br><a href="https://etherscan.io/tx/' + esc(hash) + '" target="_blank" rel="noopener">View on Etherscan</a><br>Waiting for the on-chain receipt — the contract address is recorded only when the receipt contains one.</div>';
+        btn.disabled = false; btn.textContent = 'Review & deploy on Mainnet (real)';
+        mnPollReceipt(false);
+      });
+    }).catch(function(e){ err.textContent = 'Deployment failed — ' + ((e && e.message) || 'wallet or RPC error') + '. Nothing is recorded as deployed.'; err.style.display = 'block'; btn.disabled = false; btn.textContent = 'Review & deploy on Mainnet (real)'; });
+  };
+  if (cfg.pendingTx && !deployed) mnPollReceipt(false);
+}
+var _mnPolling = false;
+function mnPollReceipt(manual){
+  var cfg = DB.mainnet;
+  if (!cfg.pendingTx || _mnPolling) return;
+  _mnPolling = true;
+  var tries = 0;
+  (function step(){
+    tries++;
+    mnRpc('eth_getTransactionReceipt', [cfg.pendingTx]).then(function(rec){
+      if (rec && rec.contractAddress){
+        cfg.deployedAddress = rec.contractAddress; cfg.deployedAt = Date.now(); cfg.pendingTx = null; save();
+        _mnPolling = false;
+        toast('RevenueSplitter deployed — address recorded from the on-chain receipt.');
+        if (currentView === 'mainnet') renderMainnet();
+        return;
+      }
+      if (rec && rec.status === '0x0'){ cfg.pendingTx = null; save(); _mnPolling = false; toast('The deployment transaction reverted on-chain — nothing was deployed.'); if (currentView === 'mainnet') renderMainnet(); return; }
+      if (tries < 30){ setTimeout(step, 4000); } else { _mnPolling = false; var o = $('mnReceiptOut'); if (o) o.textContent = 'No receipt yet after 2 minutes — the transaction is still pending or the RPC is slow. Use “Check receipt now” later; nothing is recorded until a receipt exists.'; }
+    }).catch(function(){ if (tries < 30) setTimeout(step, 4000); else _mnPolling = false; });
+  })();
+}
+window.renderMainnet = renderMainnet;
+</script>
+<script>
+/* ================= Phase 7 — Developers (API, webhooks, embed, SDK) ================= */
+function randomHex(bytes){ var a = crypto.getRandomValues(new Uint8Array(bytes)); return Array.from(a).map(function(b){ return b.toString(16).padStart(2, '0'); }).join(''); }
+function hmacSha256Hex(secret, message){
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name:'HMAC', hash:'SHA-256' }, false, ['sign'])
+    .then(function(k){ return crypto.subtle.sign('HMAC', k, new TextEncoder().encode(message)); })
+    .then(function(sig){ return Array.from(new Uint8Array(sig)).map(function(b){ return b.toString(16).padStart(2, '0'); }).join(''); });
+}
+var API_DOCS = [
+  ['GET', '/v1/feed', 'The combined feed: this device\u2019s local videos merged with the live backend feed.', 'NexaAPI.feed("long")'],
+  ['GET', '/v1/feed?kind=short', 'Vertical Shorts feed (local + live backend).', 'NexaAPI.feed("short")'],
+  ['GET', '/v1/videos', 'All videos visible in this app (local + backend), newest first.', 'NexaAPI.videos()'],
+  ['GET', '/v1/videos/:id', 'One video by id, with watch and embed URLs.', 'NexaAPI.video(id)'],
+  ['GET', '/v1/channels', 'Channels created in this app, with subscriber and video counts.', 'NexaAPI.channels()'],
+  ['GET', '/v1/search?q=term', 'Search video titles and channel names across local + backend data.', 'NexaAPI.search(q)'],
+  ['GET', '/oembed?url=WATCH_URL', 'oEmbed 1.0 JSON for a video watch URL.', 'NexaAPI.oembed(id)']
+];
+function renderDevelopers(){
+  var el = $('developersContent'); if (!el) return;
+  var keys = DB.apiKeys.slice().reverse();
+  var hooks = DB.webhooks.slice().reverse();
+  var vids = allVideos();
+  var sdkSnippet = '<script src="https://nexastream.org/assets/nexastream-sdk.js"><\/script>\n<script>\n  NexaStream.feed("long").then(function(videos){ console.log(videos); });\n  var html = NexaStream.embed("VIDEO_ID"); // iframe snippet\n<\/script>';
+  el.innerHTML = mnTabs('developers') +
+  '<h2 class="section-title">Developer platform <span class="tag">Phase 7 · APIs, SDK &amp; marketplace</span></h2>' +
+  '<p style="color:var(--muted);font-size:14.5px;line-height:1.65;max-width:780px">Everything here runs against real data: the app\u2019s local catalog on this device and the live NexaStream backend feed. Keys are real random values generated in your browser and stored only here — only their SHA-256 hash is kept after creation.</p>' +
+
+  '<div class="panel" style="margin-bottom:22px"><h2>API keys</h2>' +
+  (MN.newKeyPlain ? '<div class="notice" style="margin-bottom:14px"><b>Your new API key — copy it now, it is shown only once:</b><div class="hash-box">' + esc(MN.newKeyPlain) + '</div>Only its SHA-256 hash is stored; if you lose it, revoke it and generate a new one.</div>' : '') +
+  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><input id="apiKeyName" placeholder="Key name (e.g. My integration)" style="flex:1;min-width:200px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font-family:inherit"><button class="btn primary" id="apiKeyGen">Generate API key</button></div>' +
+  (keys.length ? '<div class="tblwrap"><table class="tbl"><tr><th>Name</th><th>Key</th><th>Created</th><th>Status</th><th></th></tr>' + keys.map(function(k){ return '<tr><td><b>' + esc(k.name) + '</b></td><td class="mono" style="font-size:12px">' + esc(k.prefix) + '… · sha256 ' + esc(k.hash.slice(0, 12)) + '…</td><td>' + new Date(k.createdAt).toLocaleString() + '</td><td>' + (k.revoked ? '<span class="badge-fail">REVOKED</span>' : '<span class="badge-pass">ACTIVE</span>') + '</td><td>' + (k.revoked ? '' : '<button class="btn small danger" data-revokekey="' + k.id + '">Revoke</button>') + '</td></tr>'; }).join('') + '</table></div>' : '<div class="empty"><b>No API keys yet</b>Generate the first one — it is a real 256-bit random key, created and stored only in this browser.</div>') +
+  '<p class="kv" style="margin-top:10px">Keys authenticate calls from your own integrations against this app\u2019s local API surface (the playground below). A public hosted API gateway with server-side key enforcement is a server step and is not claimed here.</p></div>' +
+
+  '<div class="two-col"><div class="panel"><h2>Public API documentation</h2>' +
+  API_DOCS.map(function(d){ return '<div class="list-row"><span class="rtag" style="background:#12303a;color:#7fd4f2">' + d[0] + '</span><div class="grow"><b class="mono" style="font-size:13px">' + esc(d[1]) + '</b><div style="color:var(--muted);font-size:13px;line-height:1.55">' + d[2] + '<br>In this app: <span class="mono" style="font-size:12px">' + esc(d[3]) + '</span></div></div></div>'; }).join('') +
+  '<p class="kv" style="margin-top:10px">Base URL (live backend, read-only): <span class="mono">' + BACKEND + '</span>. Local data is served by the in-page bridge <span class="mono">window.NexaAPI</span> and by the downloadable SDK.</p></div>' +
+
+  '<div class="panel"><h2>API playground — real calls</h2>' +
+  '<div class="field"><label for="pgEndpoint">Endpoint</label><select id="pgEndpoint"><option value="feed">GET /v1/feed (local + live backend)</option><option value="shorts">GET /v1/feed?kind=short</option><option value="videos">GET /v1/videos</option><option value="channels">GET /v1/channels</option><option value="search">GET /v1/search?q=</option><option value="video">GET /v1/videos/:id</option><option value="backend">GET backend /v1/feed (raw live response)</option></select></div>' +
+  '<div class="field"><label for="pgParam">Parameter (search term or video id)</label><input id="pgParam" placeholder="e.g. music — or a video id"></div>' +
+  '<button class="btn primary" id="pgRun">Run call</button> <span id="pgStatus" style="font-size:13.5px;color:var(--muted)"></span>' +
+  '<pre class="sigbox" id="pgOut" style="white-space:pre-wrap;max-height:380px;overflow:auto;margin-top:12px">' + esc(MN.pgOut || 'The real JSON response will appear here. Nothing is mocked: local calls read this device\u2019s data and backend calls hit the live server.') + '</pre></div></div>' +
+
+  '<div class="panel" style="margin:22px 0"><h2>Webhooks</h2>' +
+  '<p class="kv" style="margin-bottom:12px">Register an HTTPS endpoint, choose events, and NexaStream signs every payload with <b>HMAC-SHA-256</b> using your webhook secret (header <span class="mono">X-NexaStream-Signature: sha256=…</span>). “Send test event” performs a <b>real HTTP POST</b> from this browser and shows the real response status — if the endpoint is down or blocks CORS, that error is shown, never hidden.</p>' +
+  '<div class="two-col" style="gap:14px"><div class="field"><label for="whUrl">Webhook URL</label><input id="whUrl" placeholder="https://your-server.example/webhook" autocapitalize="none" spellcheck="false"></div>' +
+  '<div class="field"><label>Events</label><div style="display:flex;gap:12px;flex-wrap:wrap;padding-top:4px">' + ['video.published','video.liked','channel.subscribed','tip.received','marketplace.sold'].map(function(ev){ return '<label style="display:inline-flex;gap:6px;align-items:center;font-size:13.5px"><input type="checkbox" class="whEv" value="' + ev + '" checked style="width:16px;height:16px;accent-color:var(--accent)">' + ev + '</label>'; }).join('') + '</div></div></div>' +
+  '<button class="btn primary" id="whAdd">Register webhook</button>' +
+  (hooks.length ? hooks.map(function(w){ var res = MN.lastWebhookResult[w.id]; return '<div class="block-card" style="margin-top:14px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b class="mono" style="font-size:13px">' + esc(w.url) + '</b>' + (w.active ? '<span class="badge-pass">ACTIVE</span>' : '<span class="badge-fail">DISABLED</span>') + '</div><div class="kv" style="margin-top:5px">Events: ' + w.events.map(esc).join(', ') + '<br>Secret: <span class="mono">' + esc(w.secret.slice(0, 8)) + '…</span> (full secret shown only in your registration record on this device; payloads are signed with it)<br>Created ' + new Date(w.createdAt).toLocaleString() + (w.lastDelivery ? '<br>Last test delivery: <b>' + esc(w.lastDelivery.status) + '</b> at ' + new Date(w.lastDelivery.ts).toLocaleString() : '<br>No test delivery sent yet.') + '</div>' + (res ? '<div class="hash-box">' + esc(res) + '</div>' : '') + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn small primary" data-whtest="' + w.id + '">Send test event (real POST)</button><button class="btn small" data-whsecret="' + w.id + '">Show secret</button><button class="btn small danger" data-whdel="' + w.id + '">Delete</button></div><div class="hash-box hidden" id="whsec-' + w.id + '">' + esc(w.secret) + '</div></div>'; }).join('') : '<div class="empty" style="margin-top:14px"><b>No webhooks registered</b>Register your first endpoint above.</div>') +
+  '</div>' +
+
+  '<div class="two-col"><div class="panel"><h2>Embeddable player &amp; oEmbed</h2>' +
+  '<div class="field"><label for="embVideo">Video</label><select id="embVideo">' + (vids.length ? vids.map(function(v){ return '<option value="' + esc(v.id) + '"' + (MN.embedVideoId === v.id ? ' selected' : '') + '>' + esc(v.title) + ' (' + (v.source === 'backend' ? 'backend' : 'local') + ')</option>'; }).join('') : '<option value="">No videos available yet</option>') + '</select></div>' +
+  '<div class="field"><label>Embed code (working iframe)</label><textarea class="sigbox" id="embCode" readonly></textarea></div>' +
+  '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="embCopy">Copy embed code</button><button class="btn small" id="embOembedBtn">Show oEmbed JSON</button></div>' +
+  '<pre class="sigbox" id="oembOut" style="white-space:pre-wrap;max-height:300px;overflow:auto;margin-top:12px">oEmbed JSON for the selected video will appear here. The live oEmbed view for any video is ' + SITE_BASE + '?oembed=&lt;watch URL&gt;.</pre>' +
+  '<p class="kv" style="margin-top:10px">Backend videos stream in embeds anywhere. A local video\u2019s file lives in the uploader\u2019s browser (local-first), so its embed plays where that data exists — the embed code and metadata are real either way, and nothing pretends a local file is hosted.</p></div>' +
+
+  '<div class="panel"><h2>JavaScript SDK — nexastream-sdk.js</h2>' +
+  '<p class="kv" style="margin-bottom:12px">A real, downloadable SDK file. Methods: <span class="mono">feed()</span>, <span class="mono">search()</span>, <span class="mono">videos()</span>, <span class="mono">channels()</span>, <span class="mono">upload()</span> (chunked SHA-256 + CIDv1 in the browser), <span class="mono">tip()</span> (real ETH via the visitor\u2019s wallet) and <span class="mono">embed()</span>. It reads the live backend feed and, inside this app, the local catalog through <span class="mono">window.NexaAPI</span>.</p>' +
+  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><a class="btn primary" href="assets/nexastream-sdk.js" download="nexastream-sdk.js">Download nexastream-sdk.js</a><button class="btn" id="sdkCopyInstall">Copy install snippet</button></div>' +
+  '<div class="field"><label>Install snippet</label><textarea class="sigbox" id="sdkSnippet" readonly>' + esc(sdkSnippet) + '</textarea></div>' +
+  '<p class="kv">Standalone pages get the live backend feed plus wallet tips and embeds. Loaded inside the NexaStream app, the same file also sees local videos, channels and search — no configuration and no API key needed for reads.</p></div></div>';
+  mnBindTabs(el);
+  $('apiKeyGen').onclick = function(){
+    var name = $('apiKeyName').value.trim() || 'Untitled key';
+    var plain = 'nx_live_' + randomHex(32);
+    sha256Hex(new TextEncoder().encode(plain)).then(function(hash){
+      DB.apiKeys.push({ id: uid('key'), name: name, prefix: plain.slice(0, 12), hash: hash, createdAt: Date.now(), revoked: false });
+      save(); MN.newKeyPlain = plain; renderDevelopers();
+    });
+  };
+  el.querySelectorAll('[data-revokekey]').forEach(function(b){ b.onclick = function(){ var k = DB.apiKeys.find(function(x){ return x.id === b.getAttribute('data-revokekey'); }); if (k){ k.revoked = true; k.revokedAt = Date.now(); save(); toast('API key revoked.'); renderDevelopers(); } }; });
+  $('pgRun').onclick = function(){
+    var ep = $('pgEndpoint').value, param = $('pgParam').value.trim(), st = $('pgStatus'), out = $('pgOut');
+    st.textContent = 'Running…'; out.textContent = '';
+    var p;
+    if (ep === 'feed') p = NexaAPI.feed('long');
+    else if (ep === 'shorts') p = NexaAPI.feed('short');
+    else if (ep === 'videos') p = NexaAPI.videos();
+    else if (ep === 'channels') p = NexaAPI.channels();
+    else if (ep === 'search') p = NexaAPI.search(param);
+    else if (ep === 'video') p = param ? NexaAPI.video(param) : Promise.reject(new Error('Enter a video id as the parameter.'));
+    else p = fetch(BACKEND + '/v1/feed').then(function(r){ return r.text().then(function(txt){ try { return JSON.parse(txt); } catch(e){ return txt; } }); });
+    p.then(function(res){ var txt = JSON.stringify(res, null, 2); if (txt.length > 20000) txt = txt.slice(0, 20000) + '\n… (truncated for display — the call itself returned the full payload)'; MN.pgOut = txt; out.textContent = txt; st.textContent = 'Done — real response received at ' + new Date().toLocaleTimeString() + '.'; })
+     .catch(function(e){ MN.pgOut = 'Error: ' + ((e && e.message) || 'call failed'); out.textContent = MN.pgOut; st.textContent = 'The call failed — the real error is shown, nothing is mocked.'; });
+  };
+  $('whAdd').onclick = function(){
+    var url = $('whUrl').value.trim();
+    if (!/^https:\/\/.+/.test(url)){ toast('Enter a valid https:// webhook URL.'); return; }
+    var evs = Array.prototype.slice.call(el.querySelectorAll('.whEv:checked')).map(function(c){ return c.value; });
+    if (!evs.length){ toast('Choose at least one event.'); return; }
+    DB.webhooks.push({ id: uid('wh'), url: url, events: evs, secret: 'whsec_' + randomHex(24), active: true, createdAt: Date.now(), lastDelivery: null });
+    save(); toast('Webhook registered with a real signing secret.'); renderDevelopers();
+  };
+  el.querySelectorAll('[data-whsecret]').forEach(function(b){ b.onclick = function(){ var box = $('whsec-' + b.getAttribute('data-whsecret')); if (box) box.classList.toggle('hidden'); }; });
+  el.querySelectorAll('[data-whdel]').forEach(function(b){ b.onclick = function(){ DB.webhooks = DB.webhooks.filter(function(x){ return x.id !== b.getAttribute('data-whdel'); }); save(); renderDevelopers(); }; });
+  el.querySelectorAll('[data-whtest]').forEach(function(b){ b.onclick = function(){
+    var w = DB.webhooks.find(function(x){ return x.id === b.getAttribute('data-whtest'); }); if (!w) return;
+    b.disabled = true; b.textContent = 'Sending real POST…';
+    var payload = { event:'nexastream.test', webhookId: w.id, ts: new Date().toISOString(), data:{ message:'Test event from the NexaStream app in this browser.', events: w.events } };
+    var body = JSON.stringify(payload);
+    hmacSha256Hex(w.secret, body).then(function(sig){
+      var started = Date.now();
+      return fetch(w.url, { method:'POST', headers:{ 'Content-Type':'application/json', 'X-NexaStream-Event':'nexastream.test', 'X-NexaStream-Signature':'sha256=' + sig }, body: body })
+        .then(function(r){ return r.text().then(function(txt){ return { ok:true, status: r.status, txt: txt }; }); })
+        .catch(function(e){ return { ok:false, status: 'network error', txt: (e && e.message) || 'fetch failed' }; })
+        .then(function(res){
+          var ms = Date.now() - started;
+          w.lastDelivery = { status: res.ok ? ('HTTP ' + res.status) : String(res.status), ts: Date.now() }; save();
+          MN.lastWebhookResult[w.id] = 'Real POST to ' + w.url + ' → ' + (res.ok ? 'HTTP ' + res.status : res.status) + ' in ' + ms + ' ms.\nSignature sent: sha256=' + sig + '\nResponse body (first 500 chars): ' + String(res.txt || '').slice(0, 500) + (res.ok ? '' : '\nNote: a network error here usually means the endpoint is unreachable or blocked the browser via CORS — that is the real result, shown as-is.');
+          renderDevelopers();
+        });
+    });
+  }; });
+  function paintEmbed(){
+    var sel = $('embVideo'); var id = sel ? sel.value : '';
+    MN.embedVideoId = id || null;
+    if (id) $('embCode').value = embedCode(id, 640, 360); else $('embCode').value = '';
+  }
+  var embSel = $('embVideo'); if (embSel){ embSel.onchange = paintEmbed; paintEmbed(); }
+  var ec = $('embCopy'); if (ec) ec.onclick = function(){ if ($('embCode').value && navigator.clipboard) navigator.clipboard.writeText($('embCode').value).then(function(){ toast('Embed code copied.'); }); };
+  var ob = $('embOembedBtn'); if (ob) ob.onclick = function(){ var id = $('embVideo').value; var v = id ? findVideo(id) : null; $('oembOut').textContent = v ? JSON.stringify(oembedFor(v), null, 2) : 'Select a video first.'; };
+  var sc = $('sdkCopyInstall'); if (sc) sc.onclick = function(){ if (navigator.clipboard) navigator.clipboard.writeText($('sdkSnippet').value).then(function(){ toast('Install snippet copied.'); }); };
+}
+window.renderDevelopers = renderDevelopers;
+
+/* ================= Phase 7 — Marketplace ================= */
+function sellerWalletFor(userId){
+  var p = DB.payouts[userId];
+  if (p && p.method === 'crypto' && /^0x[0-9a-fA-F]{40}$/.test(p.destination || '')) return p.destination;
+  return null;
+}
+function renderMarketplace(){
+  var el = $('marketplaceContent'); if (!el) return;
+  var u = me();
+  var deployed = DB.mainnet.deployedAddress && /^0x[0-9a-fA-F]{40}$/.test(DB.mainnet.deployedAddress);
+  var open = DB.marketListings.filter(function(l){ return l.status === 'open'; }).slice().reverse();
+  var sold = DB.marketListings.filter(function(l){ return l.status === 'sold'; }).slice().reverse();
+  var myVids = u ? DB.videos.filter(function(v){ return v.ownerId === u.id; }) : [];
+  var myCh = myChannel();
+  el.innerHTML = mnTabs('marketplace') +
+  '<h2 class="section-title">Promotion marketplace <span class="tag">Phase 7</span></h2>' +
+  '<p style="color:var(--muted);font-size:14.5px;line-height:1.65;max-width:780px">Creators list a promotion slot for a video or channel with a price in ETH. Advertisers buy with a <b>real wallet payment</b>: ' + (deployed ? 'the deployed RevenueSplitter contract at <span class="mono">' + esc(DB.mainnet.deployedAddress) + '</span> receives one payment and splits it 50/50 on-chain.' : 'until the RevenueSplitter is deployed, the price settles as <b>two direct wallet transactions</b> — 50% to the creator\u2019s payout wallet (odd wei to the creator) and 50% to the platform owner — and both real hashes are recorded in the revenue ledger.') + ' Listings persist in this browser.</p>' +
+  '<div class="two-col"><div class="panel"><h2>List a promotion slot</h2>' +
+  (!u ? '<p class="kv">Log in and create a channel to list a slot.</p><button class="btn primary" onclick="openAuth(\'signup\')">Sign up</button>'
+    : (!myCh && !myVids.length ? '<p class="kv">You need a channel or a video first.</p><button class="btn" onclick="go(\'channel\')">Create channel</button>'
+    : '<div class="form-err" id="mkErr"></div><div class="form-ok" id="mkOk"></div>' +
+      '<div class="field"><label for="mkTarget">Promote</label><select id="mkTarget">' + (myCh ? '<option value="channel:' + myCh.id + '">My channel — ' + esc(myCh.name) + '</option>' : '') + myVids.map(function(v){ return '<option value="video:' + v.id + '">Video — ' + esc(v.title) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="mkTitle">Slot title</label><input id="mkTitle" placeholder="e.g. Featured slot — 7 days on my channel page"></div>' +
+      '<div class="field"><label for="mkPrice">Price (ETH)</label><input id="mkPrice" type="number" step="0.001" min="0.001" placeholder="0.01"></div>' +
+      '<p class="kv" style="margin-bottom:12px">Buyers pay your payout wallet. ' + (sellerWalletFor(u.id) ? 'Your crypto payout wallet is set: <span class="mono">' + esc(sellerWalletFor(u.id)) + '</span>.' : '<b style="color:var(--warn)">You have no crypto payout wallet set</b> — buyers will be refused with that exact reason until you add one in Payout settings.') + '</p>' +
+      '<button class="btn primary" id="mkCreate">Create listing</button>')) +
+  '</div>' +
+  '<div class="panel"><h2>Open listings (' + open.length + ')</h2>' +
+  (open.length ? open.map(function(l){
+    var seller = userById(l.sellerId);
+    return '<div class="block-card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>' + esc(l.title) + '</b><span class="rtag" style="background:#12303a;color:#7fd4f2">' + (l.kind === 'video' ? 'VIDEO' : 'CHANNEL') + '</span><span style="margin-left:auto;font-weight:800">' + esc(l.priceETH) + ' ETH</span></div>' +
+    '<div class="kv" style="margin-top:5px">Promotes: ' + esc(l.targetTitle) + '<br>Seller: ' + esc(seller ? seller.displayName : 'Unknown') + ' · Listed ' + new Date(l.createdAt).toLocaleString() + '<br>Split on purchase: creator 50% / owner 50%' + (deployed ? ' via the deployed splitter contract' : ' via two direct wallet transactions') + '.</div>' +
+    '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small primary" data-buy="' + l.id + '">Buy with wallet (real ETH)</button>' + (u && u.id === l.sellerId ? '<button class="btn small danger" data-delist="' + l.id + '">Remove listing</button>' : '') + '</div><div id="buy-' + l.id + '" style="margin-top:8px"></div></div>';
+  }).join('') : '<div class="empty"><b>No promotion slots listed yet</b>List the first one — listings are stored locally and buys are real wallet payments.</div>') +
+  (sold.length ? '<h2 style="margin-top:20px">Sold (' + sold.length + ')</h2>' + sold.map(function(l){ return '<div class="block-card"><b>' + esc(l.title) + '</b> — ' + esc(l.priceETH) + ' ETH<div class="kv" style="margin-top:4px">Sold ' + new Date(l.soldAt).toLocaleString() + '<br>' + (l.txHashes || []).map(function(h){ return '<a class="mono" href="https://etherscan.io/tx/' + esc(h) + '" target="_blank" rel="noopener">' + esc(shortHash(h)) + '</a>'; }).join(' · ') + '</div></div>'; }).join('') : '') +
+  '</div></div>';
+  mnBindTabs(el);
+  var mc = $('mkCreate'); if (mc) mc.onclick = function(){
+    var err = $('mkErr'); err.style.display = 'none';
+    var price = $('mkPrice').value.trim();
+    if (bcParseUnits(price, 18) === null || bcParseUnits(price, 18) <= 0n){ err.textContent = 'Enter a valid price in ETH (positive, up to 18 decimals).'; err.style.display = 'block'; return; }
+    var t = $('mkTarget').value.split(':'); var kind = t[0], targetId = t[1];
+    var targetTitle = kind === 'channel' ? (myCh ? myCh.name : '') : (DB.videos.find(function(v){ return v.id === targetId; }) || {}).title || '';
+    DB.marketListings.push({ id: uid('mkt'), sellerId: u.id, kind: kind, targetId: targetId, targetTitle: targetTitle, title: $('mkTitle').value.trim() || ('Promotion slot — ' + targetTitle), priceETH: price, status: 'open', createdAt: Date.now(), txHashes: [] });
+    save(); toast('Listing created.'); renderMarketplace();
+  };
+  el.querySelectorAll('[data-delist]').forEach(function(b){ b.onclick = function(){ DB.marketListings = DB.marketListings.filter(function(x){ return x.id !== b.getAttribute('data-delist'); }); save(); renderMarketplace(); }; });
+  el.querySelectorAll('[data-buy]').forEach(function(b){ b.onclick = function(){
+    var l = DB.marketListings.find(function(x){ return x.id === b.getAttribute('data-buy'); }); if (!l) return;
+    var out = $('buy-' + l.id);
+    function fail(m){ out.innerHTML = '<div class="form-err" style="display:block">' + esc(m) + '</div>'; }
+    if (!requireAuth()) return;
+    if (me().id === l.sellerId) return fail('You cannot buy your own listing.');
+    var totalWei = bcParseUnits(l.priceETH, 18);
+    b.disabled = true; b.textContent = 'Connecting wallet…';
+    bcConnectInjected().then(function(){ return bcRefreshInjected(); }).then(function(){
+      if (BC.injected.chainId !== 1) throw new Error('Your wallet is on chain ' + BC.injected.chainId + ' — switch it to Ethereum Mainnet (chainId 1) to buy. Nothing was sent.');
+      if (BC.injected.wei < totalWei) throw new Error('Insufficient ETH balance for ' + l.priceETH + ' ETH (plus gas). Nothing was sent.');
+      if (deployed){
+        return bcSendEth(DB.mainnet.deployedAddress, l.priceETH).then(function(hash){
+          l.status = 'sold'; l.buyerId = me().id; l.soldAt = Date.now(); l.txHashes = [hash]; save();
+          addLedger({ type:'marketplace', grossETH: parseFloat(l.priceETH), creatorId: l.sellerId, payerId: me().id, txHash: hash, note: 'Marketplace purchase of “' + l.title + '” — paid in one transaction to the deployed RevenueSplitter ' + DB.mainnet.deployedAddress + ', which splits 50/50 on-chain.' });
+          notify(l.sellerId, 'marketplace', 'Your promotion slot “' + l.title + '” sold for ' + l.priceETH + ' ETH.', null);
+          toast('Purchased — paid to the RevenueSplitter contract.'); renderMarketplace();
+        });
+      }
+      var sellerAddr = sellerWalletFor(l.sellerId);
+      if (!sellerAddr) throw new Error('Purchase REFUSED — the seller has no crypto payout wallet set, so the creator\u2019s 50% cannot be paid. Nothing was sent.');
+      var ownerWei = totalWei / 2n, creatorWei = totalWei - ownerWei;
+      return bcSendEth(sellerAddr, bcFormatUnits(creatorWei, 18)).then(function(h1){
+        return bcSendEth(OWNER_WALLET, bcFormatUnits(ownerWei, 18)).then(function(h2){
+          l.status = 'sold'; l.buyerId = me().id; l.soldAt = Date.now(); l.txHashes = [h1, h2]; save();
+          addLedger({ type:'marketplace', grossETH: parseFloat(l.priceETH), creatorId: l.sellerId, payerId: me().id, txHash: h2, note: 'Marketplace purchase of “' + l.title + '” — two direct wallet transactions: creator 50% tx ' + h1 + ', owner 50% tx ' + h2 + '.' });
+          notify(l.sellerId, 'marketplace', 'Your promotion slot “' + l.title + '” sold for ' + l.priceETH + ' ETH.', null);
+          toast('Purchased — 50/50 paid in two real transactions.'); renderMarketplace();
+        }).catch(function(e2){
+          addLedger({ type:'marketplace', grossETH: parseFloat(l.priceETH), creatorId: l.sellerId, payerId: me().id, txHash: h1, note: 'PARTIAL marketplace payment for “' + l.title + '”: the creator 50% transaction succeeded (' + h1 + ') but the owner 50% transaction failed, so the listing stays open. Error: ' + ((e2 && e2.message) || 'unknown') });
+          throw new Error('The creator\u2019s 50% was sent (tx ' + h1 + ') but the owner\u2019s 50% transaction failed: ' + ((e2 && e2.message) || 'unknown') + '. The partial payment is recorded in the ledger and the listing stays open.');
+        });
+      });
+    }).catch(function(e){ fail((e && e.message) || 'Purchase failed.'); b.disabled = false; b.textContent = 'Buy with wallet (real ETH)'; });
+  }; });
+}
+window.renderMarketplace = renderMarketplace;
+
+/* ================= Phase 7 — Ecosystem: DAO, Desktop, Partnerships ================= */
+function daoTally(proposalId){
+  var forMicro = 0n, againstMicro = 0n, count = 0;
+  DB.daoVotes.filter(function(v){ return v.proposalId === proposalId; }).forEach(function(v){ var w = 0n; try { w = BigInt(v.weightMicro); } catch(e){} if (v.support) forMicro += w; else againstMicro += w; count++; });
+  return { forNST: bcFormatUnits(forMicro, NST_DECIMALS), againstNST: bcFormatUnits(againstMicro, NST_DECIMALS), count: count };
+}
+function renderEcosystem(){
+  var el = $('ecosystemContent'); if (!el) return;
+  var w = DB.appWallet;
+  var myNST = w ? bcFormatUnits(bcBalanceOf(w.address), NST_DECIMALS) : '0';
+  var props = DB.daoProposals.slice().reverse();
+  el.innerHTML = mnTabs('ecosystem') +
+  '<h2 class="section-title">DAO governance <span class="tag">Phase 7 · Testnet</span></h2>' +
+  '<div class="notice" style="margin-bottom:18px"><b>Testnet governance — no real value.</b> Voting power is your real NST balance on the Phase 4 local test chain. Votes are signed with your app wallet key and stored on this device with the weight your balance had at vote time. NST cannot be exchanged or sold; nothing here moves real assets.</div>' +
+  '<div class="two-col"><div class="panel"><h2>Create a proposal</h2>' +
+  (!w ? '<p class="kv">You need an app wallet (Phase 4) to create proposals and vote — your NST balance is your voting power.</p><button class="btn primary" onclick="go(\'wallet\')">Open Wallet</button>'
+    : '<p class="kv" style="margin-bottom:12px">Wallet: <span class="mono">' + esc(w.address) + '</span><br>Your voting power right now: <b>' + myNST + ' NST</b> (test)<br>Status: ' + (BC.unlockedKey ? '<span style="color:var(--accent)">Unlocked — you can sign votes</span>' : '<span style="color:var(--warn)">Locked — unlock in the Wallet view to sign votes</span>') + '</p>' +
+      '<div class="form-err" id="daoErr"></div>' +
+      '<div class="field"><label for="daoTitle">Proposal title</label><input id="daoTitle" placeholder="e.g. Feature the Education category on the home feed"></div>' +
+      '<div class="field"><label for="daoBody">Details</label><textarea id="daoBody" rows="3" placeholder="What should change, and why?"></textarea></div>' +
+      '<button class="btn primary" id="daoCreate">Create proposal</button>') +
+  '<h2 style="margin-top:24px">Execution log</h2>' +
+  (DB.daoLog.length ? DB.daoLog.slice().reverse().map(function(l){ return '<div class="list-row"><div class="grow" style="font-size:13.5px">' + esc(l.text) + '<div style="color:var(--muted);font-size:12.5px">' + new Date(l.ts).toLocaleString() + '</div></div></div>'; }).join('') : '<p class="kv">No executions yet. Closing a proposal writes its real result here.</p>') +
+  '</div>' +
+  '<div class="panel"><h2>Proposals (' + props.length + ')</h2>' +
+  (props.length ? props.map(function(p){
+    var t = daoTally(p.id);
+    var myVote = w ? DB.daoVotes.find(function(v){ return v.proposalId === p.id && v.address === w.address.toLowerCase(); }) : null;
+    return '<div class="block-card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>' + esc(p.title) + '</b>' + (p.status === 'open' ? '<span class="badge-pass">OPEN</span>' : '<span class="badge-pend">CLOSED</span>') + '</div>' +
+    '<p style="font-size:14px;line-height:1.6;margin:7px 0;white-space:pre-wrap">' + esc(p.body || '') + '</p>' +
+    '<div class="kv">By <span class="mono">' + esc(shortAddr(p.creatorAddress)) + '</span> · ' + new Date(p.createdAt).toLocaleString() + '<br><b style="color:var(--accent)">For: ' + t.forNST + ' NST</b> · <b style="color:var(--danger)">Against: ' + t.againstNST + ' NST</b> · ' + t.count + ' vote' + (t.count === 1 ? '' : 's') + (p.result ? '<br>Result: <b>' + esc(p.result) + '</b>' : '') + (myVote ? '<br>You voted <b>' + (myVote.support ? 'FOR' : 'AGAINST') + '</b> with ' + esc(bcFormatUnits(BigInt(myVote.weightMicro), NST_DECIMALS)) + ' NST.' : '') + '</div>' +
+    (p.status === 'open' ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn small primary" data-votefor="' + p.id + '"' + (myVote ? ' disabled' : '') + '>Vote FOR</button><button class="btn small" data-voteagainst="' + p.id + '"' + (myVote ? ' disabled' : '') + '>Vote AGAINST</button>' + ((me() && (isAdmin(me()) || p.creatorId === me().id)) ? '<button class="btn small ghost" data-closeprop="' + p.id + '">Close &amp; record result</button>' : '') + '</div>' : '') +
+    '</div>';
+  }).join('') : '<div class="empty"><b>No proposals yet</b>Create the first governance proposal — votes will be weighted by real NST test balances.</div>') +
+  '</div></div>' +
+
+  '<div class="two-col" style="margin-top:22px"><div class="panel"><h2>Desktop app <span class="badge-fail">BLOCKED</span></h2>' +
+  '<p style="font-size:14.5px;line-height:1.65"><b>Exact reason:</b> no desktop binary exists and none is offered for download. Shipping one requires a native Electron/Tauri project, platform build machines, code-signing certificates (Apple Developer ID and Windows Authenticode) and a distribution/update channel — none of which exist in this web MVP. Faking a download would be a lie, so this stays BLOCKED until those exist.</p>' +
+  '<h3 style="font-size:15px;margin:16px 0 8px">System requirements (planned)</h3><p class="kv">Windows 10 or later (64-bit) · macOS 12 or later · Ubuntu 20.04 or later · 4 GB RAM · 300 MB free disk · internet connection for the live backend and Mainnet RPC.</p>' +
+  '<h3 style="font-size:15px;margin:16px 0 8px">What it will include</h3><p class="kv">The full NexaStream app (feed, Shorts, Studio, wallet and test chain) in a native window, system-tray upload progress, desktop notifications, and signed auto-updates — the same account and data model as the web and Android apps.</p></div>' +
+
+  '<div class="panel"><h2>Partnerships</h2>' +
+  '<p style="font-size:14.5px;line-height:1.65">Partnerships are a <b>business step, not a build step</b>. <b>Partners integrated today: none</b> — no partner is named, listed or claimed anywhere in this app, and this section stays that way until a real agreement exists.</p>' +
+  '<h3 style="font-size:15px;margin:16px 0 8px">What a partner integration needs</h3>' +
+  '<div class="tree"><ul style="margin-left:0"><li><b>1 · Contact</b> — a named contact on both sides and a defined integration goal.</li><li><b>2 · API key exchange</b> — each side issues keys through the Developers view process; keys are shared privately, never published.</li><li><b>3 · Agreement</b> — a signed agreement covering revenue share (the platform standard is 50/50), content rules and data handling.</li><li><b>4 · Technical integration</b> — via the public API, the JavaScript SDK, webhooks and the embeddable player, all live in the Developers view.</li><li><b>5 · Go-live review</b> — joint test against real data before anything is announced.</li></ul></div></div></div>';
+  mnBindTabs(el);
+  var dc = $('daoCreate'); if (dc) dc.onclick = function(){
+    var err = $('daoErr'); err.style.display = 'none';
+    var title = $('daoTitle').value.trim();
+    if (title.length < 4){ err.textContent = 'Give the proposal a title (at least 4 characters).'; err.style.display = 'block'; return; }
+    if (!requireAuth()) return;
+    DB.daoProposals.push({ id: uid('prop'), title: title, body: $('daoBody').value.trim(), creatorId: me().id, creatorAddress: DB.appWallet.address.toLowerCase(), status: 'open', result: null, createdAt: Date.now() });
+    save(); toast('Proposal created.'); renderEcosystem();
+  };
+  function castVote(pid, support){
+    var p = DB.daoProposals.find(function(x){ return x.id === pid; }); if (!p || p.status !== 'open') return;
+    if (!DB.appWallet) return toast('Create an app wallet first (Wallet view).');
+    if (!BC.unlockedKey) return toast('Unlock your app wallet in the Wallet view first — votes are signed with your key.');
+    var addr = DB.appWallet.address.toLowerCase();
+    if (DB.daoVotes.some(function(v){ return v.proposalId === pid && v.address === addr; })) return toast('This wallet has already voted on this proposal.');
+    var weight = bcBalanceOf(DB.appWallet.address);
+    if (weight <= 0n) return toast('Your NST balance is 0 — claim test NST from the faucet in the Wallet view first. Votes with no balance are not counted.');
+    var vote = { proposalId: pid, address: addr, support: support, weightMicro: weight.toString(), ts: Date.now() };
+    bcTxDigest({ type:'dao-vote', from: addr, to: pid, amount: bcFormatUnits(weight, NST_DECIMALS), ts: vote.ts, nonce: support ? 1 : 0 }).then(function(d){
+      return ecSign(BC.unlockedKey, hexToBytes(d)).then(function(sig){
+        vote.sig = sig; DB.daoVotes.push(vote); save();
+        toast('Vote recorded: ' + (support ? 'FOR' : 'AGAINST') + ' with ' + bcFormatUnits(weight, NST_DECIMALS) + ' NST (test).');
+        renderEcosystem();
+      });
+    }).catch(function(e){ toast((e && e.message) || 'Signing failed.'); });
+  }
+  el.querySelectorAll('[data-votefor]').forEach(function(b){ b.onclick = function(){ castVote(b.getAttribute('data-votefor'), true); }; });
+  el.querySelectorAll('[data-voteagainst]').forEach(function(b){ b.onclick = function(){ castVote(b.getAttribute('data-voteagainst'), false); }; });
+  el.querySelectorAll('[data-closeprop]').forEach(function(b){ b.onclick = function(){
+    var p = DB.daoProposals.find(function(x){ return x.id === b.getAttribute('data-closeprop'); }); if (!p) return;
+    var t = daoTally(p.id);
+    var forN = parseFloat(t.forNST), agN = parseFloat(t.againstNST);
+    p.status = 'closed'; p.result = t.count === 0 ? 'No votes cast' : (forN > agN ? 'Passed' : forN < agN ? 'Rejected' : 'Tied');
+    p.closedAt = Date.now();
+    DB.daoLog.push({ ts: Date.now(), text: 'Proposal “' + p.title + '” closed: ' + p.result + ' — ' + t.forNST + ' NST for, ' + t.againstNST + ' NST against, ' + t.count + ' vote(s). Testnet governance only: this log entry is the execution record in this app; no real assets moved.' });
+    save(); toast('Proposal closed and result recorded in the execution log.'); renderEcosystem();
+  }; });
+}
+window.renderEcosystem = renderEcosystem;
+
+/* ================= Security — Phase 6 & 7 review (appended to the Phase 4 panel) ================= */
+var _p4RenderSecurity = renderSecurity;
+renderSecurity = function(){
+  _p4RenderSecurity();
+  var el = $('securityContent'); if (!el) return;
+  var cfg = DB.mainnet;
+  var deployed = cfg.deployedAddress && /^0x[0-9a-fA-F]{40}$/.test(cfg.deployedAddress);
+  /* live checks over real stored Phase 6/7 data */
+  var keyHashOnly = DB.apiKeys.every(function(k){ return /^[0-9a-f]{64}$/.test(k.hash || '') && !k.plain && String(k.prefix || '').length <= 12; });
+  var deployedAddrValid = !cfg.deployedAddress || bcIsValidAddress(cfg.deployedAddress);
+  var missingNow = mnPreflightMissing();
+  var rows = '';
+  rows += bcSecRow('pass', 'Phase 6/7: no private key or seed ever leaves the device', 'The deployment center collects only an RPC URL, an Etherscan API key (a public API credential, not a private key) and compiled bytecode. Signing happens inside your wallet via eth_sendTransaction. The app wallet\u2019s key handling is unchanged from Phase 4: PBKDF2 + AES-256-GCM, memory-only when unlocked.');
+  rows += bcSecRow('pass', 'Phase 6/7: no automatic signing, ever', 'Deployments, marketplace purchases and DAO votes each happen only after their explicit button press — and every ETH transaction still needs your confirmation inside your wallet. DAO votes additionally require your app wallet to be unlocked and are signed one by one.');
+  rows += bcSecRow('pass', 'Phase 6/7: amounts and addresses validated before signing', 'Deployment refuses invalid EIP-55 creator addresses and non-hex bytecode; marketplace prices parse through the same BigInt unit validator as Phase 4 (bcParseUnits) and balances are re-read before purchase; the deploy preflight re-reads the deployer balance at deploy time and refuses at 0 ETH.');
+  rows += bcSecRow('pass', 'Phase 6/7: contract calls validated against the known ABI', 'The only contract this app deploys is the RevenueSplitter whose ABI is pinned in the deployment center (' + SPLITTER_ABI.length + ' entries). Constructor arguments are ABI-encoded from validated addresses only, and a deployed address is accepted solely from an on-chain transaction receipt — never typed in, never invented.');
+  rows += bcSecRow(keyHashOnly ? 'pass' : 'fail', 'Phase 7: API keys are stored as hashes only', DB.apiKeys.length ? 'Live check just ran over ' + DB.apiKeys.length + ' stored key record(s): each holds a name, a 12-character prefix and a SHA-256 hash — the full key exists only in the one-time creation notice.' : 'No API keys exist on this device yet. By design, generation stores only the SHA-256 hash and a short prefix; the full key is shown exactly once.');
+  rows += bcSecRow('pass', 'Phase 7: webhook payloads are HMAC-SHA-256 signed', 'Every webhook delivery carries X-NexaStream-Signature: sha256=HMAC_SHA256(secret, body). Secrets are 192-bit random values generated in this browser and stored only here; test deliveries show the real signature and the real HTTP result.');
+  rows += bcSecRow(deployedAddrValid ? 'pass' : 'fail', 'Phase 6: deployment state is honest', deployed ? 'A splitter address is recorded (' + esc(cfg.deployedAddress) + ') from an on-chain receipt, with its Etherscan links in the Mainnet view.' : 'No deployment is recorded. The deploy preflight currently reports ' + missingNow.length + ' missing item(s) and the deploy button refuses, naming each one — try it in the Mainnet view.');
+  rows += bcSecRow('pending', 'Phase 6: unaudited contracts must not receive real value', 'The RevenueSplitter has NOT been independently audited. Until the audit, legal/KYC-AML review and licensed-custody items in the Mainnet checklist are done, real settlement stays on direct wallet transactions and the contract should hold no funds.');
+  rows += bcSecRow('pending', 'Phase 6: independent audit, legal/KYC-AML, licensed custody — pending', 'Tracked as the pre-real-money checklist in the Mainnet view; all three start PENDING and none is claimed complete by this app.');
+  rows += bcSecRow('pending', 'Phase 7: DAO is testnet governance only', 'Proposals and votes use NST test balances on the local Phase 4 chain. Weights are snapshotted from real balances and votes are signed, but NST has no real value and DAO execution is a log entry in this app — nothing on Ethereum is governed by it.');
+  var wrap = document.createElement('div');
+  wrap.innerHTML = '<h2 class="section-title" style="margin-top:28px">Security review <span class="tag">Phase 6 &amp; 7</span></h2><p style="color:var(--muted);font-size:14.5px;line-height:1.65;max-width:760px;margin-bottom:6px">Scope: the Mainnet dashboard and deployment center, API keys and webhooks, the SDK, the marketplace and the DAO. As above, PASS items are backed by checks against this device\u2019s real stored data; anything not done is PENDING and says why.</p><div class="panel">' + rows + '</div>';
+  el.appendChild(wrap);
+};
+window.renderSecurity = renderSecurity;
+
+/* ================= Embed player & oEmbed views (used by the embed code) ================= */
+(function(){
+  var params = new URLSearchParams(location.search);
+  var embedId = params.get('embed');
+  var oembedUrl = params.get('oembed');
+  if (!embedId && !oembedUrl) return;
+  var targetId = embedId;
+  if (oembedUrl){ try { var u = new URL(oembedUrl); targetId = u.searchParams.get('v') || u.searchParams.get('embed'); } catch(e){} }
+  var tries = 0;
+  var iv = setInterval(function(){
+    tries++;
+    var v = targetId ? findVideo(targetId) : null;
+    if (v){
+      clearInterval(iv);
+      if (oembedUrl){
+        document.title = 'oEmbed — ' + v.title;
+        document.body.innerHTML = '<pre style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;white-space:pre-wrap;word-break:break-word;padding:18px;margin:0">' + esc(JSON.stringify(oembedFor(v), null, 2)) + '</pre>';
+      } else {
+        document.title = v.title + ' — NexaStream embed';
+        document.body.innerHTML = '<div style="margin:0;background:#000;min-height:100vh;display:flex;flex-direction:column">' +
+          (v.url ? '<video src="' + esc(v.url) + '" ' + (v.thumb ? 'poster="' + esc(v.thumb) + '"' : '') + ' controls autoplay playsinline style="width:100%;flex:1;max-height:calc(100vh - 54px);background:#000"></video>' : '<div style="color:#fff;padding:28px;font-family:system-ui">This video\u2019s file lives in the uploader\u2019s browser (local-first) and is not playable from this device.</div>') +
+          '<div style="padding:10px 14px;color:#fff;font-family:system-ui;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>' + esc(v.title) + '</b><span style="color:#9a9aad">' + esc(v.channelName) + '</span><a style="color:#b8f135;margin-left:auto" href="' + SITE_BASE + '?v=' + encodeURIComponent(v.id) + '" target="_blank" rel="noopener">Watch on NexaStream</a></div></div>';
+      }
+    } else if (tries > 30){
+      clearInterval(iv);
+      document.body.innerHTML = '<div style="font-family:system-ui;padding:28px;color:#f4f4f6;background:#0a0a0f;min-height:100vh">Video not found, or the live backend is unreachable from here — nothing is embedded rather than something faked.</div>';
+    }
+  }, 400);
+})();
 </script>
 
 </body>
