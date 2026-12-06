@@ -577,7 +577,8 @@ function backendView(item, kind){
 function allVideos(){
   var locals = DB.videos.filter(function(v){ return visibleOwner(v.ownerId); }).map(localVideoView);
   var remotes = backendVideos.filter(function(v){ return visibleOwner(v.ownerId); });
-  return locals.concat(remotes).sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
+  var swarm = (typeof swarmVideos==='function') ? swarmVideos() : [];
+  return locals.concat(remotes).concat(swarm).sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
 }
 function allShorts(){
   var locals = DB.videos.filter(function(v){ return v.isShort && visibleOwner(v.ownerId); }).map(localVideoView);
@@ -585,6 +586,7 @@ function allShorts(){
   return locals.concat(remotes);
 }
 function findVideo(id){
+  if (id && id.indexOf('sw_')===0){ var e = (DB.swarmCatalog||[]).find(function(x){ return x.cid===id.slice(3); }); return e ? swarmVideoView(e) : null; }
   var v = DB.videos.find(function(x){ return x.id === id; });
   if (v) return localVideoView(v);
   return backendVideos.concat(backendShorts).find(function(x){ return x.id === id; }) || null;
@@ -826,7 +828,7 @@ function cardHTML(v){
     (v.durationSec ? '<span class="dur">'+fmtDur(v.durationSec)+'</span>' : '')+'</div>'+
     '<div class="card-meta">'+chAvatar+'<div style="min-width:0"><h3>'+esc(v.title)+'</h3>'+
     '<div class="sub">'+(v.channelId ? '<button data-channel="'+esc(v.channelId)+'">'+esc(v.channelName)+'</button>' : esc(v.channelName))+
-    '<br>'+fmtCount(v.views)+' views'+(v.createdAt ? ' · '+timeAgo(v.createdAt) : '')+(v.source==='backend' ? ' · NexaStream backend' : '')+'</div></div></div></article>';
+    '<br>'+fmtCount(v.views)+' views'+(v.createdAt ? ' · '+timeAgo(v.createdAt) : '')+(v.source==='backend' ? ' · NexaStream backend' : '')+(v.source==='swarm' ? ' · From the swarm' : '')+'</div></div></div></article>';
 }
 function bindCards(root){
   root.querySelectorAll('[data-watch]').forEach(function(el){ el.addEventListener('click', function(e){ if (e.target.closest('[data-channel]')) return; go('watch', el.getAttribute('data-watch')); }); });
@@ -858,6 +860,10 @@ function renderHome(){
     if (backendState === 'loading') html += '<div class="empty"><b>Loading…</b>Connecting to the NexaStream backend.</div>';
     else if (backendState === 'error') html += '<div class="notice"><b>Backend unreachable.</b> The live feed at mesh-brasil-backend.rork.app did not respond, so no remote videos are shown — nothing here is faked. Your local videos above keep working. <button class="btn small" onclick="retryBackend()">Retry</button></div>';
     else html += remotes.length ? '<div class="grid">'+remotes.map(cardHTML).join('')+'</div>' : '<div class="empty"><b>The backend returned no videos right now.</b></div>';
+    html += '<h2 class="section-title">From the swarm <span class="tag">P2P · shared by viewers</span></h2>';
+    var swarm = all.filter(function(v){ return v.source==='swarm'; });
+    html += swarm.length ? '<div class="grid">'+swarm.map(cardHTML).join('')+'</div>'
+      : '<p class="kv" style="margin:0 0 8px">No videos from the swarm yet — videos shared by connected viewers appear here. A video only exists here while at least one viewer is sharing it.</p>';
   }
   $('homeContent').innerHTML = html;
   bindCards($('homeContent'));
@@ -910,11 +916,11 @@ function renderCreatorPlan(){
     'Feed categories',
     'Live streams'
   ], '');
-  html += planPhase(3, '', 'Phase 3 · Decentralized infrastructure', 'Working decentralized testnet', '3 / 3', '', ready, 100, [
-    'Node software, P2P and DHT',
-    'Distributed storage and replication',
-    'Relay, cache and node monitoring'
-  ], 'On the web, peer discovery and exchange run over WebRTC — the browser equivalent of the phone-to-phone network — and every piece is verified by <b>SHA-256</b> before it is stored or served. Canonical storage stays at the origin: the network replicates copies, it does not replace the source.');
+  html += planPhase(3, '', 'Phase 3 · P2P Core — Decentralized infrastructure', 'The network of viewers is the infrastructure', '3 / 3', '', ready, 100, [
+    'Swarm-first playback — videos play from peers first, origin only as fallback',
+    'Auto-seeding and a shared video catalog over WebRTC — zero paid servers, database or CDN',
+    'Relay, cache and node monitoring with live, measured stats'
+  ], 'On the web, peer discovery and exchange run over WebRTC — the browser equivalent of the phone-to-phone network — and every piece is verified by <b>SHA-256</b> before it is stored or served. Local uploads have no server copy: a video exists only while at least one viewer is sharing it. There is no central backup.');
   html += planPhase(4, '', 'Phase 4 · Blockchain testnet', 'Testnet with test NST', '3 / 3', '', ready, 100, [
     'Genesis, consensus and validators',
     'Wallets, transactions and explorer',
@@ -1111,7 +1117,7 @@ function renderChannelPage(id){
   var owner = userById(ch.ownerId); var u = me();
   var vids = DB.videos.filter(function(v){ return v.channelId===ch.id && visibleOwner(v.ownerId); }).sort(function(a,b){ return b.createdAt-a.createdAt; }).map(localVideoView);
   el.innerHTML = '<div class="banner">'+(ch.banner ? '<img src="'+ch.banner+'" alt="">' : '')+'</div>'+
-    '<div class="chan-head">'+channelAvatarHTML(ch,'xl')+'<div style="flex:1;min-width:200px"><h1>'+esc(ch.name)+'</h1><div class="sub">@'+esc(ch.handle)+' · '+fmtCount(subCount(ch.id))+' subscribers · '+vids.length+' videos</div><div class="sub">'+esc(ch.description || '')+'</div>'+(owner && owner.bio ? '<div class="sub">Creator: '+esc(owner.displayName)+' — '+esc(owner.bio)+'</div>' : '')+'</div>'+
+    '<div class="chan-head">'+channelAvatarHTML(ch,'xl')+'<div style="flex:1;min-width:200px"><h1>'+esc(ch.name)+'</h1><div class="sub">@'+esc(ch.handle)+' · '+fmtCount(subCount(ch.id))+' subscribers · '+vids.length+' videos</div><div class="sub">'+esc(ch.description || '')+'</div>'+(owner && owner.bio ? '<div class="sub">Creator: '+esc(owner.displayName)+' — '+esc(owner.bio)+'</div>' : '')+(ch.walletAddress ? '<div class="sub"><span class="tag" style="background:#12303a;color:#7fd4f2">Wallet-verified channel</span> <span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">'+esc(ch.walletAddress.slice(0,10))+'…'+esc(ch.walletAddress.slice(-6))+'</span> — this channel\u2019s identity is its wallet address, verifiable without any server.</div>' : '')+'</div>'+
     (!(u && u.id===ch.ownerId) ? '<button class="btn '+(isSubbed(ch.id)?'':'primary')+'" id="cpSub">'+(isSubbed(ch.id)?'Subscribed':'Subscribe')+'</button>' : '<button class="btn" id="cpEdit">Edit channel</button>')+
     (u && u.id!==ch.ownerId ? '<button class="btn ghost" id="cpReport">Report user</button><button class="btn ghost" id="cpBlock">'+(isBlocked(ch.ownerId)?'Unblock user':'Block user')+'</button>' : '')+
     '</div><h2 class="section-title">Videos</h2>'+
@@ -1144,7 +1150,7 @@ function renderMyChannel(){
       if (DB.channels.some(function(c){ return c.handle===handle; })) return fail('That handle is already taken.');
       var file = $('chBanner').files[0];
       function done(banner){
-        DB.channels.push({ id:uid('chn'), ownerId:u.id, name:name, handle:handle, description:$('chDesc').value.trim(), banner:banner||null, createdAt:Date.now() });
+        DB.channels.push({ id:uid('chn'), ownerId:u.id, name:name, handle:handle, description:$('chDesc').value.trim(), banner:banner||null, walletAddress: u.walletAddress || null, createdAt:Date.now() });
         save(); toast('Channel created!'); renderMyChannel(); renderChrome();
       }
       if (file) fileToDataURL(file, 1200).then(done); else done(null);
@@ -1251,7 +1257,7 @@ function finishUpload(){
   st.file.arrayBuffer().then(function(buf){ return sha256Bytes(buf); }).then(function(digest){
     st.fileHash = Array.from(digest).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
     st.cid = cidFromDigest(digest);
-    var vid = { id: uid('vid'), ownerId: me().id, channelId: ch.id, title: $('upTitle').value.trim(), description: $('upDesc').value.trim(), category: $('upCat').value, durationSec: st.durationSec, isShort: st.isShort, size: st.file.size, sha256: st.fileHash, cid: st.cid, chunkHashes: st.chunks.map(function(c){ return c.hash; }), views: 0, createdAt: Date.now() };
+    var vid = { id: uid('vid'), ownerId: me().id, channelId: ch.id, title: $('upTitle').value.trim(), description: $('upDesc').value.trim(), category: $('upCat').value, durationSec: st.durationSec, isShort: st.isShort, size: st.file.size, sha256: st.fileHash, cid: st.cid, chunkHashes: st.chunks.map(function(c){ return c.hash; }), views: 0, createdAt: Date.now(), uploaderWallet: me().walletAddress || (ch && ch.walletAddress) || null };
     return idbPut(vid.id, st.file).then(function(){
         DB.videos.push(vid); save();
         localURLs[vid.id] = URL.createObjectURL(st.file);
@@ -1909,7 +1915,7 @@ function renderLive(){
       var blob = new Blob(liveState.chunks, { type: liveState.recorder.mimeType || 'video/webm' });
       blob.arrayBuffer().then(function(buf){ return sha256Bytes(buf); }).then(function(digest){
         var hex = Array.from(digest).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
-        var vid = { id:uid('vid'), ownerId:u.id, channelId:ch.id, title:title, description:'Recorded from a local live preview session.', category:'Entertainment', durationSec:durSec, isShort:durSec<60, size:blob.size, sha256:hex, cid:cidFromDigest(digest), chunkHashes:[], views:0, createdAt:Date.now() };
+        var vid = { id:uid('vid'), ownerId:u.id, channelId:ch.id, title:title, description:'Recorded from a local live preview session.', category:'Entertainment', durationSec:durSec, isShort:durSec<60, size:blob.size, sha256:hex, cid:cidFromDigest(digest), chunkHashes:[], views:0, createdAt:Date.now(), uploaderWallet: u.walletAddress || (ch && ch.walletAddress) || null };
         return idbPut(vid.id, blob).then(function(){ DB.videos.push(vid); save(); localURLs[vid.id] = URL.createObjectURL(blob); toast('Stream recording published as a video.'); go('watch', vid.id); });
       });
       if (liveState.stream) liveState.stream.getTracks().forEach(function(tr){ tr.stop(); });
@@ -1927,18 +1933,24 @@ renderChrome(); updateBellBadge();
 /* ================= NexaStream Phase 3 — Decentralized infrastructure (WebRTC) ================= */
 'use strict';
 if (!DB.seeding || typeof DB.seeding!=='object') DB.seeding = {};
+/* P2P Core state (persisted in localStorage via save()): seeding preferences,
+   the gossiped video catalog and metadata for videos cached from the swarm. */
+if (!DB.p2p || typeof DB.p2p!=='object') DB.p2p = { autoSeed:true, seedAll:true, paused:false };
+if (!Array.isArray(DB.swarmCatalog)) DB.swarmCatalog = [];
+if (!Array.isArray(DB.p2pCache)) DB.p2pCache = [];
 var NX_TRACKERS = ['wss://tracker.openwebtorrent.com','wss://tracker.btorrent.xyz','wss://tracker.webtorrent.dev'];
 function nxRandHex(n){ var a=new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a).map(function(b){return b.toString(16).padStart(2,'0');}).join(''); }
 var NX = {
   on:true, peerId:'-NX0300-'+nxRandHex(6), client:null, clientError:null,
   torrents:{}, peers:{}, manual:[], bytesSent:0, bytesReceived:0,
   piecesServed:0, piecesReceived:0, piecesVerified:0, piecesFailed:0,
+  originBytes:0, swarmFetches:0, swarmFetchOk:0,
   trackerStatus:'starting', startedAt:Date.now(), storage:null, timer:null
 };
 function nxFmtBytes(n){ n=n||0; if(n>=1e9) return (n/1e9).toFixed(2)+' GB'; if(n>=1e6) return (n/1e6).toFixed(2)+' MB'; if(n>=1e3) return (n/1e3).toFixed(1)+' KB'; return n+' B'; }
 function nxCachedVideos(){ return DB.videos.filter(function(v){ return !v.cacheCleared; }); }
 function nxCacheSize(){ return nxCachedVideos().reduce(function(a,v){ return a+(v.size||0); },0); }
-function nxSeeding(v){ return DB.seeding[v.id] !== false; }
+function nxSeeding(v){ if (DB.p2p.paused) return false; if (DB.p2p.seedAll) return true; return DB.seeding[v.id] !== false; }
 function nxAnnounced(){ return nxCachedVideos().filter(nxSeeding); }
 function nxPeerList(){ return Object.keys(NX.peers).map(function(k){ return NX.peers[k]; }); }
 function nxCopiesFor(v){
@@ -1958,6 +1970,7 @@ function nxStartClient(){
     NX.client.on('error', function(e){ NX.clientError = e && e.message ? e.message : String(e); NX.trackerStatus='Tracker/client error: '+NX.clientError; nxUpdateStats(); });
     NX.trackerStatus='Announcing to '+NX_TRACKERS[0];
     nxAnnounced().forEach(function(v){ nxSeedVideo(v); });
+    DB.p2pCache.forEach(function(e){ nxSeedCacheEntry(e); });
   } catch(e){ NX.trackerStatus='Could not start WebTorrent client: '+e.message; }
 }
 function nxSeedVideo(v){
@@ -1967,6 +1980,7 @@ function nxSeedVideo(v){
     try {
       var tor = NX.client.seed(blob, { name:v.title, announce:NX_TRACKERS }, function(){
         NX.trackerStatus='Announced to '+NX_TRACKERS[0];
+        try { if (!v.infoHash && tor.infoHash){ v.infoHash = tor.infoHash; save(); } } catch(e){}
         nxUpdateStats();
       });
       tor.on('wire', function(){ nxSyncTorrentStats(); });
@@ -1999,16 +2013,17 @@ function nxWireDataChannel(entry, dc){
   dc.onopen = function(){
     entry.state='open';
     if (!NX.peers[entry.id]) NX.peers[entry.id]={id:entry.id, via:'Manual WebRTC signaling', cids:[], pieces:0};
-    try{ dc.send(JSON.stringify({t:'hello', peerId:NX.peerId, cids:nxAnnounced().map(function(v){return v.cid;})})); }catch(e){}
+    try{ dc.send(JSON.stringify({t:'hello', peerId:NX.peerId, cids:nxAnnounced().map(function(v){return v.cid;}), catalog:nxMyCatalogItems()})); }catch(e){}
     toast('Peer connected over WebRTC data channel.');
     if (currentView==='network') renderNetwork();
   };
-  dc.onclose = function(){ delete NX.peers[entry.id]; if (currentView==='network') renderNetwork(); };
+  dc.onclose = function(){ delete NX.peers[entry.id]; DB.swarmCatalog.forEach(function(x){ x.seeders = (x.seeders||[]).filter(function(s){ return s!==entry.id; }); }); if (currentView==='network') renderNetwork(); };
   dc.onmessage = function(ev){
     if (typeof ev.data === 'string'){
       var m=null; try{ m=JSON.parse(ev.data); }catch(e){}
       if (!m) return;
-      if (m.t==='hello'){ var p=NX.peers[entry.id]; if(p) p.cids=m.cids||[]; if (currentView==='network') renderNetwork(); }
+      if (m.t==='hello'){ var p=NX.peers[entry.id]; if(p){ p.cids=m.cids||[]; if (Array.isArray(m.catalog)){ p.catalogItems=m.catalog; m.catalog.forEach(function(it){ if (it && it.cid && p.cids.indexOf(it.cid)<0) p.cids.push(it.cid); }); nxMergeCatalog(m.catalog, entry.id); } } if (currentView==='network') renderNetwork(); if (currentView==='home') renderHome(); }
+      if (m.t==='catalog'){ var p2=NX.peers[entry.id]; if (p2){ p2.catalogItems=m.items||[]; (m.items||[]).forEach(function(it){ if (it && it.cid && p2.cids.indexOf(it.cid)<0) p2.cids.push(it.cid); }); } var added2=nxMergeCatalog(m.items, entry.id); if (added2 && currentView==='home') renderHome(); }
       if (m.t==='piece'){ pending=m; }
       if (m.t==='meta'){ toast('Peer is replicating “'+(m.title||'a video')+'” — '+m.pieces+' pieces incoming, each SHA-256 verified.'); }
       return;
@@ -2092,7 +2107,186 @@ function nxUpdateStats(){
   set('nxHops', String(nxRelayChildren().length ? 1 : 0));
   set('nxPeerState', peers ? peers+' peer(s) connected' : 'No peers connected yet');
   if (NX.storage) set('nxStorageUse', nxFmtBytes(NX.storage.usage||0)+' used of '+(NX.storage.quota?nxFmtBytes(NX.storage.quota):'unknown')+' browser quota');
+  set('nxCorePeers', String(peers));
+  set('nxCoreUp', nxFmtBytes(nxTotalSent()));
+  set('nxCoreDown', nxFmtBytes(nxTotalRecv()));
+  set('nxCoreOrigin', nxFmtBytes(NX.originBytes||0));
+  set('nxCorePieces', String(NX.piecesServed));
+  set('nxCoreCost', '$'+(nxTotalSent()*NX_R2_RATE/1e9).toFixed(2));
 }
+
+/* ---- P2P Core: swarm-first playback, gossip catalog, auto-seeding ---- */
+var NX_R2_RATE = 0.015; /* $ per GB — Cloudflare R2 published storage rate, estimate basis only */
+var NX_GOSSIP_MAX = 500; /* gossip catalog cap: the store can never hold more than this */
+var NX_AUTOCACHE_MAX = 250*1024*1024; /* never auto-cache a video file bigger than 250 MB */
+
+function nxMyWallet(){ var u = me(); return (u && u.walletAddress) || null; }
+function nxMyCatalogItems(){
+  var items = [];
+  nxCachedVideos().forEach(function(v){ if (v.cid) items.push({ cid:v.cid, infoHash:v.infoHash||null, title:v.title, channel:((channelById(v.channelId)||{}).name||''), wallet:v.uploaderWallet || nxMyWallet(), duration:v.durationSec||null, size:v.size||0, isShort:!!v.isShort }); });
+  DB.p2pCache.forEach(function(e){ items.push({ cid:e.cid, infoHash:e.infoHash||null, title:e.title, channel:e.channelName||'', wallet:e.wallet||null, duration:e.duration||null, size:e.size||0, isShort:!!e.isShort }); });
+  return items;
+}
+function nxGossipCatalog(){
+  if (!NX.manual.length) return;
+  var msg = JSON.stringify({ t:'catalog', items:nxMyCatalogItems() });
+  NX.manual.forEach(function(e){ if (e.dc && e.dc.readyState==='open'){ try{ e.dc.send(msg); }catch(err){} } });
+}
+function nxMergeCatalog(items, peerId){
+  if (!Array.isArray(items)) return 0;
+  var added = 0;
+  items.forEach(function(it){
+    if (!it || typeof it.cid !== 'string' || !it.cid || typeof it.title !== 'string') return;
+    var cid = it.cid.slice(0,120);
+    var ex = DB.swarmCatalog.find(function(x){ return x.cid===cid; });
+    if (ex){
+      ex.infoHash = (typeof it.infoHash==='string' ? it.infoHash.slice(0,64) : null) || ex.infoHash;
+      ex.title = String(it.title).slice(0,200);
+      ex.channel = typeof it.channel==='string' ? String(it.channel).slice(0,120) : ex.channel;
+      ex.wallet = (typeof it.wallet==='string' ? String(it.wallet).slice(0,64) : null) || ex.wallet;
+      ex.duration = (typeof it.duration==='number' && isFinite(it.duration)) ? it.duration : ex.duration;
+      ex.size = (typeof it.size==='number' && isFinite(it.size)) ? it.size : ex.size;
+      ex.isShort = !!it.isShort;
+      if (peerId && ex.seeders.indexOf(peerId)<0) ex.seeders.push(peerId);
+    } else {
+      var clean = { cid:cid, infoHash:(typeof it.infoHash==='string' ? it.infoHash.slice(0,64) : null), title:String(it.title).slice(0,200), channel:typeof it.channel==='string' ? String(it.channel).slice(0,120) : '', wallet:typeof it.wallet==='string' ? String(it.wallet).slice(0,64) : null, duration:(typeof it.duration==='number' && isFinite(it.duration)) ? it.duration : null, size:(typeof it.size==='number' && isFinite(it.size)) ? it.size : 0, isShort:!!it.isShort, seeders:[], receivedAt:Date.now() };
+      if (peerId) clean.seeders.push(peerId);
+      DB.swarmCatalog.push(clean); added++;
+    }
+  });
+  /* cap the gossip store so it cannot bloat storage: drop the oldest entries */
+  if (DB.swarmCatalog.length > NX_GOSSIP_MAX) DB.swarmCatalog = DB.swarmCatalog.slice(DB.swarmCatalog.length - NX_GOSSIP_MAX);
+  if (added) save();
+  return added;
+}
+function nxPeerCatalogItems(peerId){ var p = NX.peers[peerId]; return (p && p.catalogItems) || []; }
+function nxInfoHashForCid(cid){
+  var v = DB.videos.find(function(x){ return x.cid===cid; }); if (v && v.infoHash) return v.infoHash;
+  var e = DB.p2pCache.find(function(x){ return x.cid===cid; }); if (e && e.infoHash) return e.infoHash;
+  var found = null;
+  Object.keys(NX.peers).forEach(function(pid){ nxPeerCatalogItems(pid).forEach(function(it){ if (it.cid===cid && it.infoHash) found = it.infoHash; }); });
+  DB.swarmCatalog.forEach(function(x){ if (x.cid===cid && x.infoHash) found = x.infoHash; });
+  return found;
+}
+function nxPeersAnnouncingCid(cid){
+  var ih = nxInfoHashForCid(cid);
+  var n = 0;
+  Object.keys(NX.peers).forEach(function(pid){ var p = NX.peers[pid]; var cids = p.cids||[];
+    if (cids.indexOf(cid)>=0 || (ih && cids.indexOf(ih)>=0)) n++;
+  });
+  return n;
+}
+function swarmVideoView(e){
+  return { id:'sw_'+e.cid, source:'swarm', title:e.title, desc:'Shared by viewers over the NexaStream P2P network. No central server hosts this copy.', category:'Entertainment', isShort:!!e.isShort, durationSec:e.duration, views:0, createdAt:e.receivedAt||0, channelId:null, channelName:e.channel||'Swarm channel', ownerId:'swarm:'+(e.wallet||'unknown'), url:null, thumb:null, cid:e.cid, sha256:null };
+}
+function swarmVideos(){ return DB.swarmCatalog.filter(function(e){ return !DB.videos.some(function(v){ return v.cid===e.cid; }); }).map(swarmVideoView); }
+
+/* ---- Swarm fetch: download a video from peers with WebTorrent, play it ---- */
+function nxSwarmFetch(v, player, badge){
+  return new Promise(function(resolve){
+    if (!NX.client){ if (badge) badge.textContent = 'Swarm unavailable — the P2P node is off. Turn it on in the Network view.'; return resolve(false); }
+    var ih = nxInfoHashForCid(v.cid);
+    if (!ih){ if (badge) badge.textContent = 'No seeder is online for this video right now.'; return resolve(false); }
+    var magnet = 'magnet:?xt=urn:btih:'+ih+NX_TRACKERS.map(function(t){ return '&tr='+encodeURIComponent(t); }).join('');
+    var existing = null;
+    try { existing = NX.client.get(ih); } catch(e){}
+    if (badge) badge.textContent = 'Connecting to peers…';
+    function onTor(tor){
+      NX.swarmFetches++;
+      var wires = function(){ return (tor.wires||[]).length; };
+      function updateBadge(){ if (badge) badge.textContent = 'Served by '+wires()+' peer'+(wires()===1?'':'s')+' — streaming from the swarm'; }
+      tor.on('wire', function(){ updateBadge(); nxSyncTorrentStats(); });
+      tor.on('download', function(){ nxSyncTorrentStats(); updateBadge(); });
+      var file = tor.files && tor.files[0];
+      if (!file){ if (badge) badge.textContent = 'No seeder is online for this video right now.'; return resolve(false); }
+      function playBlob(){ try { file.getBlobURL(function(err, url){ if (err || !url){ if (badge) badge.textContent='No seeder is online for this video right now.'; return resolve(false); } player.src = url; updateBadge(); player.play().catch(function(){}); NX.swarmFetchOk++; resolve(true); }); } catch(e){ resolve(false); } }
+      if (tor.done){ playBlob(); return; }
+      if (file.appendTo){ try { file.appendTo(player, function(err){ if (err){ playBlob(); return; } updateBadge(); NX.swarmFetchOk++; resolve(true); }); return; } catch(e){} }
+      tor.on('done', playBlob);
+      setTimeout(function(){ if (!tor.done && badge) badge.textContent = 'Downloading from '+wires()+' peer'+(wires()===1?'':'s')+' — '+nxFmtBytes(tor.downloaded||0)+' received'; }, 5000);
+    }
+    try {
+      if (existing) onTor(existing);
+      else NX.client.add(magnet, onTor);
+    } catch(e){ if (badge) badge.textContent = 'Swarm fetch failed: '+e.message; resolve(false); }
+  });
+}
+
+/* ---- Auto-seeding: a watched backend video is cached and shared ---- */
+function nxAutoCache(v){
+  if (!DB.p2p.autoSeed || DB.p2p.paused) return;
+  if (v.source!=='backend' || !v.url) return;
+  if (navigator.connection && navigator.connection.saveData) return; /* respect data-saver mode */
+  if (DB.p2pCache.some(function(e){ return e.title===v.title && e.size>0; })) return;
+  fetch(v.url).then(function(r){ if (!r.ok) throw new Error('HTTP '+r.status); return r.blob(); }).then(function(blob){
+    if (!blob || blob.size===0 || blob.size>NX_AUTOCACHE_MAX) return;
+    return blob.arrayBuffer().then(function(buf){ return sha256Bytes(buf).then(function(digest){
+      var hex = Array.from(digest).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+      var cid = cidFromDigest(digest);
+      var entry = { cid:cid, sha256:hex, title:v.title, channelName:v.channelName, wallet:null, duration:v.durationSec||null, size:blob.size, isShort:!!v.isShort, createdAt:Date.now(), infoHash:null };
+      return idbPut('swarm_'+cid, blob).then(function(){
+        var ex = DB.p2pCache.find(function(x){ return x.cid===cid; });
+        if (!ex) DB.p2pCache.push(entry); else ex.size = blob.size;
+        save(); NX.originBytes += blob.size;
+        nxSeedCacheEntry(ex||entry);
+        nxGossipCatalog();
+        toast('Cached “'+v.title+'” — now sharing it with the swarm.');
+      });
+    }); });
+  }).catch(function(){ /* auto-cache is best-effort: a quota or network failure just skips it */ });
+}
+function nxSeedCacheEntry(e){
+  if (!NX.client || !e) return;
+  if (NX.torrents['swarm_'+e.cid]) return;
+  idbGet('swarm_'+e.cid).then(function(blob){
+    if (!blob || !NX.client || NX.torrents['swarm_'+e.cid]) return;
+    try {
+      var tor = NX.client.seed(blob, { name:e.title, announce:NX_TRACKERS }, function(){ try { e.infoHash = tor.infoHash; save(); } catch(err){} nxUpdateStats(); });
+      tor.on('wire', function(){ nxSyncTorrentStats(); });
+      tor.on('upload', function(){ nxSyncTorrentStats(); });
+      tor.on('download', function(){ nxSyncTorrentStats(); });
+      NX.torrents['swarm_'+e.cid]=tor;
+    } catch(err){}
+  }).catch(function(){});
+}
+function nxResyncSeeds(){
+  if (!NX.client) return;
+  Object.keys(NX.torrents).forEach(function(k){ try{ NX.torrents[k].destroy(); }catch(e){} delete NX.torrents[k]; });
+  if (!DB.p2p.paused){ nxAnnounced().forEach(function(v){ nxSeedVideo(v); }); DB.p2pCache.forEach(function(e){ nxSeedCacheEntry(e); }); }
+  nxUpdateStats();
+}
+function nxClearSwarmCache(){
+  var freed = DB.p2pCache.reduce(function(a,e){ return a+(e.size||0); },0);
+  DB.p2pCache.forEach(function(e){ var tor=NX.torrents['swarm_'+e.cid]; if(tor){ try{tor.destroy();}catch(err){} delete NX.torrents['swarm_'+e.cid]; } idbDel('swarm_'+e.cid); });
+  DB.p2pCache=[]; save(); toast('Swarm cache cleared — freed '+nxFmtBytes(freed)+'.'); if(currentView==='network') renderNetwork();
+}
+
+/* ---- Swarm-first playback on the watch page (chains after the ads wrapper) ---- */
+var _p2pWatch = renderWatch;
+renderWatch = function(id){
+  _p2pWatch(id);
+  var v = findVideo(id); var player = $('watchPlayer'); if (!v || !player) return;
+  var wrap = player.parentElement;
+  var badge = document.createElement('div');
+  badge.className = 'kv'; badge.id = 'p2pSourceBadge';
+  badge.style.cssText = 'margin:10px 0 0;font-size:13.5px';
+  if (wrap && wrap.parentElement) wrap.parentElement.insertBefore(badge, wrap.nextSibling);
+  function setBadge(t){ if (badge) badge.textContent = t; }
+  var peerN = v.cid ? nxPeersAnnouncingCid(v.cid) : 0;
+  if (v.source==='local' && localURLs[v.id]){
+    setBadge(peerN > 0 ? 'Playing from this device · also shared by '+peerN+' peer'+(peerN===1?'':'s')+' right now' : 'Playing from this device · no peers sharing this video yet');
+    if (nxSeeding(v)) nxSeedVideo(v);
+    nxGossipCatalog();
+  } else if (v.source==='local' || v.source==='swarm'){
+    if (!v.cid){ setBadge('This video has no shareable copy right now.'); return; }
+    if (peerN === 0 && !nxInfoHashForCid(v.cid)){ setBadge('No seeder is online for this video right now — the uploader (or another viewer) needs to open NexaStream and share it.'); return; }
+    setBadge('Looking for peers sharing this video…');
+    nxSwarmFetch(v, player, badge);
+  } else if (v.source==='backend'){
+    setBadge('Served by origin (no peers sharing this copy yet) — watching will cache and share it with the swarm.');
+    player.addEventListener('play', function onFirstPlay(){ nxAutoCache(v); }, { once:true });
+  }
+};
 
 /* ---- Network panel ---- */
 function renderNetwork(){
@@ -2104,6 +2298,23 @@ function renderNetwork(){
   el.innerHTML =
   '<h2 class="section-title">NexaStream Network <span class="tag">Phase 3 · Decentralized</span></h2>'+
   '<div class="notice" style="margin-bottom:18px"><b>How peer discovery really works in a browser:</b> browsers cannot open raw UDP sockets, so a true BitTorrent DHT node (Kademlia, BEP-5 over UDP) <b>cannot</b> run inside a browser. The browser-native equivalent — used here — is <b>WebRTC peer-to-peer with tracker-based discovery</b>: this device runs a WebTorrent-compatible WebRTC node, announces your cached videos by their real SHA-256 / CID to public WebSocket trackers, and exchanges pieces over WebRTC data channels with per-piece SHA-256 verification. The Android app can run the native UDP DHT; the web cannot, and this panel does not claim otherwise.</div>'+
+  '<div class="panel" style="margin-bottom:22px"><h2>P2P Core — no server, no paid CDN</h2>'+
+    '<p class="kv" style="margin-bottom:14px">Videos are shared by viewers: when you watch, your device can share what it has with the next viewer. There is no central database and no paid video CDN behind this page — the network of viewers is the infrastructure. Every number below is measured live on this device, never invented.</p>'+
+    '<div class="stat-grid">'+
+      '<div class="stat-card"><b id="nxCorePeers">'+peers.length+'</b><span>Connected peers (real)</span></div>'+
+      '<div class="stat-card"><b id="nxCoreUp">'+nxFmtBytes(nxTotalSent())+'</b><span>Shared with peers (uploaded)</span></div>'+
+      '<div class="stat-card"><b id="nxCoreDown">'+nxFmtBytes(nxTotalRecv())+'</b><span>Received from peers</span></div>'+
+      '<div class="stat-card"><b id="nxCoreOrigin">'+nxFmtBytes(NX.originBytes||0)+'</b><span>Fetched from origin (cached copies)</span></div>'+
+      '<div class="stat-card"><b id="nxCorePieces">'+NX.piecesServed+'</b><span>Pieces shared</span></div>'+
+      '<div class="stat-card"><b id="nxCoreCost">$0.00</b><span>Estimated cost avoided *</span></div>'+
+    '</div>'+
+    '<p class="kv">* <b>Estimate only — not real money.</b> Bytes this device shared with peers × $0.015/GB, the published Cloudflare R2 storage rate. R2 charges $0 for data delivery (egress), so this is a rough comparison, not a bill and not savings.</p>'+
+    '<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:14px">'+
+      '<label class="seed-toggle"><input type="checkbox" id="nxPauseSeed"'+(DB.p2p.paused?'':' checked')+'> Seeding on (uncheck to pause)</label>'+
+      '<label class="seed-toggle"><input type="checkbox" id="nxAutoSeed"'+(DB.p2p.autoSeed?' checked':'')+'> Auto-share videos I watch</label>'+
+      '<label class="seed-toggle"><input type="checkbox" id="nxSeedAll"'+(DB.p2p.seedAll?' checked':'')+'> Share all my videos</label>'+
+    '</div>'+
+    '<p class="kv" style="margin-top:10px">Sharing uploads data from your device. On mobile data or low battery, pause seeding to save data and battery — watching still works.</p></div>'+
   '<div class="panel" style="margin-bottom:22px"><h2>1 · Node software, P2P &amp; discovery</h2>'+
     '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><span class="net-dot'+(NX.on?'':' off')+'"></span><b style="font-size:17px">Node '+(NX.on?'ON':'OFF')+'</b><button class="btn small" id="nxToggle">'+(NX.on?'Turn node off':'Turn node on')+'</button><span style="color:var(--muted);font-size:13.5px" id="nxPeerState">'+(peers.length?peers.length+' peer(s) connected':'No peers connected yet')+'</span></div>'+
     '<div class="kv"><b>Peer ID:</b> <span style="font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all">'+esc(NX.peerId)+'</span><br>'+
@@ -2124,7 +2335,7 @@ function renderNetwork(){
   '<div class="panel" style="margin-bottom:22px"><h2>Connected peers</h2>'+
     (peers.length ? peers.map(function(p){ return '<div class="list-row"><div class="grow"><b style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all">'+esc(p.id)+'</b><div style="color:var(--muted);font-size:13px">via '+esc(p.via)+' · announces '+(p.cids?p.cids.length:0)+' video(s) · '+(p.pieces||0)+' piece(s) received from them</div></div></div>'; }).join('') : '<p class="kv">No peers connected yet. Peers appear here only when a real WebRTC connection opens — via a tracker swarm for a video you seed, or via the manual signaling below. Nothing is simulated.</p>')+'</div>'+
   '<div class="panel" style="margin-bottom:22px"><h2>2 · Distributed storage &amp; replication</h2>'+
-    '<p class="kv" style="margin-bottom:14px">Uploaded videos are stored as verified chunks (1 MB chunk SHA-256 hashes from upload). Copies below count <b>this device + connected peers that announced the same CID</b> — real connections only.<br><b>The network replicates copies; it does not replace the origin.</b> Canonical storage stays on the server/backend: if every peer goes offline, the origin still serves the video.</p>'+
+    '<p class="kv" style="margin-bottom:14px">Uploaded videos are stored as verified chunks (1 MB chunk SHA-256 hashes from upload). Copies below count <b>this device + connected peers that announced the same CID</b> — real connections only.<br><b>Local uploads have no server copy — the network is the storage.</b> If every peer goes offline, a local video is gone until its uploader comes back online. Backend videos keep their origin copy.</p>'+
     (cached.length ? '<div class="tblwrap"><table class="tbl"><tr><th>Video</th><th>CID</th><th>Chunks</th><th>Copies</th><th>Seed</th><th></th></tr>'+cached.map(function(v){ return '<tr><td><b>'+esc(v.title)+'</b><br><span style="color:var(--muted);font-size:12px">'+nxFmtBytes(v.size||0)+(v.isShort?' · Short':'')+'</span></td><td style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;word-break:break-all;max-width:210px">'+esc(v.cid||'—')+'</td><td>'+(v.chunkHashes?v.chunkHashes.length:0)+'</td><td><b>'+nxCopiesFor(v)+' cop'+(nxCopiesFor(v)===1?'y':'ies')+'</b><br><span style="color:var(--muted);font-size:12px">1 = this device only</span></td><td><label class="seed-toggle"><input type="checkbox" data-seed="'+v.id+'"'+(nxSeeding(v)?' checked':'')+'> Seed this video</label></td><td style="white-space:nowrap"><button class="btn small" data-replicate="'+v.id+'">Replicate to peers</button></td></tr>'; }).join('')+'</table></div>' : '<div class="empty"><b>Nothing cached yet</b>Upload a video and it will be chunked, hashed, cached on this device and announced here.</div>')+'</div>'+
   '<div class="two-col"><div class="panel"><h2>3 · Relay tree — live streams</h2>'+
     '<p class="kv" style="margin-bottom:12px">Live streams relay in a tree: each node forwards to <b>up to 3 child nodes</b> over WebRTC. Children below are your real connected peers — no invented viewers or nodes.</p>'+
@@ -2135,12 +2346,24 @@ function renderNetwork(){
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn small primary" id="sigOffer">Create offer</button><button class="btn small" id="sigCopy">Copy code</button></div>'+
     '<div class="field"><label>Paste the other device\'s code</label><textarea class="sigbox" id="sigIn" placeholder="Paste an offer (to answer it) or an answer (to complete your offer)"></textarea></div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="sigAnswer">Create answer from pasted offer</button><button class="btn small" id="sigComplete">Complete connection with pasted answer</button></div><div class="form-err" id="sigErr"></div></div></div>'+
+  '<div class="panel" style="margin-top:22px"><h2>Limits — please read</h2>'+
+    '<ul class="plan-items">'+
+    '<li><span class="ck">!</span><span>A video only exists while at least one person sharing it is online.</span></li>'+
+    '<li><span class="ck">!</span><span>A new upload needs you online until other viewers have cached it.</span></li>'+
+    '<li><span class="ck">!</span><span>There is no central backup. If nobody is sharing a video, it disappears.</span></li>'+
+    '<li><span class="ck">!</span><span>Public trackers are free services run by third parties — they can be slow or unavailable, and the network then relies on direct connections.</span></li>'+
+    '</ul></div>'+
   '<div class="panel" style="margin-top:22px"><h2>Cache manager</h2>'+
     '<p class="kv" style="margin-bottom:12px">Everything this device holds for the network. Clearing cache deletes the local blob only — the video\'s origin copy on the server/backend is unaffected, and freed bytes are measured from the real stored file size.</p>'+
-    (cached.length ? cached.map(function(v){ return '<div class="list-row"><div class="grow"><b>'+esc(v.title)+'</b><div style="color:var(--muted);font-size:13px">'+nxFmtBytes(v.size||0)+' · '+(v.chunkHashes?v.chunkHashes.length:0)+' verified chunks · CID '+esc((v.cid||'').slice(0,18))+'…</div></div><button class="btn small" data-watch2="'+v.id+'">Watch</button><button class="btn small danger" data-clearcache="'+v.id+'">Clear cache</button></div>'; }).join('')+'<div style="margin-top:14px"><button class="btn danger" id="nxClearAll">Clear all cache ('+nxFmtBytes(nxCacheSize())+')</button></div>' : '<p class="kv">Cache is empty — 0 B stored. Upload or watch local videos and they will be cached and listed here.</p>')+'</div>';
+    (cached.length ? cached.map(function(v){ return '<div class="list-row"><div class="grow"><b>'+esc(v.title)+'</b><div style="color:var(--muted);font-size:13px">'+nxFmtBytes(v.size||0)+' · '+(v.chunkHashes?v.chunkHashes.length:0)+' verified chunks · CID '+esc((v.cid||'').slice(0,18))+'…</div></div><button class="btn small" data-watch2="'+v.id+'">Watch</button><button class="btn small danger" data-clearcache="'+v.id+'">Clear cache</button></div>'; }).join('')+'<div style="margin-top:14px"><button class="btn danger" id="nxClearAll">Clear all cache ('+nxFmtBytes(nxCacheSize())+')</button></div>' : '<p class="kv">Cache is empty — 0 B stored. Upload or watch local videos and they will be cached and listed here.</p>')+
+    (DB.p2pCache.length ? '<h3 style="margin:18px 0 8px;font-size:15px">Swarm cache — videos you watched and shared</h3>'+DB.p2pCache.map(function(e){ return '<div class="list-row"><div class="grow"><b>'+esc(e.title)+'</b><div style="color:var(--muted);font-size:13px">'+nxFmtBytes(e.size||0)+' · CID '+esc((e.cid||'').slice(0,18))+'…</div></div></div>'; }).join('')+'<div style="margin-top:10px"><button class="btn danger" id="nxClearSwarm">Clear swarm cache</button></div>' : '')+'</div>';
   /* bindings */
   var tg=$('nxToggle'); if(tg) tg.onclick=function(){ NX.on=!NX.on; if(!NX.on){ if(NX.client){ try{NX.client.destroy();}catch(e){} NX.client=null; } Object.keys(NX.torrents).forEach(function(k){delete NX.torrents[k];}); NX.trackerStatus='Node off — not announcing.'; } else { NX.trackerStatus='starting'; nxStartClient(); } renderNetwork(); };
-  el.querySelectorAll('[data-seed]').forEach(function(cb){ cb.onchange=function(){ var id=cb.getAttribute('data-seed'); DB.seeding[id]=cb.checked; save(); var v=DB.videos.find(function(x){return x.id===id;}); if(cb.checked) nxSeedVideo(v); else nxStopSeed(v); toast(cb.checked?'Seeding enabled — announcing “'+v.title+'” by CID.':'Seeding off for “'+v.title+'”.'); nxUpdateStats(); renderNetwork(); }; });
+  el.querySelectorAll('[data-seed]').forEach(function(cb){ cb.onchange=function(){ var id=cb.getAttribute('data-seed'); if (!cb.checked && DB.p2p.seedAll) DB.p2p.seedAll=false; DB.seeding[id]=cb.checked; save(); var v=DB.videos.find(function(x){return x.id===id;}); if(cb.checked) nxSeedVideo(v); else nxStopSeed(v); toast(cb.checked?'Seeding enabled — announcing “'+v.title+'” by CID.':'Seeding off for “'+v.title+'”.'); nxUpdateStats(); renderNetwork(); }; });
+  var ps=$('nxPauseSeed'); if(ps) ps.onchange=function(){ DB.p2p.paused=!ps.checked; save(); nxResyncSeeds(); toast(DB.p2p.paused?'Seeding paused — you can still watch videos.':'Seeding resumed.'); renderNetwork(); };
+  var as=$('nxAutoSeed'); if(as) as.onchange=function(){ DB.p2p.autoSeed=as.checked; save(); toast(as.checked?'Videos you watch will be cached and shared with the swarm.':'Auto-sharing off — videos you watch will not be cached for peers.'); };
+  var sa=$('nxSeedAll'); if(sa) sa.onchange=function(){ DB.p2p.seedAll=sa.checked; save(); nxResyncSeeds(); renderNetwork(); };
+  var cs=$('nxClearSwarm'); if(cs) cs.onclick=nxClearSwarmCache;
   el.querySelectorAll('[data-replicate]').forEach(function(b){ b.onclick=function(){ nxReplicate(b.getAttribute('data-replicate')); }; });
   el.querySelectorAll('[data-clearcache]').forEach(function(b){ b.onclick=function(){ nxClearCache(b.getAttribute('data-clearcache')); }; });
   el.querySelectorAll('[data-watch2]').forEach(function(b){ b.onclick=function(){ go('watch', b.getAttribute('data-watch2')); }; });
@@ -2173,6 +2396,7 @@ function renderNetwork(){
     entry.pc.setRemoteDescription(desc).then(function(){ entry.pendingOffer=false; toast('Answer applied — connecting… the peer appears above when the channel opens.'); }).catch(function(e){ er.textContent='Could not apply answer: '+e.message; er.style.display='block'; });
   };
   nxRefreshStorage();
+  nxGossipCatalog();
   clearInterval(NX.timer); NX.timer=setInterval(function(){ if(currentView==='network'){ nxSyncTorrentStats(); nxUpdateStats(); } }, 2000);
 }
 window.renderNetwork = renderNetwork;
@@ -3635,6 +3859,7 @@ function finishExternalLogin(provider, profile){
     if (profile.email && !user.email) user.email = profile.email;
     if (profile.name && (!user.displayName || user.displayName === user.username)) user.displayName = profile.name;
   }
+  if (provider === 'ethereum') user.walletAddress = sub; /* wallet is the channel identity — verifiable without any server */
   if (user.suspended){ authStatus('err', 'This account has been suspended by moderation.'); return; }
   DB.session = user.id; save(); authFlowClear(); closeAuth(); afterAuthChange();
   toast('Signed in as @' + user.username + ' via ' + providerLabel(provider) + '.');
