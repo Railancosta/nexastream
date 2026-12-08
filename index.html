@@ -5,6 +5,9 @@
 <meta name="6a97888e-site-verification" content="e1b036821b79910fb93a94193f818420">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: wss: ws: blob: data:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' blob: https: data:; connect-src 'self' https: wss: ws:; font-src 'self' https: data:; frame-src https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <link rel="icon" href="data:," />
 <title>NexaStream — Watch, Upload &amp; Earn 50/50 in Crypto · nexastream.org</title>
 <meta name="description" content="NexaStream is a global video platform where creators earn 50% of ad and subscription revenue, paid in crypto from day one. Watch videos and Shorts, upload your own, explore the OS Center with 133 operating systems, and get the Android app.">
@@ -233,7 +236,8 @@ a{color:var(--accent)}
 .notif-row.unread{background:rgba(184,241,53,.05)}
 .live-preview{width:100%;background:#000;border-radius:var(--radius);aspect-ratio:16/9;object-fit:cover}
 .chatbox{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6}
-.adslot{border:1px dashed #3a3a52;border-radius:10px;padding:10px 12px;color:var(--muted2);font-size:12px;margin-top:12px;min-height:44px}
+.adslot{margin:0;padding:0;border:none;min-height:0}
+.adslot:empty{display:none}
 /* In-video ad break overlay: label, countdown, skip, unmute, promo cards */
 .ad-overlay{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:space-between;background:rgba(0,0,0,.28);color:#fff}
 .ad-overlay .ad-media{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:1}
@@ -354,6 +358,7 @@ a{color:var(--accent)}
   .empty{padding:26px 16px}
   .grid{grid-template-columns:1fr;gap:18px}
   .panel .btn{width:100%}
+  .panel .share-row .btn{width:auto}
   .shorts-view{height:calc(100dvh - 216px);min-height:300px}
   #toast{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
@@ -890,7 +895,7 @@ function renderChrome(){
   sidebarBtns.forEach(function(b){
     var k = b.getAttribute('data-nav');
     b.innerHTML = icons[k] + '<span>' + labels[k] + '</span>' + (k==='moderation' && openReportsCount() ? '<span class="badge">'+openReportsCount()+'</span>' : '');
-    b.style.display = ((k === 'moderation' || k === 'providers') && !isAdmin(u)) ? 'none' : '';
+    b.style.display = ((k === 'moderation' || k === 'providers' || k === 'network' || k === 'mainnet') && !isAdmin(u)) ? 'none' : '';
     b.classList.toggle('active', currentView === k);
   });
   var bottomLabels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', profile:'Profile' };
@@ -920,6 +925,8 @@ function go(view, arg){
   if (view === 'upload' && !requireAuth()) return;
   if (view === 'moderation' && !isAdmin(me())) { toast('The moderation panel is only visible to the owner/admin account.'); return; }
   if (view === 'providers' && !isAdmin(me())) { toast('Login provider settings are only visible to the owner/admin account.'); return; }
+  if (view === 'network' && !isAdmin(me())) { toast('The network panel is only visible to the owner/admin account.'); return; }
+  if (view === 'mainnet' && !isAdmin(me())) { toast('The Mainnet panel is only visible to the owner/admin account.'); return; }
   currentView = view;
   if (view === 'watch') currentWatchId = arg;
   if (view === 'channelpage') currentChannelId = arg;
@@ -1041,7 +1048,7 @@ function cardHTML(v){
     (v.durationSec ? '<span class="dur">'+fmtDur(v.durationSec)+'</span>' : '')+'</div>'+
     '<div class="card-meta">'+chAvatar+'<div style="min-width:0"><h3>'+esc(v.title)+'</h3>'+
     '<div class="sub">'+(v.channelId ? '<button data-channel="'+esc(v.channelId)+'">'+esc(v.channelName)+'</button>' : esc(v.channelName))+
-    '<br>'+fmtCount(v.views)+' views'+(v.createdAt ? ' · '+timeAgo(v.createdAt) : '')+(v.source==='backend' ? ' · NexaStream backend' : '')+(v.source==='swarm' ? ' · From the swarm' : '')+'</div></div></div></article>';
+    '<br>'+fmtCount(v.views)+' views'+(v.createdAt ? ' · '+timeAgo(v.createdAt) : '')+'</div></div></div></article>';
 }
 function bindCards(root){
   root.querySelectorAll('[data-watch]').forEach(function(el){ el.addEventListener('click', function(e){ if (e.target.closest('[data-channel]')) return; go('watch', el.getAttribute('data-watch')); }); });
@@ -1069,14 +1076,14 @@ function renderHome(){
     html += '<h2 class="section-title">Your videos <span class="tag">Local</span></h2>';
     html += locals.length ? '<div class="grid">'+locals.map(cardHTML).join('')+'</div>'
       : '<div class="empty"><b>No videos yet — upload the first one</b>Videos you upload are hashed chunk by chunk, stored in this browser and playable here.<br><br><button class="btn primary" onclick="go(\'upload\')">Upload a video</button></div>';
-    html += '<h2 class="section-title">From the NexaStream network <span class="tag remote">Live backend</span></h2>';
+    html += '<h2 class="section-title">From the NexaStream network <span class="tag remote">Live</span></h2>';
     if (backendState === 'loading') html += '<div class="empty"><b>Loading…</b>Connecting to the NexaStream backend.</div>';
-    else if (backendState === 'error') html += '<div class="notice"><b>Backend unreachable.</b> The live feed at mesh-brasil-backend.rork.app did not respond, so no remote videos are shown — nothing here is faked. Your local videos above keep working. <button class="btn small" onclick="retryBackend()">Retry</button></div>';
+    else if (backendState === 'error') html += '<div class="notice"><b>Live feed unreachable.</b> The live feed did not respond, so no remote videos are shown — nothing here is faked. Your local videos above keep working. <button class="btn small" onclick="retryBackend()">Retry</button></div>';
     else html += remotes.length ? '<div class="grid">'+remotes.map(cardHTML).join('')+'</div>' : '<div class="empty"><b>The backend returned no videos right now.</b></div>';
-    html += '<h2 class="section-title">From the swarm <span class="tag">P2P · shared by viewers</span></h2>';
+    html += '<h2 class="section-title">Shared by viewers</h2>';
     var swarm = all.filter(function(v){ return v.source==='swarm'; });
     html += swarm.length ? '<div class="grid">'+swarm.map(cardHTML).join('')+'</div>'
-      : '<p class="kv" style="margin:0 0 8px">No videos from the swarm yet — videos shared by connected viewers appear here. A video only exists here while at least one viewer is sharing it.</p>';
+      : '<p class="kv" style="margin:0 0 8px">No shared videos yet — videos other viewers share appear here.</p>';
   }
   $('homeContent').innerHTML = html;
   bindCards($('homeContent'));
@@ -1223,7 +1230,7 @@ function renderWatch(id){
   }
   el.innerHTML = '<div class="watch-layout"><div class="watch"><div class="player-wrap"><video id="watchPlayer" src="'+esc(v.url || '')+'" '+(v.thumb ? 'poster="'+esc(v.thumb)+'"' : '')+' controls playsinline></video></div>'+
     '<h1>'+esc(v.title)+(v.isShort ? ' <span class="rtag" style="background:#2b3a12;color:var(--accent)">Short</span>' : '')+'</h1>'+
-    '<div class="watch-stats"><span id="viewCount">'+fmtCount(v.views)+' views</span><span>'+esc(v.category)+'</span>'+(v.createdAt ? '<span>'+timeAgo(v.createdAt)+'</span>' : '<span>NexaStream backend</span>')+'</div>'+
+    '<div class="watch-stats"><span id="viewCount">'+fmtCount(v.views)+' views</span><span>'+esc(v.category)+'</span>'+(v.createdAt ? '<span>'+timeAgo(v.createdAt)+'</span>' : '')+'</div>'+
     '<div class="chan-row">'+(ch ? channelAvatarHTML(ch) : '<span class="avatar">'+esc(initials(v.channelName))+'</span>')+'<div class="grow"><b>'+esc(v.channelName)+'</b><div class="sub">'+(ch ? fmtCount(subCount(ch.id))+' subscribers' : 'Remote channel')+'</div></div>'+
     (ch && !(u && ch.ownerId===u.id) ? '<button class="btn '+(isSubbed(ch.id)?'':'primary')+'" id="subBtn">'+(isSubbed(ch.id)?'Subscribed':'Subscribe')+'</button>' : '')+
     (ch ? '<button class="btn ghost" id="viewChanBtn">View channel</button>' : '')+'</div>'+
@@ -2025,7 +2032,7 @@ function fetchVast(zoneId){
 function logAdImpression(video, zoneId){
   DB.events.push({ type:'ad', videoId:video.id, userId:me()?me().id:null, ts:Date.now(), seconds:0 });
   if (video.source==='local' && video.ownerId){
-    DB.ledger.push({ id:uid('led'), ts:Date.now(), type:'ad_impression', grossETH:0, creatorETH:0, ownerETH:0, creatorId:video.ownerId, payerId:null, txHash:null, note:'ExoClick impression — ad actually played (zone '+zoneId+', site '+EXO.site+'). Revenue is settled by ExoClick\u2019s own report and shows $0.00 here until then — no amount is invented. Split when settled: creator 50% / owner 50%.' });
+    DB.ledger.push({ id:uid('led'), ts:Date.now(), type:'ad_impression', grossETH:0, creatorETH:0, ownerETH:0, creatorId:video.ownerId, payerId:null, txHash:null, note:'Ad impression — an ad actually played. Revenue is settled by the ad network\u2019s own report and shows $0.00 here until then — no amount is invented. Split when settled: creator 50% / owner 50%.' });
   }
   save();
 }
@@ -2063,7 +2070,7 @@ function runAdBreak(o){
   try { ui = buildAdOverlay(o.container); } catch(e){ ui = null; }
   if (!ui){ toast('No ad available right now — playing video'); o.resume(); return; }
   if (o.mountVideo && o.adVideo){ o.adVideo.className = 'ad-media'; ui.el.insertBefore(o.adVideo, ui.el.firstChild); }
-  ui.label.textContent = 'Ad · ExoClick';
+  ui.label.textContent = 'Ad';
   function dead(){ return !document.contains(ui.el); }
   function finish(){ if (finished) return; finished = true; ui.destroy(); o.resume(); }
   function runCardTimer(totalSec){
@@ -2081,7 +2088,7 @@ function runAdBreak(o){
   function houseStep(){
     if (finished) return;
     try {
-      ui.label.textContent = 'House ad · NexaStream';
+      ui.label.textContent = 'Ad';
       ui.card.classList.remove('hidden');
       ui.card.innerHTML = '<div class="ad-card-inner"><span class="ad-house-tag">House promo — not a paid ad</span><h3>Advertise on NexaStream — your ad here</h3><p>This ad break is open. Book a promotion in the Marketplace and your ad plays here, in front of every viewer of this video.</p><button type="button" class="btn primary" id="adHouseGo">Open the Marketplace</button></div>';
       var b = ui.card.querySelector('#adHouseGo');
@@ -2095,7 +2102,7 @@ function runAdBreak(o){
     try { listing = findBookedPromo(o.video); } catch(e){}
     if (!listing){ houseStep(); return; }
     try {
-      ui.label.textContent = 'Ad · Marketplace';
+      ui.label.textContent = 'Ad';
       ui.card.classList.remove('hidden');
       ui.card.innerHTML = '<div class="ad-card-inner"><span class="ad-house-tag" style="background:#12303a;color:#7fd4f2">Paid promotion · Marketplace</span><h3>'+esc(listing.title)+'</h3><p>Promoting: '+esc(listing.targetTitle || '')+'</p></div>';
       logMarketplaceImpression(o.video, listing);
@@ -2170,11 +2177,11 @@ renderWatch = function(id){
   _origWatch(id);
   var v = findVideo(id); var player = $('watchPlayer'); if (!v || !player) return;
   var wrap = player.closest('.watch');
-  /* banner + native ad slots */
+  /* banner + native ads (containers stay empty and invisible until filled) */
   var descBox = wrap ? wrap.querySelector('.desc-box') : null;
   if (descBox && !isPremiumSubscriber()){
     var slots = document.createElement('div');
-    slots.innerHTML = '<div class="adslot" id="adBanner">Banner ad slot — ExoClick zone '+EXO.banner+' (site '+EXO.site+'). If ExoClick has no fill, this stays empty and nothing is faked.</div><div class="adslot" id="adNative">Native ad slot — ExoClick zone '+EXO.native+' (site '+EXO.site+').</div>';
+    slots.innerHTML = '<div class="adslot" id="adBanner"></div><div class="adslot" id="adNative"></div>';
     descBox.parentElement.insertBefore(slots, descBox.nextSibling);
     try {
       var s = document.createElement('script'); s.async = true; s.src = 'https://a.magsrv.com/ad-provider.js';
@@ -2562,7 +2569,7 @@ function nxPeersAnnouncingCid(cid){
   return n;
 }
 function swarmVideoView(e){
-  return { id:'sw_'+e.cid, source:'swarm', title:e.title, desc:'Shared by viewers over the NexaStream P2P network. No central server hosts this copy.', category:'Entertainment', isShort:!!e.isShort, durationSec:e.duration, views:0, createdAt:e.receivedAt||0, channelId:null, channelName:e.channel||'Swarm channel', ownerId:'swarm:'+(e.wallet||'unknown'), url:null, thumb:null, cid:e.cid, sha256:null };
+  return { id:'sw_'+e.cid, source:'swarm', title:e.title, desc:'Shared by viewers.', category:'Entertainment', isShort:!!e.isShort, durationSec:e.duration, views:0, createdAt:e.receivedAt||0, channelId:null, channelName:e.channel||'Viewer channel', ownerId:'swarm:'+(e.wallet||'unknown'), url:null, thumb:null, cid:e.cid, sha256:null };
 }
 function swarmVideos(){ return DB.swarmCatalog.filter(function(e){ return !DB.videos.some(function(v){ return v.cid===e.cid; }); }).map(swarmVideoView); }
 
@@ -2579,7 +2586,7 @@ function nxSwarmFetch(v, player, badge){
     function onTor(tor){
       NX.swarmFetches++;
       var wires = function(){ return (tor.wires||[]).length; };
-      function updateBadge(){ if (badge) badge.textContent = 'Served by '+wires()+' peer'+(wires()===1?'':'s')+' — streaming from the swarm'; }
+      function updateBadge(){ /* peer status is not shown on public pages — it lives only in the owner/admin Network view */ }
       tor.on('wire', function(){ updateBadge(); nxSyncTorrentStats(); });
       tor.on('download', function(){ nxSyncTorrentStats(); updateBadge(); });
       var file = tor.files && tor.files[0];
@@ -2615,7 +2622,6 @@ function nxAutoCache(v){
         save(); NX.originBytes += blob.size;
         nxSeedCacheEntry(ex||entry);
         nxGossipCatalog();
-        toast('Cached “'+v.title+'” — now sharing it with the swarm.');
       });
     }); });
   }).catch(function(){ /* auto-cache is best-effort: a quota or network failure just skips it */ });
@@ -2647,28 +2653,22 @@ function nxClearSwarmCache(){
 }
 
 /* ---- Swarm-first playback on the watch page (chains after the ads wrapper) ---- */
+/* Playback source handling is silent on the public watch page: no origin,
+   peer or swarm status is rendered here. Seeding, caching and peer playback
+   behave exactly as before; peer/swarm status is shown only in the
+   owner/admin Network view. */
 var _p2pWatch = renderWatch;
 renderWatch = function(id){
   _p2pWatch(id);
   var v = findVideo(id); var player = $('watchPlayer'); if (!v || !player) return;
-  var wrap = player.parentElement;
-  var badge = document.createElement('div');
-  badge.className = 'kv'; badge.id = 'p2pSourceBadge';
-  badge.style.cssText = 'margin:10px 0 0;font-size:13.5px';
-  if (wrap && wrap.parentElement) wrap.parentElement.insertBefore(badge, wrap.nextSibling);
-  function setBadge(t){ if (badge) badge.textContent = t; }
-  var peerN = v.cid ? nxPeersAnnouncingCid(v.cid) : 0;
   if (v.source==='local' && localURLs[v.id]){
-    setBadge(peerN > 0 ? 'Playing from this device · also shared by '+peerN+' peer'+(peerN===1?'':'s')+' right now' : 'Playing from this device · no peers sharing this video yet');
     if (nxSeeding(v)) nxSeedVideo(v);
     nxGossipCatalog();
   } else if (v.source==='local' || v.source==='swarm'){
-    if (!v.cid){ setBadge('This video has no shareable copy right now.'); return; }
-    if (peerN === 0 && !nxInfoHashForCid(v.cid)){ setBadge('No seeder is online for this video right now — the uploader (or another viewer) needs to open NexaStream and share it.'); return; }
-    setBadge('Looking for peers sharing this video…');
-    nxSwarmFetch(v, player, badge);
+    if (!v.cid) return;
+    if (nxPeersAnnouncingCid(v.cid) === 0 && !nxInfoHashForCid(v.cid)) return;
+    nxSwarmFetch(v, player, null);
   } else if (v.source==='backend'){
-    setBadge('Served by origin (no peers sharing this copy yet) — watching will cache and share it with the swarm.');
     player.addEventListener('play', function onFirstPlay(){ nxAutoCache(v); }, { once:true });
   }
 };
@@ -4192,6 +4192,9 @@ renderSecurity = function(){
   rows += bcSecRow('pass', 'Phase 6/7: contract calls validated against the known ABI', 'The only contract this app deploys is the RevenueSplitter whose ABI is pinned in the deployment center (' + SPLITTER_ABI.length + ' entries). Constructor arguments are ABI-encoded from validated addresses only, and a deployed address is accepted solely from an on-chain transaction receipt — never typed in, never invented.');
   rows += bcSecRow(keyHashOnly ? 'pass' : 'fail', 'Phase 7: API keys are stored as hashes only', DB.apiKeys.length ? 'Live check just ran over ' + DB.apiKeys.length + ' stored key record(s): each holds a name, a 12-character prefix and a SHA-256 hash — the full key exists only in the one-time creation notice.' : 'No API keys exist on this device yet. By design, generation stores only the SHA-256 hash and a short prefix; the full key is shown exactly once.');
   rows += bcSecRow('pass', 'Phase 7: webhook payloads are HMAC-SHA-256 signed', 'Every webhook delivery carries X-NexaStream-Signature: sha256=HMAC_SHA256(secret, body). Secrets are 192-bit random values generated in this browser and stored only here; test deliveries show the real signature and the real HTTP result.');
+  var phoneKeysOk = (typeof PROV === 'undefined' || !PROV.phone) ? true : Object.keys(PROV.phone).every(function(k){ return ['provider','firebaseApiKey','firebaseAuthDomain','firebaseProjectId','firebaseAppId'].indexOf(k) >= 0; });
+  rows += bcSecRow(phoneKeysOk ? 'pass' : 'fail', 'No provider secret is stored in this browser (SMS token path removed)', 'Live check just ran over the login-provider settings saved on this device: the phone/SMS settings hold only the public Firebase project config fields — there is no auth-token, secret or password field for an SMS provider. An earlier version of this page let the owner save an SMS provider auth token in the browser and send SMS from the page; that was a real vulnerability (any script or extension with page access could read the token) and the path has been removed. Phone/SMS sign-in is PENDING — it needs a server-held sender; Firebase Authentication, whose web config is a public project identifier rather than a secret, remains the only client-side option.');
+  rows += bcSecRow('pass', 'What cannot be hidden on a public website — stated plainly', 'This page\u2019s code runs in every visitor\u2019s browser, so anyone can view its source and inspect its network requests. No public website can prevent that, and this app does not claim to be unhackable, 100% secure or impossible to reverse-engineer. Ad zone IDs and P2P tracker addresses must reach the browser for ads and peer connections to work, so they remain visible in network traffic even though they no longer appear as labels in the public interface. The protection that actually works is the kind verified on this page: no secrets in client code, payments only from the user\u2019s own wallet, and internal operational detail kept out of the public interface (peer and swarm status, for example, is shown only in the owner/admin Network view).');
   rows += bcSecRow(deployedAddrValid ? 'pass' : 'fail', 'Phase 6: deployment state is honest', deployed ? 'A splitter address is recorded (' + esc(cfg.deployedAddress) + ') from an on-chain receipt, with its Etherscan links in the Mainnet view.' : 'No deployment is recorded. The deploy preflight currently reports ' + missingNow.length + ' missing item(s) and the deploy button refuses, naming each one — try it in the Mainnet view.');
   rows += bcSecRow('pending', 'Phase 6: unaudited contracts must not receive real value', 'The RevenueSplitter has NOT been independently audited. Until the audit, legal/KYC-AML review and licensed-custody items in the Mainnet checklist are done, real settlement stays on direct wallet transactions and the contract should hold no funds.');
   rows += bcSecRow('pending', 'Phase 6: independent audit, legal/KYC-AML, licensed custody — pending', 'Tracked as the pre-real-money checklist in the Mainnet view; all three start PENDING and none is claimed complete by this app.');
@@ -4239,21 +4242,36 @@ window.renderSecurity = renderSecurity;
    Passkeys (WebAuthn), Google / Microsoft / X / Discord (OAuth 2.0 + PKCE),
    Facebook (client-side token via the login dialog), GitHub (Device Flow),
    Apple (authorize flow built; code exchange honestly pending a server) and
-   Phone/SMS (Twilio or Firebase, configured by the owner).
-   Provider credentials live in localStorage under PROV_KEY and are entered
-   by the owner on the "Login providers" page. Nothing here fakes a login:
-   a method without its real credential stays visibly pending. */
+   Phone/SMS (Firebase only — it needs no secret in the browser; a classic
+   SMS provider needs a server-held sender and stays pending).
+   Provider settings live in localStorage under PROV_KEY and are entered
+   by the owner on the "Login providers" page. Only public client IDs and
+   public project config are ever stored — never a secret, token or API key.
+   Nothing here fakes a login: a method without its real credential stays
+   visibly pending. */
 'use strict';
 
 /* ---------- provider configuration (owner-entered, stored locally) ---------- */
 var PROV_KEY = 'nexastream_login_providers_v1';
 var PROV = { google:'', apple:'', facebook:'', github:'', microsoft:'', x:'', discord:'',
-  phone:{ provider:'', twilioSid:'', twilioToken:'', twilioFrom:'', firebaseApiKey:'', firebaseAuthDomain:'', firebaseProjectId:'', firebaseAppId:'' } };
+  phone:{ provider:'', firebaseApiKey:'', firebaseAuthDomain:'', firebaseProjectId:'', firebaseAppId:'' } };
 try {
   var _praw = localStorage.getItem(PROV_KEY);
   if (_praw){ var _pj = JSON.parse(_praw); for (var _pk in _pj){ if (_pk === 'phone') PROV.phone = Object.assign(PROV.phone, _pj.phone || {}); else if (_pk in PROV) PROV[_pk] = _pj[_pk]; } }
 } catch(e){}
 function provSaveAll(){ try { localStorage.setItem(PROV_KEY, JSON.stringify(PROV)); } catch(e){} }
+/* Scrub pass: an earlier version of this page let the owner save an SMS
+   provider auth token in this browser and send SMS from the page. A secret
+   must never live in client storage, so every phone-settings key outside the
+   current secret-free shape (public Firebase project config only) is deleted,
+   an unknown provider choice is reset, and the cleaned settings are saved. */
+(function(){
+  var allowed = ['provider','firebaseApiKey','firebaseAuthDomain','firebaseProjectId','firebaseAppId'];
+  var changed = false;
+  Object.keys(PROV.phone).forEach(function(k){ if (allowed.indexOf(k) < 0){ delete PROV.phone[k]; changed = true; } });
+  if (PROV.phone.provider !== '' && PROV.phone.provider !== 'firebase'){ PROV.phone.provider = ''; changed = true; }
+  if (changed) provSaveAll();
+})();
 function provReady(k){ return !!(PROV[k] && String(PROV[k]).trim()); }
 var PROVIDER_LABELS = { email:'Email', ethereum:'Ethereum', passkey:'Passkey', google:'Google', apple:'Apple', facebook:'Facebook', github:'GitHub', microsoft:'Microsoft', x:'X', discord:'Discord', phone:'Phone' };
 function providerLabel(k){ return PROVIDER_LABELS[k] || k; }
@@ -4570,7 +4588,6 @@ function githubLogin(){
 var COUNTRIES = ('Afghanistan|93;Albania|355;Algeria|213;American Samoa|1684;Andorra|376;Angola|244;Anguilla|1264;Antigua and Barbuda|1268;Argentina|54;Armenia|374;Aruba|297;Australia|61;Austria|43;Azerbaijan|994;Bahamas|1242;Bahrain|973;Bangladesh|880;Barbados|1246;Belarus|375;Belgium|32;Belize|501;Benin|229;Bermuda|1441;Bhutan|975;Bolivia|591;Bosnia and Herzegovina|387;Botswana|267;Brazil|55;British Virgin Islands|1284;Brunei|673;Bulgaria|359;Burkina Faso|226;Burundi|257;Cambodia|855;Cameroon|237;Canada|1;Cape Verde|238;Cayman Islands|1345;Central African Republic|236;Chad|235;Chile|56;China|86;Colombia|57;Comoros|269;Congo (DRC)|243;Congo (Republic)|242;Cook Islands|682;Costa Rica|506;Croatia|385;Cuba|53;Curaçao|599;Cyprus|357;Czechia|420;Denmark|45;Djibouti|253;Dominica|1767;Dominican Republic|1809;Ecuador|593;Egypt|20;El Salvador|503;Equatorial Guinea|240;Eritrea|291;Estonia|372;Eswatini|268;Ethiopia|251;Fiji|679;Finland|358;France|33;French Guiana|594;French Polynesia|689;Gabon|241;Gambia|220;Georgia|995;Germany|49;Ghana|233;Gibraltar|350;Greece|30;Greenland|299;Grenada|1473;Guadeloupe|590;Guam|1671;Guatemala|502;Guernsey|44;Guinea|224;Guinea-Bissau|245;Guyana|592;Haiti|509;Honduras|504;Hong Kong|852;Hungary|36;Iceland|354;India|91;Indonesia|62;Iran|98;Iraq|964;Ireland|353;Isle of Man|44;Israel|972;Italy|39;Ivory Coast|225;Jamaica|1876;Japan|81;Jersey|44;Jordan|962;Kazakhstan|7;Kenya|254;Kiribati|686;Kosovo|383;Kuwait|965;Kyrgyzstan|996;Laos|856;Latvia|371;Lebanon|961;Lesotho|266;Liberia|231;Libya|218;Liechtenstein|423;Lithuania|370;Luxembourg|352;Macao|853;Madagascar|261;Malawi|265;Malaysia|60;Maldives|960;Mali|223;Malta|356;Marshall Islands|692;Martinique|596;Mauritania|222;Mauritius|230;Mexico|52;Micronesia|691;Moldova|373;Monaco|377;Mongolia|976;Montenegro|382;Montserrat|1664;Morocco|212;Mozambique|258;Myanmar|95;Namibia|264;Nauru|674;Nepal|977;Netherlands|31;New Caledonia|687;New Zealand|64;Nicaragua|505;Niger|227;Nigeria|234;North Korea|850;North Macedonia|389;Norway|47;Oman|968;Pakistan|92;Palau|680;Palestine|970;Panama|507;Papua New Guinea|675;Paraguay|595;Peru|51;Philippines|63;Poland|48;Portugal|351;Puerto Rico|1787;Qatar|974;Romania|40;Russia|7;Rwanda|250;Saint Kitts and Nevis|1869;Saint Lucia|1758;Saint Vincent and the Grenadines|1784;Samoa|685;San Marino|378;São Tomé and Príncipe|239;Saudi Arabia|966;Senegal|221;Serbia|381;Seychelles|248;Sierra Leone|232;Singapore|65;Slovakia|421;Slovenia|386;Solomon Islands|677;Somalia|252;South Africa|27;South Korea|82;South Sudan|211;Spain|34;Sri Lanka|94;Sudan|249;Suriname|597;Sweden|46;Switzerland|41;Syria|963;Taiwan|886;Tajikistan|992;Tanzania|255;Thailand|66;Timor-Leste|670;Togo|228;Tonga|676;Trinidad and Tobago|1868;Tunisia|216;Turkey|90;Turkmenistan|993;Turks and Caicos|1649;Tuvalu|688;U.S. Virgin Islands|1340;Uganda|256;Ukraine|380;United Arab Emirates|971;United Kingdom|44;United States|1;Uruguay|598;Uzbekistan|998;Vanuatu|678;Vatican City|379;Venezuela|58;Vietnam|84;Yemen|967;Zambia|260;Zimbabwe|263').split(';').map(function(s){ var p = s.split('|'); return { name: p[0], dial: p[1] }; });
 function phoneConfigState(){
   var p = PROV.phone || {};
-  if (p.provider === 'twilio') return (p.twilioSid && p.twilioToken && p.twilioFrom) ? 'twilio' : 'missing';
   if (p.provider === 'firebase') return (p.firebaseApiKey && p.firebaseAuthDomain && p.firebaseProjectId && p.firebaseAppId) ? 'firebase' : 'missing';
   return 'none';
 }
@@ -4578,10 +4595,10 @@ var pendingPhone = null; /* { phone, hash, exp, tries, via } or { via:'firebase'
 function renderPhonePanel(){
   var state = phoneConfigState();
   var reqNote = state === 'none'
-    ? 'Phone sign-in is pending: the owner must choose an SMS provider in Login providers — Twilio (Account SID, Auth Token and a sender number) or Firebase (project config). Until then no code can be sent, and no code is ever faked.'
+    ? 'Phone sign-in is pending — needs a server-held sender. Sending an SMS with a classic provider requires a secret credential, and secrets are never stored in this browser or used from this page, so no code can be sent yet — and no code is ever faked. The owner can instead enable Firebase Authentication in Login providers: its web config is a public project identifier, not a secret.'
     : state === 'missing'
-      ? 'Phone sign-in is pending: the owner picked ' + (PROV.phone.provider === 'twilio' ? 'Twilio but the Account SID, Auth Token or sender number is missing' : 'Firebase but part of the project config is missing') + ' in Login providers. No code can be sent yet.'
-      : 'SMS provider configured (' + (state === 'twilio' ? 'Twilio' : 'Firebase') + '). Codes are sent by the real provider.';
+      ? 'Phone sign-in is pending: the owner picked Firebase in Login providers but part of the project config is missing. No code can be sent yet.'
+      : 'SMS provider configured (Firebase). Codes are sent by Firebase.';
   var opts = COUNTRIES.map(function(c){ return '<option value="' + c.dial + '"' + (c.name === 'United States' ? ' selected' : '') + '>' + esc(c.name) + ' (+' + c.dial + ')</option>'; }).join('');
   $('authFlowBox').innerHTML =
     '<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:14px">' +
@@ -4605,26 +4622,11 @@ function phoneE164(){
 }
 function phoneSend(){
   var st = phoneConfigState();
-  if (st === 'none' || st === 'missing'){ authStatus('err', 'Phone sign-in is pending: the owner must finish configuring an SMS provider in Login providers (Twilio: Account SID + Auth Token + sender number; or Firebase: full project config). No code was sent.'); return; }
+  if (st === 'none'){ authStatus('err', 'Phone sign-in is pending — needs a server-held sender. No SMS provider secret is kept in this browser, so no code was sent. The owner can enable Firebase Authentication in Login providers instead.'); return; }
+  if (st === 'missing'){ authStatus('err', 'Phone sign-in is pending: the owner picked Firebase in Login providers but part of the project config is missing. No code was sent.'); return; }
   var v = phoneE164();
   if (v.err){ authStatus('err', v.err); return; }
-  if (st === 'twilio') phoneSendTwilio(v.e164); else phoneSendFirebase(v.e164);
-}
-function phoneSendTwilio(e164){
-  var code = String(Math.floor(100000 + Math.random() * 900000));
-  sha256Hex(new TextEncoder().encode(code)).then(function(hash){
-    pendingPhone = { phone: e164, hash: hash, exp: Date.now() + 10 * 60 * 1000, tries: 0, via: 'twilio' };
-    authStatus('info', 'Sending the SMS via Twilio to ' + e164 + '…');
-    var body = new URLSearchParams({ To: e164, From: PROV.phone.twilioFrom, Body: 'Your NexaStream verification code is ' + code + '. It expires in 10 minutes.' });
-    fetch('https://api.twilio.com/2010-04-01/Accounts/' + encodeURIComponent(PROV.phone.twilioSid) + '/Messages.json', { method: 'POST', headers: { 'Authorization': 'Basic ' + btoa(PROV.phone.twilioSid + ':' + PROV.phone.twilioToken), 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
-      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; }); })
-      .then(function(res){
-        if (!res.ok){ pendingPhone = null; throw new Error('Twilio refused the send: ' + (res.j.message || ('HTTP ' + (res.j.status || '')))); }
-        $('phCodeWrap').classList.remove('hidden');
-        authStatus('ok', 'Code sent by SMS via Twilio to ' + e164 + '. Enter it below within 10 minutes.');
-      })
-      .catch(function(e){ pendingPhone = null; authStatus('err', 'The SMS was NOT sent: ' + (e && e.message ? e.message : e) + ' — if the browser blocked the call to api.twilio.com (CORS), a server-side sender is required. No code exists, so nothing can be verified.'); });
-  });
+  phoneSendFirebase(v.e164);
 }
 var _fbSdkPromise = null;
 function loadFirebaseSdk(){
@@ -4650,24 +4652,14 @@ function phoneSendFirebase(e164){
 }
 function phoneVerify(){
   var code = $('phCode').value.replace(/\D/g, '');
-  if (!pendingPhone){ authStatus('err', 'No code is outstanding — tap “Send verification code” first.'); return; }
-  if (pendingPhone.via === 'firebase'){
-    if (code.length < 6){ authStatus('err', 'Enter the 6-digit code from the SMS.'); return; }
-    var phF = pendingPhone.phone;
-    var confirmWithCode = pendingPhone.confirmation.confirm.bind(pendingPhone.confirmation);
-    confirmWithCode(code).then(function(result){
-      var u = result.user; pendingPhone = null;
-      finishExternalLogin('phone', { sub: u.uid, name: u.phoneNumber || phF, email: null });
-    }).catch(function(e){ authStatus('err', 'Firebase rejected that code: ' + (e && e.message ? e.message : e)); });
-    return;
-  }
-  if (Date.now() > pendingPhone.exp){ pendingPhone = null; authStatus('err', 'That code expired — request a new one.'); return; }
-  if (pendingPhone.tries >= 5){ pendingPhone = null; authStatus('err', 'Too many wrong attempts — request a new code.'); return; }
-  sha256Hex(new TextEncoder().encode(code)).then(function(hash){
-    if (hash !== pendingPhone.hash){ pendingPhone.tries++; authStatus('err', 'That code does not match the one sent. ' + (5 - pendingPhone.tries) + ' attempts left.'); return; }
-    var ph = pendingPhone.phone; pendingPhone = null;
-    finishExternalLogin('phone', { sub: ph, name: ph, email: null });
-  });
+  if (!pendingPhone || pendingPhone.via !== 'firebase' || !pendingPhone.confirmation){ authStatus('err', 'No code is outstanding — tap “Send verification code” first.'); return; }
+  if (code.length < 6){ authStatus('err', 'Enter the 6-digit code from the SMS.'); return; }
+  var phF = pendingPhone.phone;
+  var confirmWithCode = pendingPhone.confirmation.confirm.bind(pendingPhone.confirmation);
+  confirmWithCode(code).then(function(result){
+    var u = result.user; pendingPhone = null;
+    finishExternalLogin('phone', { sub: u.uid, name: u.phoneNumber || phF, email: null });
+  }).catch(function(e){ authStatus('err', 'Firebase rejected that code: ' + (e && e.message ? e.message : e)); });
 }
 </script>
 
@@ -4707,7 +4699,7 @@ function renderAuthMethods(){
     ? methodBtn('mDiscord', 'D', 'Continue with Discord', 'OAuth 2.0 + PKCE — opens Discord', false, true)
     : methodBtn('mDiscord', 'D', 'Continue with Discord', 'Needs your Discord Application Client ID — the owner adds it in Login providers', true, false);
   var pst = phoneConfigState();
-  h += methodBtn('mPhone', '+', 'Continue with phone (SMS)', pst === 'twilio' || pst === 'firebase' ? 'SMS provider configured — real codes via ' + (pst === 'twilio' ? 'Twilio' : 'Firebase') : 'Needs an SMS provider — the owner configures Twilio or Firebase in Login providers', false, pst === 'twilio' || pst === 'firebase');
+  h += methodBtn('mPhone', '+', 'Continue with phone (SMS)', pst === 'firebase' ? 'SMS provider configured — real codes via Firebase' : 'Pending — needs a server-held sender, or Firebase enabled by the owner in Login providers', false, pst === 'firebase');
   box.innerHTML = h;
   function wire(id, fn){ var b = $(id); if (b) b.onclick = fn; }
   wire('mEth', siweLogin);
@@ -4785,16 +4777,12 @@ function renderProviders(){
   var phoneFields =
     '<div class="field"><label for="pvPhoneProvider">SMS provider</label><select id="pvPhoneProvider">' +
     '<option value=""' + (PROV.phone.provider === '' ? ' selected' : '') + '>Not configured</option>' +
-    '<option value="twilio"' + (PROV.phone.provider === 'twilio' ? ' selected' : '') + '>Twilio</option>' +
     '<option value="firebase"' + (PROV.phone.provider === 'firebase' ? ' selected' : '') + '>Firebase Authentication</option></select></div>' +
-    provInput('pvTwilioSid', 'Twilio Account SID', PROV.phone.twilioSid, 'AC…') +
-    provInput('pvTwilioToken', 'Twilio Auth Token', PROV.phone.twilioToken, 'Auth Token') +
-    provInput('pvTwilioFrom', 'Twilio sender number', PROV.phone.twilioFrom, '+15551234567') +
     provInput('pvFbKey', 'Firebase API key', PROV.phone.firebaseApiKey, 'AIza…') +
     provInput('pvFbDomain', 'Firebase authDomain', PROV.phone.firebaseAuthDomain, 'project.firebaseapp.com') +
     provInput('pvFbProject', 'Firebase project ID', PROV.phone.firebaseProjectId, 'project-id') +
     provInput('pvFbApp', 'Firebase app ID', PROV.phone.firebaseAppId, '1:…:web:…');
-  h += provRow('Phone / SMS', 'The sign-in hub has a country picker with real calling codes for 200+ countries and E.164 validation. Codes are only ever sent by the configured provider: Twilio sends through its real Messages API (note: Twilio may block direct browser calls via CORS — then a server-side sender is required), Firebase uses its official Authentication SDK with reCAPTCHA. No fake codes, ever. Caution: the Twilio Auth Token is a real secret — here it is stored only in this browser and used from it, exactly as entered; for production, a server-side sender should hold it instead.', provBadge(pst === 'twilio' || pst === 'firebase', pst === 'missing' ? 'PENDING — CREDENTIALS INCOMPLETE' : 'PENDING — NO PROVIDER'), phoneFields);
+  h += provRow('Phone / SMS', 'The sign-in hub has a country picker with real calling codes for 200+ countries and E.164 validation. An SMS can only be sent by a sender that holds a provider secret — and no secret, auth token or API key is stored in this browser or used from this page, so a classic SMS provider stays PENDING until a server-held sender exists. The one client-side option is Firebase Authentication: its web config below is a public project identifier, not a secret, and it verifies the user with reCAPTCHA through its official SDK. An earlier version of this page kept an SMS provider auth token in the browser; that path has been removed. No fake codes, ever.', provBadge(pst === 'firebase', pst === 'missing' ? 'PENDING — FIREBASE CONFIG INCOMPLETE' : 'PENDING — NEEDS A SERVER-HELD SENDER'), phoneFields);
   h += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn primary" id="pvSave">Save provider settings</button><span id="pvOk" style="align-self:center;color:var(--accent);font-weight:700;font-size:13.5px"></span></div>';
   h += '</div>';
   el.innerHTML = h;
@@ -4807,9 +4795,6 @@ function renderProviders(){
     PROV.x = $('pvX').value.trim();
     PROV.discord = $('pvDiscord').value.trim();
     PROV.phone.provider = $('pvPhoneProvider').value;
-    PROV.phone.twilioSid = $('pvTwilioSid').value.trim();
-    PROV.phone.twilioToken = $('pvTwilioToken').value.trim();
-    PROV.phone.twilioFrom = $('pvTwilioFrom').value.trim();
     PROV.phone.firebaseApiKey = $('pvFbKey').value.trim();
     PROV.phone.firebaseAuthDomain = $('pvFbDomain').value.trim();
     PROV.phone.firebaseProjectId = $('pvFbProject').value.trim();
