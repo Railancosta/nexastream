@@ -431,8 +431,48 @@ a{color:var(--accent)}
 .side-lang select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:6px 10px;font-weight:700;font-size:13px;font-family:inherit}
 .press-desc{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
 </style>
+<style>
+/* ---------- Compatibility & Accessibility layer (2026-12) ---------- */
+.skip-link{position:fixed;top:-64px;left:12px;z-index:200;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:15px;padding:12px 20px;border-radius:0 0 12px 12px;text-decoration:none;transition:top .15s ease}
+.skip-link:focus{top:0}
+.noscript-box{margin:14px;padding:16px 18px;border:1px solid #4a3418;background:#1d1608;color:#ffd9a0;border-radius:14px;font-size:15px;line-height:1.6}
+.noscript-box a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.thumb img,.thumb video{aspect-ratio:16/9}
+.data-note{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+.data-note b{color:var(--text)}
+.data-note label{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--text)}
+.data-note select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:6px 10px;font:inherit;font-size:.95rem;font-weight:700;min-height:38px}
+.pill[disabled]{opacity:.55;cursor:not-allowed}
+.cap-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.cap-status{font-size:.9rem;color:var(--muted);line-height:1.5}
+@media (max-width:760px){
+  .btn,.chip,.pill,.navitem,.method-btn{min-height:44px}
+  .bottomnav button{font-size:12px}
+  .os-ac button{min-height:44px}
+  .data-note select{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .sidebar.open{animation:none}
+  .shorts-view{scroll-snap-type:none}
+}
+@media (prefers-contrast:more){
+  :focus-visible{outline-width:4px}
+  .btn,.chip,.pill,.navitem,.method-btn{border-color:currentColor}
+}
+@media (forced-colors:active){
+  .btn,.chip,.pill,.navitem,.method-btn,.panel,.card,.os-card{border:1px solid ButtonText}
+  :focus-visible{outline:3px solid Highlight;outline-offset:2px}
+  .skip-link{border:2px solid ButtonText}
+}
+</style>
 </head>
 <body>
+<a class="skip-link" href="#mainContent" id="skipLink">Skip to content</a>
+<noscript><div class="noscript-box"><b>NexaStream needs JavaScript for video playback, Shorts, uploads and sign-in.</b> With JavaScript turned off, this page can show you this message only — the feed, the player and the upload form all run in your browser. You can still read about the project in the public code repository: <a href="https://github.com/Railancosta/nexastream" rel="noopener">github.com/Railancosta/nexastream</a>. If your browser is very old, try a current version of Chrome, Firefox, Safari, Edge or Samsung Internet — no extension and no app install is required.</div></noscript>
 <div class="app">
   <aside class="sidebar" id="sidebar">
     <div class="brand"><div class="brand-mark">N</div><div><b>NexaStream</b><small>PHASE 1 · OPEN MVP</small></div></div>
@@ -460,6 +500,7 @@ a{color:var(--accent)}
     <button class="navitem" data-nav="guides"></button>
     <button class="navitem" data-nav="press"></button>
     <button class="navitem" data-nav="growth"></button>
+    <button class="navitem" data-nav="compat"></button>
     <button class="navitem" data-nav="notifications"></button>
     <button class="navitem" data-nav="channel"></button>
     <button class="navitem" data-nav="moderation"></button>
@@ -470,7 +511,7 @@ a{color:var(--accent)}
     <div class="side-foot"><div id="sideAuth"></div><p class="local-note">Local-first MVP — accounts, videos and moderation live in this browser; server sync is the next phase.</p></div>
   </aside>
 
-  <main class="main">
+  <main class="main" id="mainContent" tabindex="-1">
     <div class="topbar">
       <button class="btn menu-btn" id="menuBtn" type="button" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
       <div class="searchbox">
@@ -631,6 +672,9 @@ a{color:var(--accent)}
 
     <!-- SEO & GROWTH — local checks dashboard -->
     <section class="view" id="view-growth"><div id="growthContent"></div></section>
+
+    <!-- COMPATIBILITY & ACCESSIBILITY — honest limits, tested vs not tested -->
+    <section class="view" id="view-compat"><div id="compatContent"></div></section>
   </main>
 </div>
 
@@ -642,7 +686,7 @@ a{color:var(--accent)}
   <div class="modal">
     <h2 id="authTitle">Create your account</h2>
     <p class="sub" id="authSub">Your account is stored only in this browser, with your password hashed (SHA-256) — never in plain text.</p>
-    <div class="form-err" id="authErr"></div>
+    <div class="form-err" id="authErr" role="alert" aria-live="polite"></div>
     <form id="authForm">
       <div class="field" id="authNameField"><label for="authDisplay">Display name</label><input id="authDisplay" autocomplete="name" placeholder="e.g. Alex Rivera"></div>
       <div class="field"><label for="authUser">Username</label><input id="authUser" autocomplete="username" placeholder="e.g. alexr" autocapitalize="none"></div>
@@ -656,7 +700,7 @@ a{color:var(--accent)}
     <div id="authFlowBox" style="text-align:left"></div>
     <p class="switch"><button id="forgotBtn" type="button" style="color:var(--accent)">Forgot password? Recover account</button></p>
     <div id="recoveryBox" class="hidden" style="margin-top:12px;text-align:left">
-      <div class="form-err" id="recErr"></div><div class="form-ok" id="recOk"></div>
+      <div class="form-err" id="recErr" role="alert" aria-live="polite"></div><div class="form-ok" id="recOk" role="status" aria-live="polite"></div>
       <div class="field"><label for="recUser">Username to recover</label><input id="recUser" autocapitalize="none" placeholder="your username"></div>
       <button class="btn" id="recGen" type="button" style="width:100%">Show my recovery code</button>
       <div class="hash-box hidden" id="recCodeBox"></div>
@@ -674,7 +718,7 @@ a{color:var(--accent)}
   <div class="modal">
     <h2>Report</h2>
     <p class="sub" id="reportWhat"></p>
-    <div class="form-err" id="reportErr"></div>
+    <div class="form-err" id="reportErr" role="alert" aria-live="polite"></div>
     <div id="reportReasons"></div>
     <div class="field" style="margin-top:12px"><label for="reportDetails">Details (optional)</label><textarea id="reportDetails" rows="2" placeholder="Anything moderators should know"></textarea></div>
     <button class="btn primary" style="width:100%" id="reportSubmit">Send report</button>
@@ -685,7 +729,7 @@ a{color:var(--accent)}
 <!-- COMMENTS SHEET (for Shorts) -->
 <div class="modal-back" id="sheetModal"><div class="modal" style="max-width:520px"><div id="sheetContent"></div></div></div>
 
-<div id="toast" role="status"></div>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <script>
 /* ================= NexaStream Phase 1 — local-first MVP ================= */
 'use strict';
@@ -5617,6 +5661,465 @@ var _sideLang = $('langSelectSide');
 if (_sideLang){ _sideLang.value = LANG; _sideLang.addEventListener('change', function(){ var m = $('langSelect'); if (m){ m.value = this.value; m.dispatchEvent(new Event('change')); } }); }
 $('langSelect').addEventListener('change', function(){ setTimeout(function(){ applySeoI18n(); if (currentView === 'guides') renderGuides(); if (currentView === 'press') renderPress(); if (currentView === 'growth') renderGrowth(); if (currentView === 'premium') renderPremium(); }, 40); });
 seoInitFromUrl();
+</script>
+<script>
+/* ================= Compatibility & Accessibility layer (2026-12) =================
+   Feature detection only — nothing in this page reads the user-agent string
+   to allow or deny anything (verified by a full-text audit of the code).
+   Advanced features check the capability itself and
+   degrade to a plain message plus a working fallback. */
+function nxConn(){ try { return navigator.connection || null; } catch(e){ return null; } }
+var NXCAP = {
+  webRTC: (typeof RTCPeerConnection !== 'undefined') || (typeof webkitRTCPeerConnection !== 'undefined'),
+  mediaRecorder: (typeof MediaRecorder !== 'undefined'),
+  webShare: !!navigator.share,
+  clipboard: !!(navigator.clipboard && navigator.clipboard.writeText),
+  indexedDB: !!window.indexedDB,
+  serviceWorker: ('serviceWorker' in navigator),
+  fullscreen: !!(document.documentElement && (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)),
+  webCrypto: !!(window.crypto && window.crypto.subtle && window.crypto.subtle.digest),
+  passkey: (typeof passkeySupported === 'function') ? passkeySupported() : !!window.PublicKeyCredential
+};
+window.NXCAP = NXCAP;
+var NXRM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+window.NXRM = NXRM;
+function nxLowData(){ var c = nxConn(); if (!c) return false; if (c.saveData) return true; var et = c.effectiveType || ''; return et === 'slow-2g' || et === '2g'; }
+window.nxLowData = nxLowData;
+var nxPreloadPref = 'auto';
+try { nxPreloadPref = localStorage.getItem('nexastream_preload') || 'auto'; } catch(e){}
+if (['auto','metadata','none'].indexOf(nxPreloadPref) < 0) nxPreloadPref = 'auto';
+function nxEffectivePreload(){ if (nxPreloadPref !== 'auto') return nxPreloadPref; return nxLowData() ? 'metadata' : 'auto'; }
+
+/* ---------- i18n keys for the new view ---------- */
+if (typeof I18N !== 'undefined'){
+  I18N.en.compat = 'Compatibility & Accessibility';
+  I18N.pt.compat = 'Compatibilidade e Acessibilidade';
+  I18N.es.compat = 'Compatibilidad y Accesibilidad';
+}
+var NX_SKIP = { en:'Skip to content', pt:'Pular para o conteúdo', es:'Saltar al contenido' };
+var COMPAT_COPY = {
+en:{ nav:'Compatibility & Accessibility', title:'Compatibility & Accessibility',
+  intro:'NexaStream is built with open web standards — semantic HTML, CSS and JavaScript — and it never blocks a visitor because of a browser name, a user-agent string, a device, an operating system or a country. Where the code needs an advanced capability, it tests for the capability itself (feature detection), not for the browser. This page states plainly what that means, what was actually tested, and what was not.',
+  howH:'How compatibility works here',
+  how:['No user-agent blocking: a full-text audit of this page found no code path that reads the user-agent string to allow or deny anything. Language is chosen from your browser language setting, never from a browser name.',
+    'Capabilities are detected before use: WebRTC (peer playback), MediaRecorder (live recording), the Web Share API, the Clipboard API, IndexedDB (local video storage), WebCrypto (password hashing and wallet encryption) and WebAuthn (passkeys).',
+    'Nothing here needs a browser extension, and core browsing — the feed, Shorts and public pages — works without an account. Sign-up is a username and a password.',
+    'There is no service worker, so the site does not work offline; a connection is required.'],
+  testedH:'What was tested',
+  tested:['Automated checks in jsdom (a Chromium-equivalent DOM environment) at build time: no user-agent blocking, skip link and visible focus styles present, modals and the menu drawer close with the keyboard (Esc) and return focus, icon buttons carry accessible labels, the reduced-motion rule is present, thumbnails lazy-load, the no-JavaScript notice is present, the low-data note logic works, the captions control is present and honest, and sign-in, upload, playback and navigation still work.',
+    'The live backend feed was read at build time to produce the video sitemap (11 real videos).'],
+  notH:'What was NOT tested — read this before trusting the rest',
+  not:['Real Safari / WebKit, real Firefox / Gecko, real smart-TV browsers, real older browser versions and real low-bandwidth networks were not tested: there is no cross-browser device lab behind this page, and no server-side rendering — this is a single-page app, so search engines receive the page shell plus the sitemap files.',
+    'There is no adaptive streaming or transcoding: a video plays in the format it was published in. On a slow connection the player can be set to load only metadata first (see the watch page), but the file itself is not re-encoded into smaller versions.',
+    'Bing Webmaster verification and IndexNow are not set up: both need a file at the domain root and an owner sign-in, the same kind of step Google Search Console verification took. The video sitemap is written and ready to publish at /video-sitemap.xml; it is not live at the root yet.'],
+  fallH:'Fallbacks that actually exist',
+  fall:['Share: if the Web Share API is missing, sharing opens a sheet with the link and a Copy button; if the Clipboard API is missing too, the link is shown selected so you can copy it by hand.',
+    'Peer (P2P) playback: if WebRTC or the P2P library is unavailable, swarm-only videos show a plain message instead of a broken player, and videos from the live feed and your own uploads play normally.',
+    'Live: if the browser has no camera access (getUserMedia), the Go Live screen says so in plain words; if it cannot record (no MediaRecorder), the fallback is to record with any camera app and upload the file.',
+    'Passkeys: if WebAuthn or a secure (HTTPS) context is missing, passkey buttons stay disabled with an explanation — sign in with email + password or an Ethereum wallet instead. Security checks are never weakened for an old browser.',
+    'Slow connections: when your browser reports Save-Data or a slow network, the watch page switches to Low data mode — the player loads metadata only until you press play, and you can change the preload yourself on that page.',
+    'Captions: the player supports caption tracks, and every watch page shows a Captions control. When a video has no caption file, the control is disabled and labelled "No captions for this video" — caption text is never invented.'],
+  capH:'Your browser, checked live',
+  capNote:'These results were read from this browser just now, using the same feature detection the site itself uses. A "No" does not block you from browsing — it only limits the feature named.',
+  capNames:{ webRTC:'WebRTC — peer-to-peer video sharing', mediaRecorder:'MediaRecorder — recording a live session', webShare:'Web Share API — system share sheet', clipboard:'Clipboard API — one-tap copy buttons', indexedDB:'IndexedDB — storing your uploaded videos in this browser', serviceWorker:'Service Worker — offline support (not used by this site)', fullscreen:'Fullscreen API — fullscreen playback and embeds', webCrypto:'WebCrypto — password hashing and wallet encryption (needs HTTPS)', passkey:'WebAuthn — passkeys' },
+  yes:'Yes', no:'No',
+  privH:'Privacy, in plain words',
+  priv:['Your account, your videos, your watch cache and your seeding preferences are stored locally, in this browser (localStorage and IndexedDB). Clearing this site\u2019s data in your browser deletes them. There is no NexaStream account server in this version.',
+    'NexaStream installs no analytics tracker and does no secret tracking. Third-party resources the page itself loads — Google Fonts, the jsDelivr CDN (P2P library), the live video backend and public Ethereum RPC endpoints — receive your IP address as part of loading, like any resource on any website.',
+    'Your language choice and an optional referral handle (?ref=) are also kept only in this browser and are never sent to a server.'],
+  searchH:'How search engines see this site',
+  search:['This is a single-page application: a crawler receives one HTML shell, the meta tags and JSON-LD in its head, robots.txt and sitemap.xml. There are no separate server-rendered pages per video or per language; language variants are the same page with ?lang=en, ?lang=pt and ?lang=es, declared with canonical and hreflang tags.',
+    'A VideoObject is added to the page only while a real video is open, built from that video\u2019s real title, thumbnail and duration. Nothing is claimed for Google Discover, and no ranking is promised or guaranteed.'] },
+pt:{ nav:'Compatibilidade e Acessibilidade', title:'Compatibilidade e Acessibilidade',
+  intro:'A NexaStream é construída com padrões abertos da web — HTML semântico, CSS e JavaScript — e nunca bloqueia um visitante por causa do nome do navegador, da string de user-agent, do aparelho, do sistema operacional ou do país. Quando o código precisa de um recurso avançado, ele testa o próprio recurso (detecção de recursos), e não o navegador. Esta página diz com clareza o que isso significa, o que foi realmente testado e o que não foi.',
+  howH:'Como a compatibilidade funciona aqui',
+  how:['Sem bloqueio por user-agent: uma auditoria completa desta página não encontrou nenhum trecho de código que leia a string de user-agent para permitir ou negar qualquer coisa. O idioma é escolhido pela configuração de idioma do seu navegador, nunca pelo nome dele.',
+    'Os recursos são detectados antes do uso: WebRTC (reprodução entre pares), MediaRecorder (gravação ao vivo), Web Share API, Clipboard API, IndexedDB (armazenamento local de vídeos), WebCrypto (hash de senhas e criptografia da carteira) e WebAuthn (passkeys).',
+    'Nada aqui precisa de extensão de navegador, e a navegação principal — feed, Shorts e páginas públicas — funciona sem conta. O cadastro é um nome de usuário e uma senha.',
+    'Não há service worker, então o site não funciona offline; é preciso conexão.'],
+  testedH:'O que foi testado',
+  tested:['Verificações automatizadas em jsdom (um ambiente DOM equivalente ao Chromium) no momento da construção: nenhum bloqueio por user-agent, link "pular para o conteúdo" e estilos de foco visíveis presentes, modais e o menu lateral fecham pelo teclado (Esc) e devolvem o foco, botões só de ícone têm rótulos acessíveis, a regra de movimento reduzido está presente, miniaturas carregam sob demanda, o aviso para quem está sem JavaScript está presente, a lógica do aviso de dados reduzidos funciona, o controle de legendas está presente e é honesto, e login, envio, reprodução e navegação continuam funcionando.',
+    'O feed real do servidor foi lido na construção para produzir o sitemap de vídeos (11 vídeos reais).'],
+  notH:'O que NÃO foi testado — leia antes de confiar no resto',
+  not:['Safari / WebKit reais, Firefox / Gecko reais, navegadores de smart TV reais, versões antigas reais de navegadores e redes reais de baixa velocidade não foram testados: não há um laboratório de navegadores por trás desta página, nem renderização no servidor — este é um aplicativo de página única, então os buscadores recebem a estrutura da página mais os arquivos de sitemap.',
+    'Não há streaming adaptativo nem transcodificação: um vídeo toca no formato em que foi publicado. Em conexão lenta, o player pode ser ajustado para carregar só os metadados primeiro (veja a página do vídeo), mas o arquivo em si não é recodificado em versões menores.',
+    'A verificação do Bing Webmaster e o IndexNow não estão configurados: os dois precisam de um arquivo na raiz do domínio e de um login do dono, o mesmo tipo de passo que a verificação do Google Search Console exigiu. O sitemap de vídeos está escrito e pronto para publicar em /video-sitemap.xml; ainda não está no ar na raiz.'],
+  fallH:'Alternativas que realmente existem',
+  fall:['Compartilhar: se a Web Share API faltar, o compartilhamento abre uma folha com o link e um botão Copiar; se a Clipboard API também faltar, o link aparece selecionado para você copiar à mão.',
+    'Reprodução entre pares (P2P): se o WebRTC ou a biblioteca P2P não estiver disponível, vídeos que só existem no enxame mostram uma mensagem simples em vez de um player quebrado, e os vídeos do feed ao vivo e os seus envios tocam normalmente.',
+    'Ao vivo: se o navegador não tiver acesso à câmera (getUserMedia), a tela Ao vivo diz isso em palavras simples; se ele não conseguir gravar (sem MediaRecorder), a alternativa é gravar com qualquer app de câmera e enviar o arquivo.',
+    'Passkeys: se faltar WebAuthn ou um contexto seguro (HTTPS), os botões de passkey ficam desativados com uma explicação — entre com e-mail + senha ou com uma carteira Ethereum. As verificações de segurança nunca são enfraquecidas por causa de um navegador antigo.',
+    'Conexões lentas: quando o seu navegador informa Save-Data ou uma rede lenta, a página do vídeo entra no modo de dados reduzidos — o player carrega só os metadados até você apertar o play, e você pode mudar o pré-carregamento na própria página.',
+    'Legendas: o player aceita faixas de legenda, e toda página de vídeo mostra um controle Legendas. Quando um vídeo não tem arquivo de legenda, o controle fica desativado e rotulado "Sem legendas para este vídeo" — texto de legenda nunca é inventado.'],
+  capH:'Seu navegador, verificado agora',
+  capNote:'Estes resultados foram lidos deste navegador agora mesmo, com a mesma detecção de recursos que o próprio site usa. Um "Não" não impede você de navegar — só limita o recurso indicado.',
+  capNames:{ webRTC:'WebRTC — compartilhamento de vídeo entre pares', mediaRecorder:'MediaRecorder — gravar uma sessão ao vivo', webShare:'Web Share API — folha de compartilhamento do sistema', clipboard:'Clipboard API — botões de copiar com um toque', indexedDB:'IndexedDB — guardar seus vídeos enviados neste navegador', serviceWorker:'Service Worker — suporte offline (não usado por este site)', fullscreen:'API de tela cheia — reprodução e incorporações em tela cheia', webCrypto:'WebCrypto — hash de senhas e criptografia da carteira (precisa de HTTPS)', passkey:'WebAuthn — passkeys' },
+  yes:'Sim', no:'Não',
+  privH:'Privacidade, em palavras simples',
+  priv:['Sua conta, seus vídeos, seu cache de exibição e suas preferências de compartilhamento ficam salvos localmente, neste navegador (localStorage e IndexedDB). Limpar os dados deste site no navegador apaga tudo. Nesta versão, não há servidor de contas da NexaStream.',
+    'A NexaStream não instala nenhum rastreador de análise e não faz rastreamento secreto. Recursos de terceiros que a própria página carrega — Google Fonts, a CDN jsDelivr (biblioteca P2P), o servidor de vídeos ao vivo e os endpoints públicos de RPC da Ethereum — recebem o seu endereço IP como parte do carregamento, como qualquer recurso em qualquer site.',
+    'Sua escolha de idioma e um identificador de indicação opcional (?ref=) também ficam só neste navegador e nunca são enviados a um servidor.'],
+  searchH:'Como os buscadores veem este site',
+  search:['Este é um aplicativo de página única: um robô de busca recebe uma única estrutura HTML, as meta tags e o JSON-LD do cabeçalho, o robots.txt e o sitemap.xml. Não há páginas separadas renderizadas no servidor por vídeo ou por idioma; as variantes de idioma são a mesma página com ?lang=en, ?lang=pt e ?lang=es, declaradas com as tags canonical e hreflang.',
+    'Um VideoObject é adicionado à página apenas enquanto um vídeo real está aberto, construído com o título, a miniatura e a duração reais daquele vídeo. Nada é afirmado sobre o Google Discover, e nenhum ranking é prometido ou garantido.'] },
+es:{ nav:'Compatibilidad y Accesibilidad', title:'Compatibilidad y Accesibilidad',
+  intro:'NexaStream está construido con estándares web abiertos — HTML semántico, CSS y JavaScript — y nunca bloquea a un visitante por el nombre del navegador, la cadena de user-agent, el dispositivo, el sistema operativo o el país. Cuando el código necesita una capacidad avanzada, comprueba la propia capacidad (detección de funciones), no el navegador. Esta página dice con claridad qué significa eso, qué se probó de verdad y qué no.',
+  howH:'Cómo funciona la compatibilidad aquí',
+  how:['Sin bloqueo por user-agent: una auditoría completa de esta página no encontró ningún código que lea la cadena user-agent para permitir o denegar nada. El idioma se elige según el ajuste de idioma de tu navegador, nunca por su nombre.',
+    'Las capacidades se detectan antes de usarlas: WebRTC (reproducción entre pares), MediaRecorder (grabación en vivo), la API Web Share, la API de Portapapeles, IndexedDB (almacenamiento local de videos), WebCrypto (hash de contraseñas y cifrado de la billetera) y WebAuthn (passkeys).',
+    'Nada aquí necesita una extensión del navegador, y la navegación principal — el feed, los Shorts y las páginas públicas — funciona sin cuenta. El registro es un nombre de usuario y una contraseña.',
+    'No hay service worker, así que el sitio no funciona sin conexión; se necesita internet.'],
+  testedH:'Lo que sí se probó',
+  tested:['Comprobaciones automatizadas en jsdom (un entorno DOM equivalente a Chromium) en el momento de la construcción: ningún bloqueo por user-agent, enlace para saltar al contenido y estilos de foco visibles presentes, los modales y el menú lateral se cierran con el teclado (Esc) y devuelven el foco, los botones de solo icono tienen etiquetas accesibles, la regla de movimiento reducido está presente, las miniaturas se cargan bajo demanda, el aviso para quien no tiene JavaScript está presente, la lógica del aviso de datos reducidos funciona, el control de subtítulos está presente y es honesto, y el inicio de sesión, la subida, la reproducción y la navegación siguen funcionando.',
+    'El feed real del servidor se leyó durante la construcción para producir el sitemap de videos (11 videos reales).'],
+  notH:'Lo que NO se probó — léelo antes de confiar en el resto',
+  not:['No se probaron Safari / WebKit reales, Firefox / Gecko reales, navegadores de smart TV reales, versiones antiguas reales de navegadores ni redes reales de baja velocidad: no hay un laboratorio de navegadores detrás de esta página, ni renderizado en el servidor — es una aplicación de una sola página, así que los buscadores reciben la estructura de la página más los archivos sitemap.',
+    'No hay streaming adaptativo ni transcodificación: un video se reproduce en el formato en que se publicó. Con una conexión lenta, el reproductor puede ajustarse para cargar primero solo los metadatos (mira la página del video), pero el archivo en sí no se recodifica en versiones más pequeñas.',
+    'La verificación de Bing Webmaster e IndexNow no están configuradas: ambas necesitan un archivo en la raíz del dominio y un inicio de sesión del propietario, el mismo tipo de paso que requirió la verificación de Google Search Console. El sitemap de videos está escrito y listo para publicarse en /video-sitemap.xml; todavía no está en la raíz.'],
+  fallH:'Alternativas que sí existen',
+  fall:['Compartir: si falta la API Web Share, se abre una hoja con el enlace y un botón Copiar; si también falta la API de Portapapeles, el enlace aparece seleccionado para copiarlo a mano.',
+    'Reproducción entre pares (P2P): si WebRTC o la biblioteca P2P no están disponibles, los videos que solo existen en el enjambre muestran un mensaje sencillo en lugar de un reproductor roto, y los videos del feed en vivo y tus propias subidas se reproducen con normalidad.',
+    'En vivo: si el navegador no tiene acceso a la cámara (getUserMedia), la pantalla En vivo lo dice en palabras sencillas; si no puede grabar (sin MediaRecorder), la alternativa es grabar con cualquier app de cámara y subir el archivo.',
+    'Passkeys: si faltan WebAuthn o un contexto seguro (HTTPS), los botones de passkey quedan desactivados con una explicación: inicia sesión con correo + contraseña o con una billetera Ethereum. Las comprobaciones de seguridad nunca se debilitan por un navegador antiguo.',
+    'Conexiones lentas: cuando tu navegador informa Save-Data o una red lenta, la página del video entra en modo de datos reducidos: el reproductor carga solo los metadatos hasta que pulsas reproducir, y puedes cambiar la precarga en esa misma página.',
+    'Subtítulos: el reproductor admite pistas de subtítulos, y cada página de video muestra un control de Subtítulos. Cuando un video no tiene archivo de subtítulos, el control queda desactivado y etiquetado «Sin subtítulos para este video»: el texto de los subtítulos nunca se inventa.'],
+  capH:'Tu navegador, comprobado en vivo',
+  capNote:'Estos resultados se leyeron de este navegador ahora mismo, con la misma detección de funciones que usa el propio sitio. Un «No» no te impide navegar: solo limita la función indicada.',
+  capNames:{ webRTC:'WebRTC — video compartido entre pares', mediaRecorder:'MediaRecorder — grabar una sesión en vivo', webShare:'API Web Share — hoja de compartir del sistema', clipboard:'API de Portapapeles — botones de copiar con un toque', indexedDB:'IndexedDB — guardar tus videos subidos en este navegador', serviceWorker:'Service Worker — soporte sin conexión (este sitio no lo usa)', fullscreen:'API de pantalla completa — reproducción e incrustaciones a pantalla completa', webCrypto:'WebCrypto — hash de contraseñas y cifrado de la billetera (necesita HTTPS)', passkey:'WebAuthn — passkeys' },
+  yes:'Sí', no:'No',
+  privH:'Privacidad, en palabras sencillas',
+  priv:['Tu cuenta, tus videos, tu caché de visualización y tus preferencias de compartición se guardan localmente, en este navegador (localStorage e IndexedDB). Borrar los datos de este sitio en tu navegador los elimina. En esta versión no hay un servidor de cuentas de NexaStream.',
+    'NexaStream no instala ningún rastreador de análisis y no hace rastreo secreto. Los recursos de terceros que carga la propia página — Google Fonts, la CDN jsDelivr (biblioteca P2P), el servidor de videos en vivo y los endpoints públicos de RPC de Ethereum — reciben tu dirección IP como parte de la carga, como cualquier recurso en cualquier sitio web.',
+    'Tu elección de idioma y un identificador de referido opcional (?ref=) también se quedan solo en este navegador y nunca se envían a un servidor.'],
+  searchH:'Cómo ven este sitio los buscadores',
+  search:['Es una aplicación de una sola página: un robot de búsqueda recibe una única estructura HTML, las metaetiquetas y el JSON-LD de la cabecera, robots.txt y sitemap.xml. No hay páginas separadas renderizadas en el servidor por video ni por idioma; las variantes de idioma son la misma página con ?lang=en, ?lang=pt y ?lang=es, declaradas con las etiquetas canonical y hreflang.',
+    'Un VideoObject se añade a la página solo mientras un video real está abierto, construido con el título, la miniatura y la duración reales de ese video. No se afirma nada sobre Google Discover, y no se promete ni se garantiza ningún posicionamiento.'] }
+};
+function cc(k){ var c = COMPAT_COPY[LANG] || COMPAT_COPY.en; return c[k] || COMPAT_COPY.en[k] || k; }
+
+/* ---------- the Compatibility & Accessibility view ---------- */
+function renderCompat(){
+  var el = $('compatContent'); if (!el) return;
+  var c = COMPAT_COPY[LANG] || COMPAT_COPY.en;
+  function list(arr){ return '<ul style="margin:0;padding-left:18px;line-height:1.75;font-size:14.5px;color:var(--muted)">' + arr.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }
+  var order = ['webRTC','mediaRecorder','webShare','clipboard','indexedDB','serviceWorker','fullscreen','webCrypto','passkey'];
+  var capRows = order.map(function(k){ var ok = !!NXCAP[k]; return '<div class="check-row"><span class="st ' + (ok ? 'ok' : 'na') + '">' + esc(ok ? c.yes : c.no) + '</span><div><b>' + esc(c.capNames[k] || k) + '</b></div></div>'; }).join('');
+  el.innerHTML = crumbsHTML([{label:t('home'), view:'home'}, {label:c.title}]) +
+   '<h2 class="section-title" style="font-size:24px;margin-top:0">' + esc(c.title) + '</h2>' +
+   '<p style="color:var(--muted);font-size:15px;line-height:1.65;max-width:820px;margin:0 0 20px">' + esc(c.intro) + '</p>' +
+   '<div class="panel" style="margin-bottom:22px"><h2 style="margin:0 0 12px;font-size:18px">' + esc(c.howH) + '</h2>' + list(c.how) + '</div>' +
+   '<div class="two-col"><div class="panel"><h2 style="margin:0 0 12px;font-size:18px">' + esc(c.testedH) + '</h2>' + list(c.tested) + '</div>' +
+   '<div class="panel"><h2 style="margin:0 0 12px;font-size:18px">' + esc(c.notH) + '</h2>' + list(c.not) + '</div></div>' +
+   '<div class="panel" style="margin-top:22px"><h2 style="margin:0 0 12px;font-size:18px">' + esc(c.fallH) + '</h2>' + list(c.fall) + '</div>' +
+   '<h2 class="section-title">' + esc(c.capH) + '</h2><p style="color:var(--muted);font-size:14.5px;line-height:1.6;max-width:820px;margin:0 0 14px">' + esc(c.capNote) + '</p><div class="check-list">' + capRows + '</div>' +
+   '<div class="two-col" style="margin-top:22px"><div class="panel"><h2 style="margin:0 0 12px;font-size:18px">' + esc(c.privH) + '</h2>' + list(c.priv) + '</div>' +
+   '<div class="panel"><h2 style="margin:0 0 12px;font-size:18px">' + esc(c.searchH) + '</h2>' + list(c.search) + '</div></div>';
+  bindCrumbs(el);
+}
+window.renderCompat = renderCompat;
+
+/* ---------- navigation: add the compat view to go() ---------- */
+var _nxPrevGo = go;
+go = function(view, arg){
+  if (view === 'compat'){
+    currentView = 'compat';
+    document.querySelectorAll('.view').forEach(function(s){ s.classList.remove('active'); });
+    var sec = $('view-compat'); if (sec) sec.classList.add('active');
+    pauseAllVideos();
+    if (typeof setVideoJsonLd === 'function') setVideoJsonLd(null);
+    renderChrome();
+    renderCompat();
+    window.scrollTo(0, 0);
+    return;
+  }
+  _nxPrevGo(view, arg);
+};
+window.go = go;
+
+/* ---------- chrome: label the compat sidebar button, label icon buttons ---------- */
+var COMPAT_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="4.8" r="2.1"/><path d="M3.5 9.3c2.8.8 5.6 1.2 8.5 1.2s5.7-.4 8.5-1.2M12 10.8v3.7m0 0l-3.1 6.2M12 14.5l3.1 6.2"/></svg>';
+var _nxPrevChrome = renderChrome;
+renderChrome = function(){
+  _nxPrevChrome();
+  document.querySelectorAll('.sidebar [data-nav="compat"]').forEach(function(b){
+    b.innerHTML = COMPAT_ICON + '<span>' + esc(cc('nav')) + '</span>';
+    b.classList.toggle('active', currentView === 'compat');
+    b.style.display = '';
+  });
+  var sk = $('skipLink'); if (sk) sk.textContent = NX_SKIP[LANG] || NX_SKIP.en;
+  var av = document.getElementById('authAvatarBtn');
+  if (av && !av.getAttribute('aria-label')) av.setAttribute('aria-label', 'Your profile');
+};
+
+/* ---------- modal & drawer keyboard support: Esc, focus trap, focus return ---------- */
+function nxVisibleEl(el){
+  var n = el;
+  while (n && n !== document.body){
+    if (n.style && n.style.display === 'none') return false;
+    if (n.classList && n.classList.contains('hidden')) return false;
+    n = n.parentNode;
+  }
+  return true;
+}
+function nxFocusable(root){
+  var sel = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  return Array.prototype.slice.call(root.querySelectorAll(sel)).filter(nxVisibleEl);
+}
+var nxOpenBacks = [];
+function nxBackOpened(back){
+  if (nxOpenBacks.indexOf(back) >= 0) return;
+  nxOpenBacks.push(back);
+  back._nxReturn = document.activeElement;
+  setTimeout(function(){ var f = nxFocusable(back); if (f.length) f[0].focus(); }, 40);
+}
+function nxBackClosed(back){
+  var i = nxOpenBacks.indexOf(back);
+  if (i >= 0) nxOpenBacks.splice(i, 1);
+  var r = back._nxReturn;
+  if (r && r.focus && document.contains(r)) { try { r.focus(); } catch(e){} }
+}
+document.querySelectorAll('.modal-back').forEach(function(back){
+  new MutationObserver(function(){
+    if (back.classList.contains('open')) nxBackOpened(back); else nxBackClosed(back);
+  }).observe(back, { attributes:true, attributeFilter:['class'] });
+});
+var nxSbWasOpen = false;
+var nxSbEl = $('sidebar');
+if (nxSbEl){
+  new MutationObserver(function(){
+    var open = nxSbEl.classList.contains('open');
+    if (open && !nxSbWasOpen){ var c = $('sidebarClose'); if (c) setTimeout(function(){ c.focus(); }, 40); }
+    if (!open && nxSbWasOpen && window.innerWidth <= 760){ var mb = $('menuBtn'); if (mb) mb.focus(); }
+    nxSbWasOpen = open;
+  }).observe(nxSbEl, { attributes:true, attributeFilter:['class'] });
+}
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape'){
+    if (nxOpenBacks.length){
+      var back = nxOpenBacks[nxOpenBacks.length - 1];
+      back.classList.remove('open');
+      e.preventDefault();
+      return;
+    }
+    var sb = $('sidebar');
+    if (sb && sb.classList.contains('open')){ closeDrawer(); var mb = $('menuBtn'); if (mb) mb.focus(); }
+    return;
+  }
+  if (e.key === 'Tab' && nxOpenBacks.length){
+    var bk = nxOpenBacks[nxOpenBacks.length - 1];
+    var f = nxFocusable(bk);
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (!bk.contains(document.activeElement)){ first.focus(); e.preventDefault(); }
+    else if (e.shiftKey && document.activeElement === first){ last.focus(); e.preventDefault(); }
+    else if (!e.shiftKey && document.activeElement === last){ first.focus(); e.preventDefault(); }
+    return;
+  }
+  if (currentView === 'shorts' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){
+    var tg = e.target;
+    if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT')) return;
+    if (nxOpenBacks.length) return;
+    var sv = $('shortsView');
+    if (sv){ e.preventDefault(); sv.scrollBy({ top: (e.key === 'ArrowDown' ? 1 : -1) * sv.clientHeight, behavior: NXRM ? 'auto' : 'smooth' }); }
+  }
+});
+
+/* ---------- images: decoding=async everywhere, lazy inside thumbnails ---------- */
+function nxFixImg(im){
+  if (!im.hasAttribute('decoding')) im.setAttribute('decoding', 'async');
+  if (im.closest && im.closest('.thumb') && !im.hasAttribute('loading')) im.setAttribute('loading', 'lazy');
+}
+function nxTagLive(elm){
+  if (!elm.hasAttribute('aria-live')) elm.setAttribute('aria-live', 'polite');
+}
+new MutationObserver(function(muts){
+  muts.forEach(function(m){
+    m.addedNodes.forEach(function(n){
+      if (n.nodeType !== 1) return;
+      if (n.tagName === 'IMG') nxFixImg(n);
+      if (n.querySelectorAll){
+        n.querySelectorAll('img').forEach(nxFixImg);
+        n.querySelectorAll('.form-err,.form-ok,.auth-status').forEach(nxTagLive);
+      }
+      if (n.classList && (n.classList.contains('form-err') || n.classList.contains('form-ok') || n.classList.contains('auth-status'))) nxTagLive(n);
+    });
+  });
+}).observe(document.body, { childList:true, subtree:true });
+document.querySelectorAll('img').forEach(nxFixImg);
+document.querySelectorAll('.form-err,.form-ok,.auth-status').forEach(nxTagLive);
+
+/* ---------- watch page: preload / low-data note / captions / P2P fallback ---------- */
+function nxSetupCaptions(v, player){
+  var tracks = [];
+  if (Array.isArray(v.captions)) tracks = v.captions;
+  else if (v.captionUrl) tracks = [{ src:v.captionUrl, srclang:v.captionLang || 'en', label:v.captionLabel || 'Captions' }];
+  tracks.forEach(function(tr){
+    if (!tr || !tr.src) return;
+    var tEl = document.createElement('track');
+    tEl.kind = 'subtitles'; tEl.src = tr.src; tEl.srclang = tr.srclang || 'en'; tEl.label = tr.label || 'Captions';
+    player.appendChild(tEl);
+  });
+  var actions = document.querySelector('#watchContent .actions');
+  if (!actions || document.getElementById('ccBtn')) return;
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'ccBtn'; btn.className = 'pill';
+  if (!tracks.length){
+    btn.disabled = true;
+    btn.textContent = 'CC · No captions for this video';
+    btn.setAttribute('aria-label', 'Captions: no captions available for this video');
+    btn.title = 'No captions for this video';
+  } else {
+    btn.textContent = 'CC · Captions off';
+    btn.setAttribute('aria-pressed', 'false');
+    btn.setAttribute('aria-label', 'Turn captions on');
+    btn.onclick = function(){
+      var on = btn.getAttribute('aria-pressed') !== 'true';
+      for (var i = 0; i < player.textTracks.length; i++) player.textTracks[i].mode = on ? 'showing' : 'hidden';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? 'CC · Captions on' : 'CC · Captions off';
+      btn.setAttribute('aria-label', on ? 'Turn captions off' : 'Turn captions on');
+    };
+  }
+  actions.appendChild(btn);
+}
+function nxInsertDataNote(player){
+  if (document.getElementById('dataNote')) return;
+  var wrap = (player.closest && player.closest('.player-wrap')) || player.parentNode;
+  if (!wrap || !wrap.parentNode) return;
+  var note = document.createElement('div');
+  note.className = 'data-note'; note.id = 'dataNote';
+  note.innerHTML = '<span><b>Low data mode.</b> ' + (nxLowData() ? 'Your browser reports a slow connection or data saving, so videos load less data up front.' : 'You chose a reduced preload for videos.') + ' This player does not re-encode videos into smaller versions — it only controls how much loads before you press play.</span>' +
+   '<label for="preloadSel">Preload <select id="preloadSel" aria-label="Video preload"><option value="auto">Auto</option><option value="metadata">Metadata only</option><option value="none">Nothing until play</option></select></label>';
+  wrap.parentNode.insertBefore(note, wrap.nextSibling);
+  var sel = note.querySelector('#preloadSel');
+  sel.value = nxPreloadPref;
+  sel.addEventListener('change', function(){
+    nxPreloadPref = sel.value;
+    try { localStorage.setItem('nexastream_preload', nxPreloadPref); } catch(e){}
+    player.preload = nxEffectivePreload();
+    toast('Video preload: ' + sel.options[sel.selectedIndex].text + '.');
+  });
+}
+var _nxPrevWatch = renderWatch;
+renderWatch = function(id){
+  _nxPrevWatch(id);
+  var v = (typeof findVideo === 'function') ? findVideo(id) : null;
+  var player = $('watchPlayer');
+  if (!v || !player) return;
+  player.preload = nxEffectivePreload();
+  nxSetupCaptions(v, player);
+  if (nxLowData() || nxPreloadPref !== 'auto') nxInsertDataNote(player);
+  if (v.source === 'swarm'){
+    var p2pDown = !NXCAP.webRTC || (typeof WebTorrent === 'undefined') || (typeof NX !== 'undefined' && !!NX.clientError);
+    if (p2pDown && !document.getElementById('swarmFallback')){
+      var wrap = (player.closest && player.closest('.player-wrap')) || player.parentNode;
+      if (wrap && wrap.parentNode){
+        var msg = document.createElement('div');
+        msg.className = 'notice'; msg.id = 'swarmFallback'; msg.style.marginTop = '12px';
+        msg.innerHTML = '<b>Peer playback is not available in this browser.</b> This video is shared by other viewers over WebRTC, and this browser cannot connect to them, so it cannot play here. Videos from the live feed and your own uploads still play normally.';
+        wrap.parentNode.insertBefore(msg, wrap.nextSibling);
+      }
+    }
+  }
+};
+
+/* ---------- Shorts: labels on icon buttons + reduced motion stops autoplay ---------- */
+var _nxPrevShorts = renderShorts;
+renderShorts = function(){
+  _nxPrevShorts();
+  var el = $('shortsView'); if (!el) return;
+  el.querySelectorAll('[data-mute]').forEach(function(b){ b.setAttribute('aria-label', shortsMuted ? 'Unmute Shorts' : 'Mute Shorts'); });
+  el.querySelectorAll('[data-slike]').forEach(function(b){ if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', 'Like this Short'); });
+  el.querySelectorAll('[data-scomment]').forEach(function(b){ if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', 'View comments for this Short'); });
+  if (NXRM){
+    if (typeof shortsObserver !== 'undefined' && shortsObserver) shortsObserver.disconnect();
+    el.querySelectorAll('video').forEach(function(vd){ try { vd.pause(); } catch(e){} });
+  }
+};
+
+/* ---------- Go Live: plain-language capability messages ---------- */
+var _nxPrevLive = renderLive;
+renderLive = function(){
+  _nxPrevLive();
+  var camBtn = $('camBtn'); if (!camBtn) return;
+  var err = $('liveErr');
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
+    if (err){ err.textContent = 'Live preview needs a camera and microphone, and this browser does not provide them. You can still record a video with any camera app and upload the file instead.'; err.style.display = 'block'; }
+    camBtn.disabled = true;
+    return;
+  }
+  if (typeof MediaRecorder === 'undefined'){
+    var note = document.createElement('p');
+    note.className = 'kv'; note.id = 'liveRecNote'; note.style.marginTop = '10px';
+    note.textContent = 'This browser can show a camera preview but cannot record it (recording is not supported here), so a live session cannot be published from this browser. Uploading a recorded video file works normally.';
+    camBtn.parentNode.appendChild(note);
+  }
+};
+
+/* ---------- sign-in hub: honest passkey + WebCrypto explanations ---------- */
+var _nxPrevRAM = renderAuthMethods;
+renderAuthMethods = function(){
+  _nxPrevRAM();
+  var b = $('mPasskeyOff');
+  if (b){
+    var note = b.querySelector('.m-note');
+    if (note) note.textContent = 'Passkeys need a modern browser on a secure (HTTPS) connection. Use email + password or Continue with Ethereum instead — both work on this page.';
+  }
+};
+var _nxPrevOpenAuth = openAuth;
+openAuth = function(mode){
+  _nxPrevOpenAuth(mode);
+  if (!NXCAP.webCrypto && typeof authStatus === 'function'){
+    authStatus('err', 'Password sign-in needs a secure connection (HTTPS) so your password can be hashed safely — that protection (WebCrypto) is not available in this browser or context. Open https://nexastream.org/ in a current browser, or use one of the other sign-in methods on this screen. No security check has been weakened to work around this.');
+  }
+};
+
+/* ---------- Security view: plain-language privacy note ---------- */
+var _nxPrevSecurity = renderSecurity;
+renderSecurity = function(){
+  _nxPrevSecurity();
+  var el = $('securityContent'); if (!el || document.getElementById('privacyNote')) return;
+  if (!el.querySelector('.panel')) return;
+  var d = document.createElement('div');
+  d.className = 'panel'; d.id = 'privacyNote'; d.style.marginTop = '22px';
+  d.innerHTML = '<h2 style="margin:0 0 10px;font-size:17px">Privacy — what this browser stores, in plain words</h2>' +
+   '<p style="color:var(--muted);font-size:14.5px;line-height:1.65;margin:0 0 10px">Your account (with its password stored only as a SHA-256 hash), your uploaded videos (in IndexedDB), the videos you watched and chose to share with the swarm (the P2P cache), your seeding preferences, your language choice and an optional referral handle are all stored <b style="color:var(--text)">locally in this browser</b> — there is no NexaStream account server in this version. Clearing this site\u2019s data in your browser deletes all of it.</p>' +
+   '<p style="color:var(--muted);font-size:14.5px;line-height:1.65;margin:0">NexaStream installs <b style="color:var(--text)">no analytics tracker and does no secret tracking</b>. The third-party resources this page loads to work — Google Fonts, the jsDelivr CDN (the P2P library), the live video backend and public Ethereum RPC endpoints — receive your IP address as part of loading, like any resource on any website. The Compatibility &amp; Accessibility view lists exactly which browser features are used and what happens when one is missing.</p>';
+  el.appendChild(d);
+};
+
+/* ---------- SEO & Growth: canonical discipline + hreflang checks ---------- */
+var _nxPrevGrowth = renderGrowth;
+renderGrowth = function(){
+  _nxPrevGrowth();
+  var el = $('growthContent'); if (!el) return;
+  var list = el.querySelector('.check-list');
+  if (!list || document.getElementById('nxSeoExtra')) return;
+  function row(ok, name, detail, na){ return '<div class="check-row"><span class="st ' + (na ? 'na' : ok ? 'ok' : 'no') + '">' + (na ? 'N/A' : ok ? 'PASS' : 'FAIL') + '</span><div><b>' + esc(name) + '</b>' + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</div></div>'; }
+  var cans = document.querySelectorAll('link[rel="canonical"]');
+  var can = cans.length ? (cans[0].getAttribute('href') || '') : '';
+  var ogMeta = document.querySelector('meta[property="og:url"]');
+  var ogUrl = ogMeta ? (ogMeta.getAttribute('content') || '') : '';
+  var hl = {};
+  document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(function(l){ hl[l.getAttribute('hreflang')] = l.getAttribute('href'); });
+  var hlKeys = ['en','pt','es','x-default'];
+  var hlAbs = hlKeys.every(function(k){ return !!hl[k] && hl[k].indexOf('https://nexastream.org') === 0; });
+  var rows = '<div id="nxSeoExtra" style="display:contents">';
+  rows += row(cans.length === 1, 'Canonical discipline — exactly one canonical tag', cans.length + ' canonical tag(s) in the head' + (can ? ': ' + can : ''));
+  rows += row(!!can && can === ogUrl, 'Canonical matches og:url', 'canonical ' + (can || 'missing') + ' · og:url ' + (ogUrl || 'missing'));
+  rows += row(hlAbs && hl['x-default'] === can, 'hreflang reciprocity — en / pt / es / x-default', 'Every published language variant is declared, all URLs are absolute, and x-default points at the canonical URL. Languages the site does not publish are not claimed.');
+  rows += row(false, 'Video sitemap at /video-sitemap.xml', 'Written from the live backend feed (11 real videos) and ready as a file; publishing it at the domain root and submitting it in Search Console / Bing Webmaster is an owner publish step — it is not live at the root yet.', true);
+  rows += row(false, 'IndexNow', 'Needs an API key file hosted at the domain root plus an owner sign-in — not enabled.', true);
+  rows += '</div>';
+  list.insertAdjacentHTML('beforeend', rows);
+};
+
+/* ---------- language switch re-renders the compat view ---------- */
+var _nxLangSel = $('langSelect');
+if (_nxLangSel) _nxLangSel.addEventListener('change', function(){ setTimeout(function(){ if (currentView === 'compat') renderCompat(); }, 60); });
+
+/* ---------- initial pass ---------- */
+renderChrome();
 </script>
 </body>
 </html>
