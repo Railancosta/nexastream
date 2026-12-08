@@ -266,6 +266,15 @@ a{color:var(--accent)}
 .app-dl{margin:16px 4px 0;padding:14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
 .app-dl h3{margin:0 0 6px;font-size:14.5px}
 .app-dl p{margin:0 0 11px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.menu-btn{display:none}
+.sidebar-close{display:none}
+.drawer-backdrop{display:none}
+.app-update h3{font-size:15px;margin:20px 0 8px}
+.app-update p{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 10px}
+.app-update p b,.app-update li b{color:var(--text)}
+.app-update ul,.app-update ol{color:var(--muted);font-size:14px;line-height:1.65;margin:0 0 6px;padding-left:20px}
+.app-update li{margin-bottom:5px}
+.spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 18px;margin:12px 0}
 
 /* ---------- Creator Plan ---------- */
 .plan-hero h1{font-size:32px;line-height:1.15;letter-spacing:-.02em;margin:0 0 12px}
@@ -293,26 +302,39 @@ a{color:var(--accent)}
 
 @media (max-width:900px){ .watch-layout{grid-template-columns:1fr} .two-col{grid-template-columns:1fr} }
 @media (max-width:760px){
-  .sidebar{display:none}
-  .main{padding:16px 14px 150px}
-  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:rgba(13,13,20,.96);border-top:1px solid var(--line);z-index:50;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-  .bottomnav button{flex:1;background:none;border:0;color:var(--muted);font-size:9px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:52px;min-width:0;overflow:hidden}
-  .bottomnav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .bottomnav button svg{width:19px;height:19px}
-  .empty{padding:26px 16px}
+  .sidebar{display:none;position:fixed;top:0;left:0;bottom:0;width:min(300px,86vw);height:100dvh;z-index:90;box-shadow:0 0 60px rgba(0,0,0,.55)}
+  .sidebar.open{display:flex;animation:drawer-in .25s ease}
+  @keyframes drawer-in{from{transform:translateX(-105%)}to{transform:translateX(0)}}
+  .sidebar-close{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 10px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
+  .drawer-backdrop{display:block;position:fixed;inset:0;background:rgba(4,4,8,.65);z-index:85;opacity:0;pointer-events:none;transition:opacity .25s ease}
+  .drawer-backdrop.open{opacity:1;pointer-events:auto}
+  .menu-btn{display:inline-flex}
+  .main{padding:16px 14px calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .topbar{gap:10px}
+  .searchbox{order:10;flex:1 1 100%;min-width:0}
+  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:rgba(13,13,20,.96);border-top:1px solid var(--line);z-index:50;padding:6px 4px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .bottomnav button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;min-height:56px;min-width:0}
+  .bottomnav button span{max-width:100%;overflow:visible;text-overflow:clip;white-space:normal;text-align:center;line-height:1.2}
+  .bottomnav button svg{width:22px;height:22px;flex:0 0 auto}
   .bottomnav button.active{color:var(--accent)}
-  .grid{grid-template-columns:1fr 1fr;gap:16px 12px}
-  .card h3{font-size:13.5px}
-  .shorts-view{height:calc(100vh - 130px)}
-  #toast{bottom:86px}
+  .empty{padding:26px 16px}
+  .grid{grid-template-columns:1fr;gap:18px}
+  .panel .btn{width:100%}
+  .shorts-view{height:calc(100dvh - 216px);min-height:300px}
+  #toast{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 }
 @media (max-width:430px){ .grid{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){ .sidebar.open{animation:none} .drawer-backdrop{transition:none} }
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
     <div class="brand"><div class="brand-mark">N</div><div><b>NexaStream</b><small>PHASE 1 · OPEN MVP</small></div></div>
+    <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">✕ Close menu</button>
     <button class="navitem" data-nav="home"></button>
     <button class="navitem" data-nav="shorts"></button>
     <button class="navitem" data-nav="upload"></button>
@@ -337,12 +359,13 @@ a{color:var(--accent)}
     <button class="navitem" data-nav="moderation"></button>
     <button class="navitem" data-nav="providers"></button>
     <button class="navitem" data-nav="profile"></button>
-    <div class="app-dl"><h3>Get the Android app</h3><p>Prefer the native app? Watch and publish on Android.</p><a class="btn primary small" style="width:100%" href="nexastream-app.apk" download>Download the NexaStream Android app (APK)</a></div>
+    <div class="app-dl"><h3>NexaStream Android app — v2.0 (new)</h3><p>Version 2.0.0 · about 65 KB · Android 7.0+. The app loads the live nexastream.org, so every website function is in the app.</p><a class="btn primary small" style="width:100%" href="nexastream-app.apk" download>Download the NexaStream Android app (APK)</a><button class="linkbtn" id="appDlDetails" type="button" style="margin-top:6px">What's new &amp; how to install</button></div>
     <div class="side-foot"><div id="sideAuth"></div><p class="local-note">Local-first MVP — accounts, videos and moderation live in this browser; server sync is the next phase.</p></div>
   </aside>
 
   <main class="main">
     <div class="topbar">
+      <button class="btn menu-btn" id="menuBtn" type="button" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
       <div class="searchbox">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a9aad" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         <input id="searchInput" type="search" placeholder="Search videos and channels…" autocomplete="off">
@@ -358,7 +381,43 @@ a{color:var(--accent)}
     <!-- HOME -->
     <section class="view" id="view-home">
       <div class="chips" id="catChips"></div>
-      <div class="panel" style="margin-bottom:22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h2 style="margin:0 0 6px">Get the Android app</h2><p style="margin:0;color:var(--muted);font-size:14px;line-height:1.55">Watch and publish on the go with the native Android app.</p></div><a class="btn primary" href="nexastream-app.apk" download>Download the NexaStream Android app (APK)</a></div>
+      <div class="panel app-update" id="androidApp" style="margin-bottom:22px">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">NexaStream Android app — v2.0 (new)</h2><span class="pro-badge">NEW · v2.0</span></div>
+        <p style="margin-top:12px">The NexaStream Android app is a WebView app that loads the live <b>https://nexastream.org/</b> — so every function on the website is in the app, and the app is always current. It is not a native rewrite: it is the live website in an Android shell, which is why the app never falls behind the site.</p>
+        <p><b>Everything on the website is in the app:</b> feed, Shorts, upload, Creator Studio, wallet and crypto payments, Premium $2.50/month, P2P Core, Live preview, Marketplace, DAO, and sign-in with email, wallet, passkey or social accounts.</p>
+        <h3>What's new in the v2.0 mobile shell</h3>
+        <ul>
+          <li><b>File and camera chooser</b> for uploads</li>
+          <li><b>Fullscreen video</b></li>
+          <li><b>Back-button navigation</b> inside the app</li>
+          <li><b>Downloads</b> go to the system Download Manager</li>
+          <li><b>Offline / load-error screen</b> with a Retry button</li>
+          <li><b>Edge-to-edge layout</b> made for Android phones</li>
+        </ul>
+        <a class="btn primary" href="nexastream-app.apk" download style="width:100%;padding:14px 18px;font-size:15.5px;margin:14px 0 6px">Download the NexaStream Android app (APK)</a>
+        <p style="font-size:12.5px;margin:0">Version 2.0.0 · 66,419 bytes (about 65 KB) · Android 7.0 or newer</p>
+        <h3>App details</h3>
+        <div class="spec-grid kv">
+          <div>Package<br><b>com.nexastream.app</b> (new package)</div>
+          <div>Version<br><b>2.0.0</b> (versionCode 2)</div>
+          <div>Size<br><b>66,419 bytes</b> (about 65 KB)</div>
+          <div>Android<br>Minimum <b>7.0 (API 24)</b> · Target <b>Android 14 (API 34)</b></div>
+          <div>Signing<br><b>Signed and verified with apksigner</b> — v2 and v3 schemes, 1 signer</div>
+        </div>
+        <div class="hash-box">SHA-256: a8da82ad6c47dc865169959948c0a75ddd8b82b03dbf5c2981e95b99f035f13d</div>
+        <h3>Install in 3 steps</h3>
+        <ol>
+          <li>Tap <b>Download the NexaStream Android app (APK)</b> above.</li>
+          <li>Allow <b>"Install unknown apps"</b> for your browser or file manager when Android asks — the app is not on Google Play.</li>
+          <li>Open NexaStream and <b>sign in the same way as on the website</b>.</li>
+        </ol>
+        <h3>Good to know</h3>
+        <ul>
+          <li>The new package <b>com.nexastream.app</b> does <b>not</b> automatically replace the old <b>com.rork.nexastream</b> app (different signature) — uninstall the old Rork app to avoid confusion.</li>
+          <li>The old app still showed the old PayPal / Wise / PIX payouts; this app matches the current <b>crypto-only</b> website.</li>
+          <li><b>RevenueSplitter is NOT deployed.</b></li>
+        </ul>
+      </div>
       <div id="homeContent"></div>
     </section>
 
@@ -442,6 +501,7 @@ a{color:var(--accent)}
   </main>
 </div>
 
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
 <nav class="bottomnav" id="bottomNav"></nav>
 
 <!-- AUTH MODAL -->
@@ -701,9 +761,9 @@ function renderChrome(){
     b.style.display = ((k === 'moderation' || k === 'providers') && !isAdmin(u)) ? 'none' : '';
     b.classList.toggle('active', currentView === k);
   });
-  var shortLabels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subs', studio:'Studio', pro:'Pro', premium:'Premium', live:'Live', network:'Network', blockchain:'Chain', wallet:'Wallet', mainnet:'Mainnet', marketplace:'Market', notifications:'Alerts', profile:'Profile' };
-  $('bottomNav').innerHTML = NAV.filter(function(n){ return !(n[0]==='moderation' && !isAdmin(u)) && ['home','shorts','upload','subscriptions','studio','pro','premium','live','network','blockchain','wallet','mainnet','marketplace','notifications','profile'].indexOf(n[0])>=0; }).map(function(n){
-    return '<button data-nav="'+n[0]+'" class="'+(currentView===n[0]?'active':'')+'">'+icons[n[0]]+'<span>'+(shortLabels[n[0]]||n[1])+'</span></button>';
+  var bottomLabels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', profile:'Profile' };
+  $('bottomNav').innerHTML = NAV.filter(function(n){ return ['home','shorts','upload','subscriptions','profile'].indexOf(n[0])>=0; }).map(function(n){
+    return '<button data-nav="'+n[0]+'" class="'+(currentView===n[0]?'active':'')+'">'+icons[n[0]]+'<span>'+bottomLabels[n[0]]+'</span></button>';
   }).join('');
   var authHTML = u
     ? '<span style="display:inline-flex;align-items:center;gap:9px"><button class="avatar" id="authAvatarBtn" title="@'+esc(u.username)+'">'+(u.avatar?'<img src="'+u.avatar+'" alt="">':esc(initials(u.displayName)))+'</button></span>'
@@ -714,8 +774,10 @@ function renderChrome(){
     : '<button class="btn primary" id="sideSignup" style="width:100%">Sign up free</button>';
   bindChrome();
 }
+function openDrawer(){ var s = $('sidebar'); if (s) s.classList.add('open'); var bd = $('drawerBackdrop'); if (bd) bd.classList.add('open'); }
+function closeDrawer(){ var s = $('sidebar'); if (s) s.classList.remove('open'); var bd = $('drawerBackdrop'); if (bd) bd.classList.remove('open'); }
 function bindChrome(){
-  document.querySelectorAll('[data-nav]').forEach(function(b){ b.onclick = function(){ go(b.getAttribute('data-nav')); }; });
+  document.querySelectorAll('[data-nav]').forEach(function(b){ b.onclick = function(){ go(b.getAttribute('data-nav')); closeDrawer(); }; });
   var lb = $('loginBtn'); if (lb) lb.onclick = function(){ openAuth('login'); };
   var sb = $('signupBtn'); if (sb) sb.onclick = function(){ openAuth('signup'); };
   var ss = $('sideSignup'); if (ss) ss.onclick = function(){ openAuth('signup'); };
@@ -765,6 +827,11 @@ function go(view, arg){
 }
 function pauseAllVideos(){ document.querySelectorAll('video').forEach(function(v){ try{ v.pause(); }catch(e){} }); }
 $('topUploadBtn').addEventListener('click', function(){ go('upload'); });
+var _menuBtn = $('menuBtn'); if (_menuBtn) _menuBtn.addEventListener('click', openDrawer);
+var _sideClose = $('sidebarClose'); if (_sideClose) _sideClose.addEventListener('click', closeDrawer);
+var _backdrop = $('drawerBackdrop'); if (_backdrop) _backdrop.addEventListener('click', closeDrawer);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDrawer(); });
+var _appDlDetails = $('appDlDetails'); if (_appDlDetails) _appDlDetails.addEventListener('click', function(){ closeDrawer(); go('home'); setTimeout(function(){ var el = $('androidApp'); if (el) el.scrollIntoView(); }, 60); });
 $('searchInput').addEventListener('input', function(){ searchQuery = this.value.trim().toLowerCase(); if (currentView !== 'home') go('home'); else renderHome(); });
 
 /* ---------- shared actions ---------- */
@@ -1388,7 +1455,7 @@ function t(k){ return (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; }
 function applyI18n(){
   var sel = $('langSelect'); if (sel) sel.value = LANG;
   document.querySelectorAll('.sidebar [data-nav]').forEach(function(b){ var k = b.getAttribute('data-nav'); var span = b.querySelector('span:not(.badge)'); if (span && I18N[LANG][k]) span.textContent = t(k); });
-  var shortMap = { subscriptions: LANG==='pt'?'Inscr.':LANG==='es'?'Suscr.':'Subs', notifications: LANG==='pt'?'Avisos':LANG==='es'?'Avisos':'Alerts', studio:'Studio', live: LANG==='pt'?'Ao vivo':LANG==='es'?'En vivo':'Live', pro:'Pro', premium:'Premium' };
+  var shortMap = { studio:'Studio', live: LANG==='pt'?'Ao vivo':LANG==='es'?'En vivo':'Live', pro:'Pro', premium:'Premium' };
   document.querySelectorAll('#bottomNav [data-nav]').forEach(function(b){ var k = b.getAttribute('data-nav'); var span = b.querySelector('span'); if (span) span.textContent = shortMap[k] || t(k); });
   var ub = $('topUploadBtn'); if (ub) ub.textContent = t('upload');
   var si = $('searchInput'); if (si) si.placeholder = t('search');
@@ -3734,7 +3801,7 @@ function renderDevelopers(){
 
   '<div class="panel"><h2>JavaScript SDK — nexastream-sdk.js</h2>' +
   '<p class="kv" style="margin-bottom:12px">A real, downloadable SDK file. Methods: <span class="mono">feed()</span>, <span class="mono">search()</span>, <span class="mono">videos()</span>, <span class="mono">channels()</span>, <span class="mono">upload()</span> (chunked SHA-256 + CIDv1 in the browser), <span class="mono">tip()</span> (real ETH via the visitor\u2019s wallet) and <span class="mono">embed()</span>. It reads the live backend feed and, inside this app, the local catalog through <span class="mono">window.NexaAPI</span>.</p>' +
-  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><a class="btn primary" href="assets/nexastream-sdk.js" download="nexastream-sdk.js">Download nexastream-sdk.js</a><button class="btn" id="sdkCopyInstall">Copy install snippet</button></div>' +
+  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><a class="btn primary" href="data:application/javascript;base64,LyogTmV4YVN0cmVhbSBKYXZhU2NyaXB0IFNESyDigJQgbmV4YXN0cmVhbS1zZGsuanMKICogV29ya3MgYWdhaW5zdCB0aGUgcmVhbCBOZXhhU3RyZWFtIGRhdGEgc291cmNlczoKICogIC0gdGhlIGxpdmUgYmFja2VuZCBmZWVkIGF0IGh0dHBzOi8vbWVzaC1icmFzaWwtYmFja2VuZC5yb3JrLmFwcCAocHVibGljLCByZWFkLW9ubHkpCiAqICAtIHRoZSBOZXhhU3RyZWFtIHdlYiBhcHAgaXRzZWxmLCB3aGVuIHRoaXMgZmlsZSBpcyBsb2FkZWQgb24gYSBwYWdlIHdoZXJlIHRoZQogKiAgICBhcHAgaXMgcnVubmluZyAod2luZG93Lk5leGFBUEkgaXMgcHJvdmlkZWQgYnkgdGhlIGFwcDogbG9jYWwgdmlkZW9zLCBjaGFubmVscywKICogICAgc2VhcmNoIGFuZCB0aGUgbG9jYWwgcmV2ZW51ZS93YWxsZXQgaGVscGVycykuCiAqIE5vIG1ldGhvZCBpbnZlbnRzIGRhdGE6IGlmIGEgc291cmNlIGlzIHVucmVhY2hhYmxlIHRoZSBwcm9taXNlIHJlamVjdHMsIGFuZCBpZgogKiB0aGUgaW4tYXBwIGJyaWRnZSBpcyBhYnNlbnQgdGhlIG1ldGhvZCBzYXlzIHNvIGluc3RlYWQgb2YgZmFraW5nIGEgcmVzdWx0LgogKi8KKGZ1bmN0aW9uIChnbG9iYWwpIHsKICAndXNlIHN0cmljdCc7CgogIHZhciBCQUNLRU5EID0gJ2h0dHBzOi8vbWVzaC1icmFzaWwtYmFja2VuZC5yb3JrLmFwcCc7CiAgdmFyIFNJVEUgPSAnaHR0cHM6Ly9uZXhhc3RyZWFtLm9yZy8nOwoKICBmdW5jdGlvbiBhcHBBcGkoKSB7IHJldHVybiBnbG9iYWwuTmV4YUFQSSB8fCBudWxsOyB9CgogIGZ1bmN0aW9uIGJhY2tlbmRGZWVkKGtpbmQpIHsKICAgIHZhciBwYXRoID0ga2luZCA9PT0gJ3Nob3J0JyA/ICcvdjEvZmVlZD9raW5kPXNob3J0JyA6ICcvdjEvZmVlZCc7CiAgICByZXR1cm4gZmV0Y2goQkFDS0VORCArIHBhdGgpLnRoZW4oZnVuY3Rpb24gKHIpIHsKICAgICAgaWYgKCFyLm9rKSB0aHJvdyBuZXcgRXJyb3IoJ05leGFTdHJlYW0gYmFja2VuZCBhbnN3ZXJlZCBIVFRQICcgKyByLnN0YXR1cyk7CiAgICAgIHJldHVybiByLmpzb24oKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKGopIHsKICAgICAgdmFyIGl0ZW1zID0gQXJyYXkuaXNBcnJheShqKSA/IGogOiAoai52aWRlb3MgfHwgai5pdGVtcyB8fCBqLmZlZWQgfHwgai5kYXRhIHx8IFtdKTsKICAgICAgcmV0dXJuIGl0ZW1zLm1hcChmdW5jdGlvbiAoaXRlbSkgewogICAgICAgIHZhciBjaCA9IGl0ZW0uY2hhbm5lbCB8fCB7fTsKICAgICAgICByZXR1cm4gewogICAgICAgICAgaWQ6ICdia18nICsgKGl0ZW0uaWQgfHwgaXRlbS52aWRlb0lkIHx8IGl0ZW0uX2lkIHx8ICcnKSwKICAgICAgICAgIHRpdGxlOiBpdGVtLnRpdGxlIHx8ICdVbnRpdGxlZCcsCiAgICAgICAgICBjaGFubmVsTmFtZTogY2gubmFtZSB8fCBpdGVtLmNoYW5uZWxOYW1lIHx8ICdOZXhhU3RyZWFtJywKICAgICAgICAgIGNhdGVnb3J5OiBpdGVtLmNhdGVnb3J5IHx8ICdFbnRlcnRhaW5tZW50JywKICAgICAgICAgIGlzU2hvcnQ6IGtpbmQgPT09ICdzaG9ydCcsCiAgICAgICAgICB2aWV3czogaXRlbS52aWV3cyB8fCAwLAogICAgICAgICAgdXJsOiBpdGVtLnZpZGVvVXJsIHx8IG51bGwsCiAgICAgICAgICB0aHVtYlVybDogaXRlbS50aHVtYlVybCB8fCBudWxsLAogICAgICAgICAgc291cmNlOiAnYmFja2VuZCcKICAgICAgICB9OwogICAgICB9KTsKICAgIH0pOwogIH0KCiAgdmFyIE5leGFTdHJlYW0gPSB7CiAgICB2ZXJzaW9uOiAnMS4wLjAnLAogICAgYmFja2VuZDogQkFDS0VORCwKCiAgICAvKiBmZWVkKGtpbmQpIC0+IFByb21pc2U8VmlkZW9bXT4g4oCUIGxpdmUgYmFja2VuZCBmZWVkICgnbG9uZycgfCAnc2hvcnQnKSwKICAgICAgIG1lcmdlZCB3aXRoIHRoaXMgZGV2aWNlJ3MgbG9jYWwgdmlkZW9zIHdoZW4gdGhlIGFwcCBicmlkZ2UgaXMgcHJlc2VudC4gKi8KICAgIGZlZWQ6IGZ1bmN0aW9uIChraW5kKSB7CiAgICAgIGtpbmQgPSBraW5kID09PSAnc2hvcnQnID8gJ3Nob3J0JyA6ICdsb25nJzsKICAgICAgdmFyIGFwaSA9IGFwcEFwaSgpOwogICAgICBpZiAoYXBpICYmIGFwaS5mZWVkKSByZXR1cm4gYXBpLmZlZWQoa2luZCk7CiAgICAgIHJldHVybiBiYWNrZW5kRmVlZChraW5kKTsKICAgIH0sCgogICAgLyogc2VhcmNoKHF1ZXJ5KSAtPiBQcm9taXNlPFZpZGVvW10+IOKAlCBzZWFyY2hlcyBsb2NhbCBhcHAgZGF0YSB3aGVuIHRoZQogICAgICAgYnJpZGdlIGlzIHByZXNlbnQsIG90aGVyd2lzZSB0aGUgbGl2ZSBiYWNrZW5kIGZlZWQuICovCiAgICBzZWFyY2g6IGZ1bmN0aW9uIChxdWVyeSkgewogICAgICB2YXIgYXBpID0gYXBwQXBpKCk7CiAgICAgIGlmIChhcGkgJiYgYXBpLnNlYXJjaCkgcmV0dXJuIGFwaS5zZWFyY2gocXVlcnkpOwogICAgICB2YXIgcSA9IFN0cmluZyhxdWVyeSB8fCAnJykudG9Mb3dlckNhc2UoKTsKICAgICAgcmV0dXJuIGJhY2tlbmRGZWVkKCdsb25nJykudGhlbihmdW5jdGlvbiAobGlzdCkgewogICAgICAgIHJldHVybiBsaXN0LmZpbHRlcihmdW5jdGlvbiAodikgewogICAgICAgICAgcmV0dXJuIHYudGl0bGUudG9Mb3dlckNhc2UoKS5pbmRleE9mKHEpID49IDAgfHwgdi5jaGFubmVsTmFtZS50b0xvd2VyQ2FzZSgpLmluZGV4T2YocSkgPj0gMDsKICAgICAgICB9KTsKICAgICAgfSk7CiAgICB9LAoKICAgIC8qIHZpZGVvcygpIC8gY2hhbm5lbHMoKSAtPiB0aGUgYXBwJ3MgcmVhbCBsb2NhbCBkYXRhIChicmlkZ2UgcmVxdWlyZWQpLiAqLwogICAgdmlkZW9zOiBmdW5jdGlvbiAoKSB7CiAgICAgIHZhciBhcGkgPSBhcHBBcGkoKTsKICAgICAgaWYgKGFwaSAmJiBhcGkudmlkZW9zKSByZXR1cm4gYXBpLnZpZGVvcygpOwogICAgICByZXR1cm4gYmFja2VuZEZlZWQoJ2xvbmcnKTsKICAgIH0sCiAgICBjaGFubmVsczogZnVuY3Rpb24gKCkgewogICAgICB2YXIgYXBpID0gYXBwQXBpKCk7CiAgICAgIGlmIChhcGkgJiYgYXBpLmNoYW5uZWxzKSByZXR1cm4gYXBpLmNoYW5uZWxzKCk7CiAgICAgIHJldHVybiBQcm9taXNlLnJlamVjdChuZXcgRXJyb3IoJ0NoYW5uZWxzIGFyZSBsb2NhbCBhcHAgZGF0YTogbG9hZCB0aGlzIFNESyBpbnNpZGUgdGhlIE5leGFTdHJlYW0gYXBwICh3aW5kb3cuTmV4YUFQSSkgdG8gcmVhZCB0aGVtLiBObyBjaGFubmVsIGxpc3QgaXMgZmFrZWQuJykpOwogICAgfSwKCiAgICAvKiB1cGxvYWQoZmlsZSwge3RpdGxlLCBjYXRlZ29yeSwgaXNTaG9ydH0pIC0+IFByb21pc2U8e3NoYTI1NiwgY2lkLCBjaHVua3N9PgogICAgICAgSGFzaGVzIHRoZSBmaWxlIGNodW5rIGJ5IGNodW5rICgxIE1CKSB3aXRoIFNIQS0yNTYgYW5kIGRlcml2ZXMgaXRzIHJlYWwKICAgICAgIENJRHYxIGluIHRoaXMgYnJvd3Nlci4gSW5zaWRlIHRoZSBhcHAsIHRoZSBicmlkZ2UgYWxzbyBzdG9yZXMgdGhlIHZpZGVvCiAgICAgICBzbyBpdCBhcHBlYXJzIGluIHRoZSBmZWVkOyBzdGFuZGFsb25lLCB0aGUgcmV0dXJuZWQgY29udGVudCBhZGRyZXNzIGlzCiAgICAgICB0aGUgZGVsaXZlcmFibGUgYW5kIG5vdGhpbmcgaXMgY2xhaW1lZCB0byBiZSBwdWJsaXNoZWQuICovCiAgICB1cGxvYWQ6IGZ1bmN0aW9uIChmaWxlLCBtZXRhKSB7CiAgICAgIHZhciBhcGkgPSBhcHBBcGkoKTsKICAgICAgaWYgKGFwaSAmJiBhcGkudXBsb2FkTG9jYWwpIHJldHVybiBhcGkudXBsb2FkTG9jYWwoZmlsZSwgbWV0YSB8fCB7fSk7CiAgICAgIGlmICghZmlsZSB8fCB0eXBlb2YgZmlsZS5zbGljZSAhPT0gJ2Z1bmN0aW9uJykgcmV0dXJuIFByb21pc2UucmVqZWN0KG5ldyBFcnJvcigndXBsb2FkKGZpbGUpIG5lZWRzIGEgRmlsZSBvciBCbG9iLicpKTsKICAgICAgdmFyIENIVU5LID0gMTAyNCAqIDEwMjQ7CiAgICAgIHZhciBjaHVua3MgPSBNYXRoLm1heCgxLCBNYXRoLmNlaWwoZmlsZS5zaXplIC8gQ0hVTkspKTsKICAgICAgdmFyIGNoYWluID0gUHJvbWlzZS5yZXNvbHZlKG5ldyBVaW50OEFycmF5KDApKTsKICAgICAgdmFyIGRpZ2VzdHMgPSBbXTsKICAgICAgdmFyIGkgPSAwOwogICAgICBmdW5jdGlvbiBuZXh0KGFjYykgewogICAgICAgIGlmIChpID49IGNodW5rcykgcmV0dXJuIGFjYzsKICAgICAgICB2YXIgcGFydCA9IGZpbGUuc2xpY2UoaSAqIENIVU5LLCAoaSArIDEpICogQ0hVTkspOwogICAgICAgIGkrKzsKICAgICAgICByZXR1cm4gcGFydC5hcnJheUJ1ZmZlcigpLnRoZW4oZnVuY3Rpb24gKGJ1ZikgewogICAgICAgICAgcmV0dXJuIGNyeXB0by5zdWJ0bGUuZGlnZXN0KCdTSEEtMjU2JywgYnVmKS50aGVuKGZ1bmN0aW9uIChoKSB7CiAgICAgICAgICAgIHZhciBkID0gbmV3IFVpbnQ4QXJyYXkoaCk7CiAgICAgICAgICAgIGRpZ2VzdHMucHVzaChkKTsKICAgICAgICAgICAgdmFyIG1lcmdlZCA9IG5ldyBVaW50OEFycmF5KGFjYy5sZW5ndGggKyBidWYuYnl0ZUxlbmd0aCk7CiAgICAgICAgICAgIG1lcmdlZC5zZXQoYWNjLCAwKTsgbWVyZ2VkLnNldChuZXcgVWludDhBcnJheShidWYpLCBhY2MubGVuZ3RoKTsKICAgICAgICAgICAgcmV0dXJuIG5leHQobWVyZ2VkKTsKICAgICAgICAgIH0pOwogICAgICAgIH0pOwogICAgICB9CiAgICAgIHJldHVybiBuZXh0KG5ldyBVaW50OEFycmF5KDApKS50aGVuKGZ1bmN0aW9uIChhbGwpIHsKICAgICAgICByZXR1cm4gY3J5cHRvLnN1YnRsZS5kaWdlc3QoJ1NIQS0yNTYnLCBhbGwpLnRoZW4oZnVuY3Rpb24gKGgpIHsKICAgICAgICAgIHZhciBkaWdlc3QgPSBuZXcgVWludDhBcnJheShoKTsKICAgICAgICAgIHZhciBoZXggPSBBcnJheS5mcm9tKGRpZ2VzdCkubWFwKGZ1bmN0aW9uIChiKSB7IHJldHVybiBiLnRvU3RyaW5nKDE2KS5wYWRTdGFydCgyLCAnMCcpOyB9KS5qb2luKCcnKTsKICAgICAgICAgIC8qIENJRHYxIHJhdyArIHNoYTItMjU2IG11bHRpaGFzaCwgYmFzZTMyICovCiAgICAgICAgICB2YXIgYnl0ZXMgPSBuZXcgVWludDhBcnJheSg0ICsgZGlnZXN0Lmxlbmd0aCk7CiAgICAgICAgICBieXRlc1swXSA9IDE7IGJ5dGVzWzFdID0gMHg1NTsgYnl0ZXNbMl0gPSAweDEyOyBieXRlc1szXSA9IDB4MjA7IGJ5dGVzLnNldChkaWdlc3QsIDQpOwogICAgICAgICAgdmFyIGFscGhhID0gJ2FiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6MjM0NTY3JywgYml0cyA9IDAsIHZhbCA9IDAsIGNpZCA9ICdiJzsKICAgICAgICAgIGZvciAodmFyIGsgPSAwOyBrIDwgYnl0ZXMubGVuZ3RoOyBrKyspIHsgdmFsID0gKHZhbCA8PCA4KSB8IGJ5dGVzW2tdOyBiaXRzICs9IDg7IHdoaWxlIChiaXRzID49IDUpIHsgY2lkICs9IGFscGhhWyh2YWwgPj4+IChiaXRzIC0gNSkpICYgMzFdOyBiaXRzIC09IDU7IH0gfQogICAgICAgICAgaWYgKGJpdHMgPiAwKSBjaWQgKz0gYWxwaGFbKHZhbCA8PCAoNSAtIGJpdHMpKSAmIDMxXTsKICAgICAgICAgIHJldHVybiB7IHNoYTI1NjogaGV4LCBjaWQ6IGNpZCwgY2h1bmtzOiBkaWdlc3RzLmxlbmd0aCwgc2l6ZUJ5dGVzOiBmaWxlLnNpemUsIHB1Ymxpc2hlZDogZmFsc2UsIG5vdGU6ICdIYXNoZWQgbG9jYWxseS4gVG8gcHVibGlzaCwgcnVuIGluc2lkZSB0aGUgTmV4YVN0cmVhbSBhcHAgb3IgdXNlIGl0cyBVcGxvYWQgdmlldy4nIH07CiAgICAgICAgfSk7CiAgICAgIH0pOwogICAgfSwKCiAgICAvKiB0aXAodG9BZGRyZXNzLCBhbW91bnRFdGgpIC0+IFByb21pc2U8dHhIYXNoPiDigJQgYSByZWFsIEVUSCB0cmFuc2ZlciB2aWEgdGhlCiAgICAgICB2aXNpdG9yJ3MgaW5qZWN0ZWQgd2FsbGV0IChNZXRhTWFzayBldGMuKS4gUmVqZWN0cyB3aGVuIG5vIHdhbGxldCBleGlzdHMuICovCiAgICB0aXA6IGZ1bmN0aW9uICh0b0FkZHJlc3MsIGFtb3VudEV0aCkgewogICAgICBpZiAoIWdsb2JhbC5ldGhlcmV1bSB8fCAhZ2xvYmFsLmV0aGVyZXVtLnJlcXVlc3QpIHJldHVybiBQcm9taXNlLnJlamVjdChuZXcgRXJyb3IoJ05vIGluamVjdGVkIHdhbGxldCAoZS5nLiBNZXRhTWFzaykgZm91bmQgaW4gdGhpcyBicm93c2VyLicpKTsKICAgICAgaWYgKCEvXjB4WzAtOWEtZkEtRl17NDB9JC8udGVzdChTdHJpbmcodG9BZGRyZXNzIHx8ICcnKSkpIHJldHVybiBQcm9taXNlLnJlamVjdChuZXcgRXJyb3IoJ0ludmFsaWQgZGVzdGluYXRpb24gYWRkcmVzcy4nKSk7CiAgICAgIHZhciBhbW91bnQgPSBOdW1iZXIoYW1vdW50RXRoKTsKICAgICAgaWYgKCFhbW91bnQgfHwgYW1vdW50IDw9IDApIHJldHVybiBQcm9taXNlLnJlamVjdChuZXcgRXJyb3IoJ0Ftb3VudCBtdXN0IGJlIGEgcG9zaXRpdmUgbnVtYmVyIG9mIEVUSC4nKSk7CiAgICAgIHZhciB3ZWkgPSBCaWdJbnQoTWF0aC5yb3VuZChhbW91bnQgKiAxZTE4KSk7CiAgICAgIHJldHVybiBnbG9iYWwuZXRoZXJldW0ucmVxdWVzdCh7IG1ldGhvZDogJ2V0aF9yZXF1ZXN0QWNjb3VudHMnIH0pLnRoZW4oZnVuY3Rpb24gKGFjY3RzKSB7CiAgICAgICAgcmV0dXJuIGdsb2JhbC5ldGhlcmV1bS5yZXF1ZXN0KHsgbWV0aG9kOiAnZXRoX3NlbmRUcmFuc2FjdGlvbicsIHBhcmFtczogW3sgZnJvbTogYWNjdHNbMF0sIHRvOiB0b0FkZHJlc3MsIHZhbHVlOiAnMHgnICsgd2VpLnRvU3RyaW5nKDE2KSB9XSB9KTsKICAgICAgfSk7CiAgICB9LAoKICAgIC8qIGVtYmVkKHZpZGVvSWQsIHt3aWR0aCwgaGVpZ2h0fSkgLT4gaWZyYW1lIEhUTUwgc3RyaW5nIGZvciB0aGUgcmVhbAogICAgICAgZW1iZWRkYWJsZSBwbGF5ZXIgYXQgbmV4YXN0cmVhbS5vcmcvP2VtYmVkPTxpZD4uICovCiAgICBlbWJlZDogZnVuY3Rpb24gKHZpZGVvSWQsIG9wdHMpIHsKICAgICAgb3B0cyA9IG9wdHMgfHwge307CiAgICAgIHZhciB3ID0gb3B0cy53aWR0aCB8fCA2NDAsIGggPSBvcHRzLmhlaWdodCB8fCAzNjA7CiAgICAgIHJldHVybiAnPGlmcmFtZSBzcmM9IicgKyBTSVRFICsgJz9lbWJlZD0nICsgZW5jb2RlVVJJQ29tcG9uZW50KHZpZGVvSWQpICsgJyIgd2lkdGg9IicgKyB3ICsgJyIgaGVpZ2h0PSInICsgaCArICciIGZyYW1lYm9yZGVyPSIwIiBhbGxvdz0iYXV0b3BsYXk7IGZ1bGxzY3JlZW47IHBpY3R1cmUtaW4tcGljdHVyZSIgYWxsb3dmdWxsc2NyZWVuIHRpdGxlPSJOZXhhU3RyZWFtIHZpZGVvIj48L2lmcmFtZT4nOwogICAgfSwKCiAgICAvKiBvZW1iZWQodmlkZW9JZCkgLT4gdGhlIHJlYWwgb0VtYmVkIEpTT04gb2JqZWN0IGZvciBhIHZpZGVvLiAqLwogICAgb2VtYmVkOiBmdW5jdGlvbiAodmlkZW9JZCkgewogICAgICB2YXIgYXBpID0gYXBwQXBpKCk7CiAgICAgIGlmIChhcGkgJiYgYXBpLm9lbWJlZCkgcmV0dXJuIGFwaS5vZW1iZWQodmlkZW9JZCk7CiAgICAgIHJldHVybiBQcm9taXNlLnJlamVjdChuZXcgRXJyb3IoJ29FbWJlZCBuZWVkcyB0aGUgdmlkZW8gbWV0YWRhdGE6IGxvYWQgdGhpcyBTREsgaW5zaWRlIHRoZSBOZXhhU3RyZWFtIGFwcCwgb3Igb3BlbiAnICsgU0lURSArICc/b2VtYmVkPScgKyBlbmNvZGVVUklDb21wb25lbnQoU0lURSArICc/dj0nICsgdmlkZW9JZCkgKyAnIGluIHRoZSBhcHAuJykpOwogICAgfQogIH07CgogIGdsb2JhbC5OZXhhU3RyZWFtID0gTmV4YVN0cmVhbTsKICBpZiAodHlwZW9mIG1vZHVsZSAhPT0gJ3VuZGVmaW5lZCcgJiYgbW9kdWxlLmV4cG9ydHMpIG1vZHVsZS5leHBvcnRzID0gTmV4YVN0cmVhbTsKfSkodHlwZW9mIHdpbmRvdyAhPT0gJ3VuZGVmaW5lZCcgPyB3aW5kb3cgOiB0aGlzKTsK" download="nexastream-sdk.js">Download nexastream-sdk.js</a><button class="btn" id="sdkCopyInstall">Copy install snippet</button></div>' +
   '<div class="field"><label>Install snippet</label><textarea class="sigbox" id="sdkSnippet" readonly>' + esc(sdkSnippet) + '</textarea></div>' +
   '<p class="kv">Standalone pages get the live backend feed plus wallet tips and embeds. Loaded inside the NexaStream app, the same file also sees local videos, channels and search — no configuration and no API key needed for reads.</p></div></div>';
   mnBindTabs(el);
