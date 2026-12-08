@@ -328,6 +328,45 @@ a{color:var(--accent)}
 }
 @media (max-width:430px){ .grid{grid-template-columns:1fr} }
 @media (prefers-reduced-motion:reduce){ .sidebar.open{animation:none} .drawer-backdrop{transition:none} }
+
+/* ---------- OS Center ---------- */
+.os-banner{border:1px solid #4a3418;background:#1d1608;color:var(--warn);border-radius:var(--radius);padding:13px 16px;font-size:14px;line-height:1.55;margin-bottom:18px}
+.os-banner b{color:#ffd9a0}
+.os-note{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:14px 16px;font-size:14px;line-height:1.6;color:var(--muted);margin-bottom:18px}
+.os-note b{color:var(--text)}
+.os-searchwrap{position:relative;flex:1;min-width:220px}
+.os-searchwrap input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:99px;color:var(--text);padding:11px 18px;font-size:15px;font-family:inherit;outline:none}
+.os-searchwrap input:focus{border-color:var(--accent)}
+.os-ac{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden;z-index:60;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.os-ac button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;color:var(--text);padding:11px 14px;font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer;min-height:40px}
+.os-ac button:hover{background:var(--panel)}
+.os-ac button span{color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap}
+.os-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.os-filters select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:8px 12px;font:inherit;font-size:13.5px;font-weight:700;max-width:100%}
+.os-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px}
+.os-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:8px}
+.os-card h3{margin:0;font-size:16.5px;line-height:1.3}
+.os-card .dev{color:var(--muted);font-size:13px;margin-top:-5px}
+.os-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.os-tags{display:flex;gap:6px;flex-wrap:wrap}
+.os-tag{font-size:11px;font-weight:800;letter-spacing:.03em;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:99px;padding:2px 9px}
+.os-badge{font-size:11px;font-weight:800;letter-spacing:.04em;border-radius:6px;padding:2px 8px;text-transform:uppercase;display:inline-block}
+.os-badge.verified{background:#2b3a12;color:var(--accent)}
+.os-badge.unverified{background:#2a2a3d;color:var(--muted)}
+.os-badge.discontinued{background:#4a2323;color:#ff9d9d}
+.os-badge.lifecycle{background:#23304a;color:#9db9ff}
+.os-card .row{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding-top:6px}
+.os-tray{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:18px;font-size:14px}
+.os-tray .grow{flex:1;min-width:140px;color:var(--muted)}
+.os-tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+.os-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+.os-table th,.os-table td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;line-height:1.5}
+.os-table th{background:var(--panel2);font-size:14px}
+.os-table td:first-child{font-weight:800;color:var(--muted);white-space:nowrap}
+.os-stars{display:inline-flex;gap:4px}
+.os-stars button{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:8px;width:38px;height:38px;font-size:17px;padding:0}
+.os-stars button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+@media (max-width:760px){ .os-grid{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -354,6 +393,7 @@ a{color:var(--accent)}
     <button class="navitem" data-nav="marketplace"></button>
     <button class="navitem" data-nav="ecosystem"></button>
     <button class="navitem" data-nav="creatorplan"></button>
+    <button class="navitem" data-nav="oscenter"></button>
     <button class="navitem" data-nav="notifications"></button>
     <button class="navitem" data-nav="channel"></button>
     <button class="navitem" data-nav="moderation"></button>
@@ -498,6 +538,9 @@ a{color:var(--accent)}
 
     <!-- CREATOR PLAN -->
     <section class="view" id="view-creatorplan"><div id="creatorPlanContent"></div></section>
+
+    <!-- OS CENTER — operating systems directory -->
+    <section class="view" id="view-oscenter"><div id="osContent"></div></section>
   </main>
 </div>
 
@@ -737,9 +780,10 @@ var ICONS = {
   developers:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>',
   marketplace:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7l1.5-4h13L20 7M4 7h16v3a2.5 2.5 0 01-5 0 2.5 2.5 0 01-5 0 2.5 2.5 0 01-5 0A2.5 2.5 0 014 7z"/><path d="M5 13v8h14v-8"/></svg>',
   ecosystem:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5 5l2.8 2.8M16.2 16.2L19 19M19 5l-2.8 2.8M7.8 16.2L5 19"/></svg>',
-  providers:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3m-3.5 1.5L19 7m-6-1l2.5 2.5"/></svg>'
+  providers:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3m-3.5 1.5L19 7m-6-1l2.5 2.5"/></svg>',
+  oscenter:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M10 20l2-4 2 4"/></svg>'
 };
-var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['premium','Premium'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['wallet','Wallet'], ['crypto','Crypto'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['providers','Login providers'], ['profile','Profile'] ];
+var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['premium','Premium'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['wallet','Wallet'], ['crypto','Crypto'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['oscenter','OS Center'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['providers','Login providers'], ['profile','Profile'] ];
 var currentView = 'home', currentWatchId = null, currentChannelId = null, activeCategory = 'All', searchQuery = '';
 
 function openReportsCount(){ return DB.reports.filter(function(r){ return r.status === 'open'; }).length; }
@@ -753,8 +797,8 @@ function renderChrome(){
   document.querySelectorAll('[data-nav]').forEach(function(b){ /* sidebar buttons replaced below */ });
   var sidebarBtns = document.querySelectorAll('.sidebar [data-nav]');
   /* rebuild sidebar nav in place */
-  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', premium:'Premium', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', wallet:'Wallet', crypto:'Crypto prices', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', providers:'Login providers', profile:'Profile' };
-  var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, premium:ICONS.pro, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, wallet:ICONS.wallet, crypto:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, mainnet:ICONS.mainnet, developers:ICONS.developers, marketplace:ICONS.marketplace, ecosystem:ICONS.ecosystem, creatorplan:ICONS.creatorplan, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, providers:ICONS.lock, profile:ICONS.profile };
+  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', premium:'Premium', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', wallet:'Wallet', crypto:'Crypto prices', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', oscenter:'OS Center', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', providers:'Login providers', profile:'Profile' };
+  var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, premium:ICONS.pro, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, wallet:ICONS.wallet, crypto:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, mainnet:ICONS.mainnet, developers:ICONS.developers, marketplace:ICONS.marketplace, ecosystem:ICONS.ecosystem, creatorplan:ICONS.creatorplan, oscenter:ICONS.oscenter, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, providers:ICONS.lock, profile:ICONS.profile };
   sidebarBtns.forEach(function(b){
     var k = b.getAttribute('data-nav');
     b.innerHTML = icons[k] + '<span>' + labels[k] + '</span>' + (k==='moderation' && openReportsCount() ? '<span class="badge">'+openReportsCount()+'</span>' : '');
@@ -792,7 +836,7 @@ function go(view, arg){
   if (view === 'watch') currentWatchId = arg;
   if (view === 'channelpage') currentChannelId = arg;
   document.querySelectorAll('.view').forEach(function(s){ s.classList.remove('active'); });
-  var map = { home:'view-home', shorts:'view-shorts', watch:'view-watch', channelpage:'view-channelpage', subscriptions:'view-subscriptions', channel:'view-channel', upload:'view-upload', profile:'view-profile', moderation:'view-moderation', providers:'view-providers', studio:'view-studio', pro:'view-pro', premium:'view-premium', payouts:'view-payouts', notifications:'view-notifications', live:'view-live', network:'view-network', blockchain:'view-blockchain', wallet:'view-wallet', crypto:'view-crypto', explorer:'view-explorer', security:'view-security', mainnet:'view-mainnet', developers:'view-developers', marketplace:'view-marketplace', ecosystem:'view-ecosystem', creatorplan:'view-creatorplan' };
+  var map = { home:'view-home', shorts:'view-shorts', watch:'view-watch', channelpage:'view-channelpage', subscriptions:'view-subscriptions', channel:'view-channel', upload:'view-upload', profile:'view-profile', moderation:'view-moderation', providers:'view-providers', studio:'view-studio', pro:'view-pro', premium:'view-premium', payouts:'view-payouts', notifications:'view-notifications', live:'view-live', network:'view-network', blockchain:'view-blockchain', wallet:'view-wallet', crypto:'view-crypto', explorer:'view-explorer', security:'view-security', mainnet:'view-mainnet', developers:'view-developers', marketplace:'view-marketplace', ecosystem:'view-ecosystem', creatorplan:'view-creatorplan', oscenter:'view-oscenter' };
   $(map[view]).classList.add('active');
   pauseAllVideos();
   renderChrome();
@@ -823,6 +867,7 @@ function go(view, arg){
   if (view==='marketplace' && typeof renderMarketplace==='function') renderMarketplace();
   if (view==='ecosystem' && typeof renderEcosystem==='function') renderEcosystem();
   if (view==='creatorplan') renderCreatorPlan();
+  if (view==='oscenter' && typeof renderOSCenter==='function') renderOSCenter();
   window.scrollTo(0,0);
 }
 function pauseAllVideos(){ document.querySelectorAll('video').forEach(function(v){ try{ v.pause(); }catch(e){} }); }
@@ -1445,9 +1490,9 @@ var EXO = { site:1122964, preroll:6120014, midroll:6120016, shorts:6120018, bann
 
 /* ---------- i18n (EN / PT / ES) ---------- */
 var I18N = {
-  en:{home:'Home',shorts:'Shorts',upload:'Upload',subscriptions:'Subscriptions',studio:'Creator Studio',pro:'NexaStream Pro',premium:'Premium',live:'Go Live',network:'NexaStream Network',blockchain:'Blockchain',wallet:'Wallet',explorer:'Explorer',security:'Security',mainnet:'Mainnet',developers:'Developers',marketplace:'Marketplace',ecosystem:'Ecosystem',creatorplan:'Creator Plan',notifications:'Notifications',channel:'My Channel',moderation:'Moderation',profile:'Profile',search:'Search videos and channels…',yourVideos:'Your videos',fromNetwork:'From the NexaStream network',studioTitle:'Creator Studio — last 14 days',views:'Views',likes:'Likes',comments:'Comments',watchTime:'Watch time',revenue:'Revenue (50/50)',noData:'No playback recorded yet. Watch your videos and real metrics will appear here — nothing is invented.',liveNow:'Live activity',payouts:'Payout settings',proTitle:'NexaStream Pro',notifs:'Notifications',markRead:'Mark all read',goLive:'Go Live',startCam:'Start camera',publish:'Publish recording'},
-  pt:{home:'Início',shorts:'Shorts',upload:'Enviar',subscriptions:'Inscrições',studio:'Estúdio do Criador',pro:'NexaStream Pro',premium:'Premium',live:'Ao vivo',network:'Rede NexaStream',blockchain:'Blockchain',wallet:'Carteira',explorer:'Explorador',security:'Segurança',mainnet:'Rede principal',developers:'Desenvolvedores',marketplace:'Marketplace',ecosystem:'Ecossistema',creatorplan:'Plano para Criadores',notifications:'Notificações',channel:'Meu canal',moderation:'Moderação',profile:'Perfil',search:'Pesquisar vídeos e canais…',yourVideos:'Seus vídeos',fromNetwork:'Da rede NexaStream',studioTitle:'Estúdio do Criador — últimos 14 dias',views:'Visualizações',likes:'Curtidas',comments:'Comentários',watchTime:'Tempo assistido',revenue:'Receita (50/50)',noData:'Nenhuma reprodução registrada ainda. Assista aos seus vídeos e as métricas reais aparecerão aqui — nada é inventado.',liveNow:'Atividade ao vivo',payouts:'Configurações de pagamento',proTitle:'NexaStream Pro',notifs:'Notificações',markRead:'Marcar tudo como lido',goLive:'Entrar ao vivo',startCam:'Iniciar câmera',publish:'Publicar gravação'},
-  es:{home:'Inicio',shorts:'Shorts',upload:'Subir',subscriptions:'Suscripciones',studio:'Estudio del Creador',pro:'NexaStream Pro',premium:'Premium',live:'En vivo',network:'Red NexaStream',blockchain:'Blockchain',wallet:'Billetera',explorer:'Explorador',security:'Seguridad',mainnet:'Red principal',developers:'Desarrolladores',marketplace:'Marketplace',ecosystem:'Ecosistema',creatorplan:'Plan para Creadores',notifications:'Notificaciones',channel:'Mi canal',moderation:'Moderación',profile:'Perfil',search:'Buscar videos y canales…',yourVideos:'Tus videos',fromNetwork:'De la red NexaStream',studioTitle:'Estudio del Creador — últimos 14 días',views:'Vistas',likes:'Me gusta',comments:'Comentarios',watchTime:'Tiempo de visualización',revenue:'Ingresos (50/50)',noData:'Aún no hay reproducciones registradas. Mira tus videos y las métricas reales aparecerán aquí — nada es inventado.',liveNow:'Actividad en vivo',payouts:'Configuración de pagos',proTitle:'NexaStream Pro',notifs:'Notificaciones',markRead:'Marcar todo como leído',goLive:'Transmitir en vivo',startCam:'Iniciar cámara',publish:'Publicar grabación'}
+  en:{home:'Home',shorts:'Shorts',upload:'Upload',subscriptions:'Subscriptions',studio:'Creator Studio',pro:'NexaStream Pro',premium:'Premium',live:'Go Live',network:'NexaStream Network',blockchain:'Blockchain',wallet:'Wallet',explorer:'Explorer',security:'Security',mainnet:'Mainnet',developers:'Developers',marketplace:'Marketplace',ecosystem:'Ecosystem',creatorplan:'Creator Plan',oscenter:'OS Center',notifications:'Notifications',channel:'My Channel',moderation:'Moderation',profile:'Profile',search:'Search videos and channels…',yourVideos:'Your videos',fromNetwork:'From the NexaStream network',studioTitle:'Creator Studio — last 14 days',views:'Views',likes:'Likes',comments:'Comments',watchTime:'Watch time',revenue:'Revenue (50/50)',noData:'No playback recorded yet. Watch your videos and real metrics will appear here — nothing is invented.',liveNow:'Live activity',payouts:'Payout settings',proTitle:'NexaStream Pro',notifs:'Notifications',markRead:'Mark all read',goLive:'Go Live',startCam:'Start camera',publish:'Publish recording'},
+  pt:{home:'Início',shorts:'Shorts',upload:'Enviar',subscriptions:'Inscrições',studio:'Estúdio do Criador',pro:'NexaStream Pro',premium:'Premium',live:'Ao vivo',network:'Rede NexaStream',blockchain:'Blockchain',wallet:'Carteira',explorer:'Explorador',security:'Segurança',mainnet:'Rede principal',developers:'Desenvolvedores',marketplace:'Marketplace',ecosystem:'Ecossistema',creatorplan:'Plano para Criadores',oscenter:'Central de SO',notifications:'Notificações',channel:'Meu canal',moderation:'Moderação',profile:'Perfil',search:'Pesquisar vídeos e canais…',yourVideos:'Seus vídeos',fromNetwork:'Da rede NexaStream',studioTitle:'Estúdio do Criador — últimos 14 dias',views:'Visualizações',likes:'Curtidas',comments:'Comentários',watchTime:'Tempo assistido',revenue:'Receita (50/50)',noData:'Nenhuma reprodução registrada ainda. Assista aos seus vídeos e as métricas reais aparecerão aqui — nada é inventado.',liveNow:'Atividade ao vivo',payouts:'Configurações de pagamento',proTitle:'NexaStream Pro',notifs:'Notificações',markRead:'Marcar tudo como lido',goLive:'Entrar ao vivo',startCam:'Iniciar câmera',publish:'Publicar gravação'},
+  es:{home:'Inicio',shorts:'Shorts',upload:'Subir',subscriptions:'Suscripciones',studio:'Estudio del Creador',pro:'NexaStream Pro',premium:'Premium',live:'En vivo',network:'Red NexaStream',blockchain:'Blockchain',wallet:'Billetera',explorer:'Explorador',security:'Seguridad',mainnet:'Red principal',developers:'Desarrolladores',marketplace:'Marketplace',ecosystem:'Ecosistema',creatorplan:'Plan para Creadores',oscenter:'Centro de SO',notifications:'Notificaciones',channel:'Mi canal',moderation:'Moderación',profile:'Perfil',search:'Buscar videos y canales…',yourVideos:'Tus videos',fromNetwork:'De la red NexaStream',studioTitle:'Estudio del Creador — últimos 14 días',views:'Vistas',likes:'Me gusta',comments:'Comentarios',watchTime:'Tiempo de visualización',revenue:'Ingresos (50/50)',noData:'Aún no hay reproducciones registradas. Mira tus videos y las métricas reales aparecerán aquí — nada es inventado.',liveNow:'Actividad en vivo',payouts:'Configuración de pagos',proTitle:'NexaStream Pro',notifs:'Notificaciones',markRead:'Marcar todo como leído',goLive:'Transmitir en vivo',startCam:'Iniciar cámara',publish:'Publicar grabación'}
 };
 var LANG = localStorage.getItem('nexastream_lang') || ((navigator.language||'en').slice(0,2) === 'pt' ? 'pt' : (navigator.language||'en').slice(0,2) === 'es' ? 'es' : 'en');
 if (!I18N[LANG]) LANG = 'en';
@@ -4688,6 +4733,403 @@ var _nxOpenAuth = openAuth;
 openAuth = function(mode){ _nxOpenAuth(mode); renderAuthMethods(); };
 renderAuthMethods();
 handleAuthReturn();
+</script>
+
+<script>
+/* ================= OS Center — Global Operating Systems Directory (Phase 1) =================
+   Static, client-side catalog. Every link points to the vendor's official site or
+   official download page only — no direct installer/ISO URLs are invented, and no
+   version, file size or checksum is shown unless it was verified for this build.
+   Where a fact is not verified here, the UI says "Check official page". */
+'use strict';
+
+/* ---------- OS Center i18n (EN / PT / ES) ---------- */
+var OS_I18N = {
+en:{title:'OS Center — Operating Systems',sub:'Discover, compare and get operating systems for computers, phones, servers, gaming and embedded devices. Every entry links only to the official vendor site or official download page.',banner:'<b>Expandable directory</b> — coverage is growing, verification status is shown per system. This catalog is not complete and is researched entry by entry.',searchPh:'Search operating systems… (e.g. Ubuntu, iOS, FreeBSD)',all:'All categories',featured:'Featured systems',recent:'Recently verified',allSystems:'All systems',results:'systems',compare:'Compare',addCompare:'+ Compare',inCompare:'In compare list',compareNow:'Compare now',clear:'Clear',officialSite:'Official website',officialDl:'Official download page',checkOfficial:'Check official page',verified:'Verified',unverified:'Unverified',discontinued:'Discontinued',active:'Active',experimental:'Experimental',developer:'Developer',license:'License',arch:'Architectures',devices:'Devices',status:'Status',verification:'Verification',latest:'Latest stable',released:'Release date',category:'Category',kind:'Classification',compat:'Compatible devices',install:'How to install / update',size:'File size',checksum:'SHA-256 / signature',back:'← Back to OS Center',report:'Report a broken link',submit:'Submit a system',localOnly:'Saved only in this browser (local) — nothing is sent to a server. Entries are reviewed by an admin before the public catalog changes.',yourLocal:'Your local reports & submissions',none:'None yet.',saveReport:'Save report',saveSubmit:'Save submission',osName:'System name',osUrl:'Official website URL',details:'Details',noteField:'What is wrong?',rate:'Rate your experience with this system',yourRating:'Your rating (saved only in this browser)',adminNote:'Verification note',appleTitle:'Apple operating systems',appleNote:'<b>Apple systems are proprietary and are never downloaded from NexaStream.</b> Updates install only through Apple\u2019s own Software Update on the device, with recovery through Finder (Mac) or the Apple Devices app (Windows). Apple signs its releases: after you install an update for iOS, iPadOS, tvOS, watchOS or visionOS, you cannot downgrade to the previous version. Links below go only to apple.com and support.apple.com.',sortNew:'Sort: newest verified',sortName:'Sort: name A–Z',fDevice:'Device: any',fLicense:'License: any',fArch:'Architecture: any',fStatus:'Status: any',needTwo:'Select at least 2 systems to compare.',maxFive:'Compare holds up to 5 systems — remove one first.',cmpIntro:'Comparison uses only facts listed in this catalog — no invented benchmarks or performance scores.',field:'Field',remove:'Remove',empty:'No systems match your search and filters.',guide:'Safe downloading: only use the official vendor page linked here, prefer the architecture that matches your device, and verify the SHA-256 checksum or signature the vendor publishes on that page before installing.',licOss:'Free & open source',licFree:'Free of charge',licCommercial:'Commercial / proprietary',licMixed:'Mixed (free & paid editions)'},
+pt:{title:'Central de SO — Sistemas Operacionais',sub:'Descubra, compare e baixe sistemas operacionais para computadores, celulares, servidores, jogos e sistemas embarcados. Cada entrada aponta apenas para o site oficial ou a página oficial de download do fornecedor.',banner:'<b>Diretório expansível</b> — a cobertura está crescendo e o status de verificação aparece em cada sistema. Este catálogo não está completo e é pesquisado entrada por entrada.',searchPh:'Pesquisar sistemas operacionais… (ex.: Ubuntu, iOS, FreeBSD)',all:'Todas as categorias',featured:'Sistemas em destaque',recent:'Verificados recentemente',allSystems:'Todos os sistemas',results:'sistemas',compare:'Comparar',addCompare:'+ Comparar',inCompare:'Na lista de comparação',compareNow:'Comparar agora',clear:'Limpar',officialSite:'Site oficial',officialDl:'Página oficial de download',checkOfficial:'Ver na página oficial',verified:'Verificado',unverified:'Não verificado',discontinued:'Descontinuado',active:'Ativo',experimental:'Experimental',developer:'Desenvolvedor',license:'Licença',arch:'Arquiteturas',devices:'Dispositivos',status:'Status',verification:'Verificação',latest:'Versão estável atual',released:'Data de lançamento',category:'Categoria',kind:'Classificação',compat:'Dispositivos compatíveis',install:'Como instalar / atualizar',size:'Tamanho do arquivo',checksum:'SHA-256 / assinatura',back:'← Voltar à Central de SO',report:'Reportar link quebrado',submit:'Sugerir um sistema',localOnly:'Salvo apenas neste navegador (local) — nada é enviado a um servidor. As entradas são revisadas por um admin antes de o catálogo público mudar.',yourLocal:'Seus reports e sugestões locais',none:'Nenhum ainda.',saveReport:'Salvar report',saveSubmit:'Salvar sugestão',osName:'Nome do sistema',osUrl:'URL do site oficial',details:'Detalhes',noteField:'O que está errado?',rate:'Avalie sua experiência com este sistema',yourRating:'Sua avaliação (salva só neste navegador)',adminNote:'Nota de verificação',appleTitle:'Sistemas operacionais Apple',appleNote:'<b>Os sistemas da Apple são proprietários e nunca são baixados da NexaStream.</b> As atualizações são instaladas apenas pela Atualização de Software da própria Apple no aparelho, com recuperação pelo Finder (Mac) ou pelo app Dispositivos Apple (Windows). A Apple assina suas versões: depois de instalar uma atualização do iOS, iPadOS, tvOS, watchOS ou visionOS, não é possível voltar à versão anterior. Os links abaixo vão apenas para apple.com e support.apple.com.',sortNew:'Ordenar: verificados recentes',sortName:'Ordenar: nome A–Z',fDevice:'Dispositivo: qualquer',fLicense:'Licença: qualquer',fArch:'Arquitetura: qualquer',fStatus:'Status: qualquer',needTwo:'Selecione pelo menos 2 sistemas para comparar.',maxFive:'A comparação aceita até 5 sistemas — remova um primeiro.',cmpIntro:'A comparação usa apenas os fatos listados neste catálogo — sem benchmarks ou notas de desempenho inventados.',field:'Campo',remove:'Remover',empty:'Nenhum sistema corresponde à busca e aos filtros.',guide:'Download seguro: use apenas a página oficial do fornecedor ligada aqui, prefira a arquitetura do seu dispositivo e verifique o SHA-256 ou a assinatura publicados pelo fornecedor nessa página antes de instalar.',licOss:'Livre e de código aberto',licFree:'Gratuito',licCommercial:'Comercial / proprietário',licMixed:'Misto (edições gratuitas e pagas)'},
+es:{title:'Centro de SO — Sistemas Operativos',sub:'Descubre, compara y consigue sistemas operativos para computadoras, teléfonos, servidores, juegos y sistemas embebidos. Cada entrada enlaza solo al sitio oficial o a la página oficial de descarga del proveedor.',banner:'<b>Directorio ampliable</b> — la cobertura está creciendo y el estado de verificación se muestra en cada sistema. Este catálogo no está completo y se investiga entrada por entrada.',searchPh:'Buscar sistemas operativos… (ej.: Ubuntu, iOS, FreeBSD)',all:'Todas las categorías',featured:'Sistemas destacados',recent:'Verificados recientemente',allSystems:'Todos los sistemas',results:'sistemas',compare:'Comparar',addCompare:'+ Comparar',inCompare:'En la lista de comparación',compareNow:'Comparar ahora',clear:'Limpiar',officialSite:'Sitio web oficial',officialDl:'Página oficial de descarga',checkOfficial:'Ver en la página oficial',verified:'Verificado',unverified:'No verificado',discontinued:'Descontinuado',active:'Activo',experimental:'Experimental',developer:'Desarrollador',license:'Licencia',arch:'Arquitecturas',devices:'Dispositivos',status:'Estado',verification:'Verificación',latest:'Última versión estable',released:'Fecha de lanzamiento',category:'Categoría',kind:'Clasificación',compat:'Dispositivos compatibles',install:'Cómo instalar / actualizar',size:'Tamaño del archivo',checksum:'SHA-256 / firma',back:'← Volver al Centro de SO',report:'Reportar un enlace roto',submit:'Sugerir un sistema',localOnly:'Guardado solo en este navegador (local) — no se envía nada a un servidor. Las entradas las revisa un administrador antes de que cambie el catálogo público.',yourLocal:'Tus reportes y sugerencias locales',none:'Ninguno todavía.',saveReport:'Guardar reporte',saveSubmit:'Guardar sugerencia',osName:'Nombre del sistema',osUrl:'URL del sitio oficial',details:'Detalles',noteField:'¿Qué está mal?',rate:'Califica tu experiencia con este sistema',yourRating:'Tu calificación (guardada solo en este navegador)',adminNote:'Nota de verificación',appleTitle:'Sistemas operativos de Apple',appleNote:'<b>Los sistemas de Apple son propietarios y nunca se descargan desde NexaStream.</b> Las actualizaciones se instalan solo mediante la Actualización de Software de Apple en el dispositivo, con recuperación mediante Finder (Mac) o la app Dispositivos de Apple (Windows). Apple firma sus versiones: después de instalar una actualización de iOS, iPadOS, tvOS, watchOS o visionOS, no puedes volver a la versión anterior. Los enlaces siguientes van solo a apple.com y support.apple.com.',sortNew:'Ordenar: verificados recientes',sortName:'Ordenar: nombre A–Z',fDevice:'Dispositivo: cualquiera',fLicense:'Licencia: cualquiera',fArch:'Arquitectura: cualquiera',fStatus:'Estado: cualquiera',needTwo:'Selecciona al menos 2 sistemas para comparar.',maxFive:'La comparación admite hasta 5 sistemas — quita uno primero.',cmpIntro:'La comparación usa solo los datos de este catálogo — sin benchmarks ni puntuaciones de rendimiento inventadas.',field:'Campo',remove:'Quitar',empty:'Ningún sistema coincide con tu búsqueda y filtros.',guide:'Descarga segura: usa solo la página oficial del proveedor enlazada aquí, elige la arquitectura de tu dispositivo y verifica el SHA-256 o la firma que el proveedor publica en esa página antes de instalar.',licOss:'Libre y de código abierto',licFree:'Gratuito',licCommercial:'Comercial / propietario',licMixed:'Mixto (ediciones gratuitas y de pago)'}
+};
+function ost(k){ return (OS_I18N[LANG] && OS_I18N[LANG][k]) || OS_I18N.en[k] || k; }
+
+var OS_CATS = [ ['all','all'], ['apple','Apple'], ['desktop','desktop'], ['bsd','bsd'], ['mobile','mobile'], ['server','server'], ['gaming','gaming'], ['security','security'], ['legacy','legacy'], ['embedded','embedded'] ];
+var OS_CAT_LABEL = { all:'All categories', apple:'Apple', desktop:'Desktop & Laptop', bsd:'BSD & UNIX', mobile:'Mobile', server:'Server & Enterprise', gaming:'Gaming', security:'Security & Privacy', legacy:'Lightweight & Legacy', embedded:'Embedded & Real-Time' };
+var OS_CAT_LABEL_PT = { all:'Todas as categorias', apple:'Apple', desktop:'Desktop e Laptop', bsd:'BSD e UNIX', mobile:'Celulares', server:'Servidores e Empresas', gaming:'Jogos', security:'Segurança e Privacidade', legacy:'Leves e Legado', embedded:'Embarcados e Tempo Real' };
+var OS_CAT_LABEL_ES = { all:'Todas las categorías', apple:'Apple', desktop:'Escritorio y portátiles', bsd:'BSD y UNIX', mobile:'Móviles', server:'Servidores y empresas', gaming:'Juegos', security:'Seguridad y privacidad', legacy:'Ligeros y legado', embedded:'Embebidos y tiempo real' };
+function osCatLabel(k){ return (LANG==='pt' ? OS_CAT_LABEL_PT : LANG==='es' ? OS_CAT_LABEL_ES : OS_CAT_LABEL)[k] || OS_CAT_LABEL[k] || k; }
+function osLicLabel(l){ return l==='oss' ? ost('licOss') : l==='free' ? ost('licFree') : l==='commercial' ? ost('licCommercial') : ost('licMixed'); }
+
+/* ---------- Apple section — verified facts, researched Dec 7–8, 2026 from Apple's security releases ---------- */
+var OS_APPLE = [
+ { id:'ios', name:'iOS', dev:'Apple', cats:['apple','mobile'], devices:['Smartphone'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-08', latest:'27.2.1', released:'Nov 9, 2026', url:'https://www.apple.com/ios/', dl:'https://support.apple.com/en-us/HT204204', kind:'Operating system', featured:true,
+   compat:'iPhone 11, iPhone SE (2nd generation) and newer. Older branch still patched the same day: iOS 26.7.3. Note: iOS 27.3 was at release-candidate stage on Dec 7, 2026 — it is not a public release.',
+   install:'On the iPhone: Settings > General > Software Update. Recovery or restore: Finder on a Mac, or the Apple Devices app on Windows.',
+   note:'Apple signing: after you install an iOS update you cannot downgrade to the previous version. No IPSW or firmware files are offered here — updates come only from Apple.' },
+ { id:'ipados', name:'iPadOS', dev:'Apple', cats:['apple','mobile'], devices:['Tablet'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-08', latest:'27.2.1', released:'Nov 9, 2026', url:'https://www.apple.com/ipados/', dl:'https://support.apple.com/en-us/HT204204', kind:'Operating system', featured:false,
+   compat:'iPad mini (6th generation / A17 Pro), iPad (10th generation / A16), iPad Air (4th and 5th generation, M2, M3, M4), iPad Pro 11-inch (2nd generation and later), iPad Pro 12.9-inch (4th generation and later), and iPad (9th generation). Older branch still patched the same day: iPadOS 26.7.3.',
+   install:'On the iPad: Settings > General > Software Update. Recovery or restore: Finder on a Mac, or the Apple Devices app on Windows.',
+   note:'Apple signing: after you install an iPadOS update you cannot downgrade to the previous version. No IPSW or firmware files are offered here.' },
+ { id:'macos', name:'macOS 27 “Golden Gate”', dev:'Apple', cats:['apple','desktop'], devices:['Desktop','Laptop'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-08', latest:'27.2.1', released:'Nov 9, 2026', url:'https://www.apple.com/macos/', dl:'https://support.apple.com/en-us/HT201541', kind:'Operating system', featured:true,
+   compat:'macOS 27 requires a Mac with Apple silicon. Intel Macs staying on Tahoe receive macOS Tahoe 26.7.3; macOS Sequoia 15.8.3 was also released on Nov 9, 2026 for its branch.',
+   install:'On the Mac: System Settings > General > Software Update. Recovery uses macOS Recovery or a Finder restore, per Apple Support.',
+   note:'NexaStream never redistributes macOS installers — macOS is obtained only from Apple through Software Update or the App Store, per Apple\u2019s licensing.' },
+ { id:'watchos', name:'watchOS', dev:'Apple', cats:['apple'], devices:['Wearable'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-08', latest:'27.2.1', released:'Nov 9, 2026', url:'https://www.apple.com/watchos/', dl:'https://support.apple.com/watch', kind:'Operating system', featured:false,
+   compat:'Apple Watch models supported by watchOS 27 — check the official Apple page for your model.',
+   install:'Watch app on the paired iPhone, or Settings > General > Software Update on the Apple Watch itself.',
+   note:'Apple signing: after you install a watchOS update you cannot downgrade to the previous version.' },
+ { id:'tvos', name:'tvOS', dev:'Apple', cats:['apple'], devices:['TV'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-08', latest:'27.2.1', released:'Nov 9, 2026', url:'https://www.apple.com/tv/', dl:'https://support.apple.com/appletv', kind:'Operating system', featured:false,
+   compat:'Apple TV models supported by tvOS 27 — check the official Apple page for your model.',
+   install:'On Apple TV: Settings > System > Software Updates > Update Software.',
+   note:'Apple signing: after you install a tvOS update you cannot downgrade to the previous version.' },
+ { id:'visionos', name:'visionOS', dev:'Apple', cats:['apple'], devices:['Wearable'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-08', latest:'27.2.1', released:'Nov 9, 2026', url:'https://www.apple.com/apple-vision-pro/', dl:'https://support.apple.com/apple-vision-pro', kind:'Operating system', featured:false,
+   compat:'Apple Vision Pro.',
+   install:'On Apple Vision Pro: Settings > General > Software Update.',
+   note:'Apple signing: after you install a visionOS update you cannot downgrade to the previous version.' },
+ { id:'homepod', name:'HomePod software (audioOS)', dev:'Apple', cats:['apple'], devices:['Smart speaker'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-08', latest:'27.2.1', released:'Nov 18, 2026', url:'https://www.apple.com/homepod/', dl:'https://support.apple.com/homepod', kind:'Operating system', featured:false,
+   compat:'HomePod and HomePod mini.',
+   install:'Home app on iPhone, iPad or Mac: Home Settings > Software Update.',
+   note:'HomePod software is based on tvOS (often called audioOS) and updates only through Apple\u2019s Home app.' }
+];
+/* ---------- Core catalog rows: [id, name, developer, categories, devices, license, architectures, status, official site, official download page, classification, note, extra] ---------- */
+function _ose(a){ var o = { id:a[0], name:a[1], dev:a[2], cats:a[3].split(','), devices:a[4].split(','), lic:a[5], arch:a[6].split(','), status:a[7], url:a[8], dl:a[9]||a[8], kind:a[10]||'Operating system', note:a[11]||'', vstatus:'unverified', verDate:null, latest:null, released:null, featured:false }; if (a[12]) { for (var k in a[12]) o[k] = a[12][k]; } if (o.status === 'discontinued') o.vstatus = 'discontinued'; return o; }
+var OS_ROWS = [
+/* Desktop & Laptop */
+['windows-11','Microsoft Windows 11','Microsoft','desktop','Desktop,Laptop','commercial','x86-64,ARM64','active','https://www.microsoft.com/en-us/windows/windows-11','https://www.microsoft.com/en-us/software-download/windows11','Operating system','Proprietary. NexaStream does not redistribute Windows images — obtain Windows only from Microsoft.',{featured:true}],
+['windows-10','Microsoft Windows 10','Microsoft','desktop','Desktop,Laptop','commercial','x86-64,x86,ARM64','discontinued','https://www.microsoft.com/en-us/windows/windows-10','https://www.microsoft.com/en-us/software-download/windows10','Operating system','Microsoft ended support for Windows 10 on Oct 14, 2025. Listed for reference — prefer a supported system.'],
+['chromeos','ChromeOS','Google','desktop','Laptop','commercial','x86-64,ARM64','active','https://chromeos.google/','','Operating system','Ships on Chromebooks; it is not a general downloadable installer for PCs — see ChromeOS Flex.'],
+['chromeos-flex','ChromeOS Flex','Google','desktop,legacy','Desktop,Laptop','free','x86-64','active','https://chromeos.google/products/chromeos-flex/','','Operating system','Free from Google for PCs and Macs; installed with the official Chromebook Recovery Utility.'],
+['ubuntu','Ubuntu','Canonical','desktop,server','Desktop,Laptop,Server','oss','x86-64,ARM64,RISC-V','active','https://ubuntu.com/','https://ubuntu.com/download','Operating system','',{featured:true}],
+['debian','Debian','The Debian Project','desktop,server','Desktop,Laptop,Server','oss','x86-64,x86,ARM64,ARM32,RISC-V','active','https://www.debian.org/','https://www.debian.org/distrib/','Operating system','',{featured:true}],
+['fedora','Fedora Linux','Fedora Project (sponsored by Red Hat)','desktop,server','Desktop,Laptop,Server','oss','x86-64,ARM64','active','https://fedoraproject.org/','https://getfedora.org/','Operating system',''],
+['linux-mint','Linux Mint','Linux Mint team','desktop','Desktop,Laptop','oss','x86-64','active','https://linuxmint.com/','https://linuxmint.com/download.php','Operating system',''],
+['arch','Arch Linux','Arch Linux community','desktop','Desktop,Laptop','oss','x86-64','active','https://archlinux.org/','https://archlinux.org/download/','Operating system','Rolling release; installed manually following the official Installation Guide on the Arch Wiki.',{featured:true}],
+['manjaro','Manjaro','Manjaro community','desktop','Desktop,Laptop','oss','x86-64,ARM64','active','https://manjaro.org/','https://manjaro.org/download/','Operating system',''],
+['endeavouros','EndeavourOS','EndeavourOS team','desktop','Desktop,Laptop','oss','x86-64','active','https://endeavouros.com/','','Operating system',''],
+['opensuse','openSUSE','openSUSE Project','desktop,server','Desktop,Laptop,Server','oss','x86-64,ARM64','active','https://www.opensuse.org/','https://get.opensuse.org/','Operating system','Leap is the regular release; Tumbleweed is the rolling release.'],
+['suse-linux-enterprise','SUSE Linux Enterprise','SUSE','desktop,server','Desktop,Laptop,Server','commercial','x86-64,ARM64','active','https://www.suse.com/products/','','Operating system','Commercial editions for desktop (SLED) and server (SLES), sold with support subscriptions.'],
+['rhel','Red Hat Enterprise Linux','Red Hat (IBM)','desktop,server','Desktop,Laptop,Server','commercial','x86-64,ARM64,POWER','active','https://www.redhat.com/en/technologies/linux-platforms/enterprise-linux','','Operating system','Subscription-based; Red Hat offers a no-cost developer subscription on its site.'],
+['rocky','Rocky Linux','Rocky Enterprise Software Foundation','desktop,server','Desktop,Laptop,Server','oss','x86-64,ARM64','active','https://rockylinux.org/','https://rockylinux.org/download','Operating system','Community enterprise Linux, bug-for-bug compatible with RHEL.'],
+['almalinux','AlmaLinux','AlmaLinux OS Foundation','desktop,server','Desktop,Laptop,Server','oss','x86-64,ARM64','active','https://almalinux.org/','','Operating system','Community enterprise Linux, compatible with RHEL.'],
+['popos','Pop!_OS','System76','desktop','Desktop,Laptop','oss','x86-64','active','https://pop.system76.com/','','Operating system',''],
+['zorin','Zorin OS','Zorin Group','desktop','Desktop,Laptop','mixed','x86-64','active','https://zorin.com/os/','','Operating system','Core edition is free; the Pro edition is paid.'],
+['elementary','elementary OS','elementary, Inc.','desktop','Desktop,Laptop','oss','x86-64','active','https://elementary.io/','','Operating system','Offered as pay-what-you-want from the official site.'],
+['mxlinux','MX Linux','MX community','desktop,legacy','Desktop,Laptop','oss','x86-64,x86','active','https://mxlinux.org/','','Operating system','Lightweight midweight system, also suited to older hardware.'],
+['antix','antiX','antiX team','desktop,legacy','Desktop,Laptop','oss','x86-64,x86','active','https://antixlinux.com/','','Operating system','Very lightweight, designed for older computers.'],
+['linux-lite','Linux Lite','Linux Lite team','desktop','Desktop,Laptop','oss','x86-64','active','https://www.linuxliteos.com/','','Operating system',''],
+['lubuntu','Lubuntu','Lubuntu team','desktop,legacy','Desktop,Laptop','oss','x86-64','active','https://lubuntu.me/','','Operating system','Lightweight Ubuntu flavor with LXQt.'],
+['xubuntu','Xubuntu','Xubuntu community','desktop','Desktop,Laptop','oss','x86-64','active','https://xubuntu.org/','','Operating system','Ubuntu flavor with Xfce.'],
+['kubuntu','Kubuntu','Kubuntu community','desktop','Desktop,Laptop','oss','x86-64','active','https://kubuntu.org/','','Operating system','Ubuntu flavor with KDE Plasma.'],
+['kde-neon','KDE neon','KDE','desktop','Desktop,Laptop','oss','x86-64','active','https://neon.kde.org/','','Operating system','Ubuntu-based, shipping the latest KDE Plasma.'],
+['nixos','NixOS','NixOS Foundation','desktop,server','Desktop,Laptop,Server','oss','x86-64,ARM64','active','https://nixos.org/','','Operating system','Declarative system built on the Nix package manager.'],
+['gentoo','Gentoo','Gentoo Foundation','desktop,server','Desktop,Laptop,Server','oss','x86-64,x86,ARM64,ARM32,RISC-V','active','https://www.gentoo.org/','','Operating system','Source-based distribution you compile and configure yourself.'],
+['slackware','Slackware','Patrick Volkerding','desktop,server','Desktop,Laptop,Server','oss','x86-64,x86,ARM64','active','http://www.slackware.com/','','Operating system','One of the oldest surviving Linux distributions (since 1993).'],
+['alpine','Alpine Linux','Alpine Linux team','desktop,server,embedded','Server,Embedded','oss','x86-64,x86,ARM64,ARM32','active','https://www.alpinelinux.org/','','Operating system','Small, security-oriented system popular for containers and embedded use.'],
+['void','Void Linux','Void Linux team','desktop','Desktop,Laptop','oss','x86-64,x86,ARM64,ARM32','active','https://voidlinux.org/','','Operating system','Independent distribution using the runit init system.'],
+['mageia','Mageia','Mageia community','desktop','Desktop,Laptop','oss','x86-64,ARM64','active','https://www.mageia.org/','','Operating system','Community fork of the former Mandriva Linux.'],
+['pclinuxos','PCLinuxOS','PCLinuxOS community','desktop','Desktop,Laptop','oss','x86-64','active','https://www.pclinuxos.com/','','Operating system',''],
+['deepin','Deepin','Deepin community','desktop','Desktop,Laptop','oss','x86-64,ARM64','active','https://www.deepin.org/','','Operating system',''],
+['garuda','Garuda Linux','Garuda team','desktop,gaming','Desktop,Laptop','oss','x86-64','active','https://garudalinux.org/','','Operating system','Arch-based, performance- and gaming-oriented editions.'],
+['nobara','Nobara','GloriousEggroll (Thomas Crider)','desktop,gaming','Desktop,Laptop','oss','x86-64','active','https://nobaraproject.org/','','Operating system','Fedora-based, tuned for gaming and content creation.'],
+['bazzite','Bazzite','Universal Blue','desktop,gaming','Desktop,Laptop,Gaming','oss','x86-64','active','https://bazzite.gg/','','Operating system','Fedora Atomic-based gaming system for PCs and handhelds such as Steam Deck.',{featured:true}],
+['clear-linux','Clear Linux (archives)','Intel','desktop','Desktop,Laptop','oss','x86-64','discontinued','https://www.clearlinux.org/','','Operating system','Intel discontinued Clear Linux in 2025; the official site remains as an archive. Listed for reference only.'],
+/* BSD & UNIX */
+['freebsd','FreeBSD','The FreeBSD Project','bsd,server','Server,Desktop','oss','x86-64,x86,ARM64,ARM32,RISC-V','active','https://www.freebsd.org/','https://www.freebsd.org/where/','Operating system','',{featured:true}],
+['openbsd','OpenBSD','The OpenBSD Project','bsd,server,security','Server,Desktop','oss','x86-64,x86,ARM64,ARM32','active','https://www.openbsd.org/','','Operating system','Known for its proactive security audit of the base system.'],
+['netbsd','NetBSD','The NetBSD Foundation','bsd,server,embedded','Server,Embedded','oss','x86-64,x86,ARM64,ARM32','active','https://www.netbsd.org/','','Operating system','Famous for running on an unusually wide range of hardware platforms.'],
+['dragonfly','DragonFly BSD','DragonFly BSD project','bsd','Desktop,Server','oss','x86-64','active','https://www.dragonflybsd.org/','','Operating system','Forked from FreeBSD; home of the HAMMER2 file system.'],
+['ghostbsd','GhostBSD','GhostBSD team','bsd,desktop','Desktop,Laptop','oss','x86-64','active','https://www.ghostbsd.org/','','Operating system','FreeBSD-based desktop system with a graphical installer.'],
+['midnightbsd','MidnightBSD','MidnightBSD project','bsd,desktop','Desktop','oss','x86-64,x86','active','https://www.midnightbsd.org/','','Operating system','FreeBSD-derived desktop system.'],
+['hardenedbsd','HardenedBSD','HardenedBSD Foundation','bsd,security','Server,Desktop','oss','x86-64,ARM64','active','https://hardenedbsd.org/','','Operating system','Security-hardened fork of FreeBSD.'],
+['illumos','illumos','illumos community','bsd,server','Server','oss','x86-64','active','https://illumos.org/','','Operating system','OpenSolaris-derived kernel and base system; distributions such as OpenIndiana and SmartOS build on it.'],
+['openindiana','OpenIndiana','OpenIndiana project','bsd,desktop,server','Desktop,Server','oss','x86-64','active','https://www.openindiana.org/','','Operating system','illumos distribution, successor to OpenSolaris.'],
+['smartos','SmartOS','MNX Solutions','bsd,server','Server','oss','x86-64','active','https://www.smartos.org/','','Operating system','illumos-based hypervisor platform.'],
+['oracle-solaris','Oracle Solaris','Oracle','bsd,server','Server','commercial','SPARC,x86-64','active','https://www.oracle.com/solaris/','','Operating system','Proprietary UNIX; licensing and downloads are handled by Oracle.'],
+['aix','IBM AIX','IBM','bsd,server','Server','commercial','POWER','active','https://www.ibm.com/products/aix','','Operating system','Proprietary UNIX for IBM Power systems.'],
+['hpux','HP-UX','Hewlett Packard Enterprise','bsd,server','Server','commercial','Itanium,PA-RISC','active','https://www.hpe.com/','','Operating system','Proprietary UNIX for HPE Integrity servers — check HPE\u2019s site for its current status and licensing.'],
+['openvms','OpenVMS','VMS Software, Inc.','bsd,server','Server','commercial','x86-64,VAX,Alpha,Itanium','active','https://vmssoftware.com/','','Operating system','The classic VMS system, now developed by VMS Software, including an x86-64 port.'],
+['minix','MINIX','MINIX 3 team','bsd,embedded','Embedded,Desktop','oss','x86,ARM32','discontinued','https://minix3.org/','','Operating system','Educational UNIX-like system; no recent releases — listed for history and education.'],
+['gnu-hurd','GNU Hurd','GNU Project','bsd,desktop','Desktop','oss','x86-64,x86','experimental','https://www.gnu.org/software/hurd/','','Operating system (experimental kernel)','The GNU project\u2019s own kernel — experimental and under long-term development.'],
+['plan9','Plan 9','Plan 9 Foundation','bsd,legacy','Desktop,Server','oss','x86-64,ARM64,ARM32','experimental','https://9p.io/plan9/','','Operating system (research)','Research operating system from Bell Labs, continued by the Plan 9 Foundation.'],
+['inferno','Inferno','Vita Nuova Holdings','bsd,embedded','Embedded','mixed','x86,ARM32','discontinued','http://www.vitanuova.com/inferno/','','Operating system','Historical distributed operating system from Bell Labs, distributed by Vita Nuova.'],
+/* Mobile */
+['android','Android','Google / Open Handset Alliance','mobile','Smartphone,Tablet','mixed','ARM64,ARM32,x86-64','active','https://www.android.com/','','Operating system','Updates for your phone come from its maker or carrier; AOSP is the open-source base (separate entry).',{featured:true}],
+['aosp','AOSP — Android Open Source Project','Google','mobile','Smartphone,Tablet','oss','ARM64,ARM32,x86-64','active','https://source.android.com/','','Operating system (source project)','The open-source Android codebase — a source project you build, not a ready-made phone installer.'],
+['grapheneos','GrapheneOS','GrapheneOS Foundation','mobile,security','Smartphone','oss','ARM64','active','https://grapheneos.org/','','Operating system','Privacy- and security-hardened Android for supported Google Pixel devices; install via the official web installer or CLI releases page.',{featured:true}],
+['lineageos','LineageOS','LineageOS community','mobile','Smartphone,Tablet','oss','ARM64,ARM32','active','https://lineageos.org/','','Operating system','Supported devices, bootloader unlock and recovery steps differ per model — follow the official LineageOS wiki for your exact device.'],
+['eos','/e/OS','e Foundation','mobile','Smartphone','oss','ARM64,ARM32','active','https://e.foundation/e-os/','','Operating system','De-Googled Android-based system from the e Foundation.'],
+['calyxos','CalyxOS','The Calyx Institute','mobile,security','Smartphone','oss','ARM64','active','https://calyxos.org/','','Operating system','Privacy-focused Android, primarily for supported Pixel devices.'],
+['divestos','DivestOS (archives)','DivestOS project','mobile,security','Smartphone','oss','ARM64,ARM32','discontinued','https://divestos.org/','','Operating system','The project ended in December 2024; its site remains as an archive. Listed for reference only.'],
+['postmarketos','postmarketOS','postmarketOS community','mobile','Smartphone','oss','ARM64,ARM32','active','https://postmarketos.org/','','Operating system','Linux distribution aiming to give phones a ten-year lifecycle; device support varies widely.'],
+['ubuntu-touch','Ubuntu Touch','UBports Foundation','mobile','Smartphone,Tablet','oss','ARM64,ARM32','active','https://ubuntu-touch.io/','','Operating system','Community-maintained Ubuntu for phones and tablets.'],
+['sailfish','Sailfish OS','Jolla','mobile','Smartphone','mixed','ARM64,ARM32','active','https://sailfishos.org/','','Operating system','Community ports are free; Jolla\u2019s licensed edition for supported Sony Xperia phones is paid.'],
+['pureos','PureOS','Purism','mobile,desktop','Smartphone,Laptop','oss','ARM64,x86-64','active','https://pureos.net/','','Operating system','Ships on Purism\u2019s Librem phones and laptops.'],
+['mobian','Mobian','Mobian project','mobile','Smartphone','oss','ARM64','active','https://mobian.org/','','Operating system','Debian for mobile devices.'],
+['plasma-mobile','Plasma Mobile','KDE','mobile','Smartphone','oss','ARM64','experimental','https://plasma-mobile.org/','','Operating system (mobile shell)','KDE\u2019s mobile platform, shipped on top of mobile Linux distributions.'],
+['kaios','KaiOS','KaiOS Technologies','mobile','Smartphone','commercial','ARM32','active','https://www.kaiostech.com/','','Operating system','For smart feature phones; it ships on devices and is not a user-downloadable installer.'],
+['tizen','Tizen','Linux Foundation / Samsung','mobile,embedded','TV,Wearable,Embedded','oss','ARM64,ARM32,x86-64','active','https://www.tizen.org/','','Operating system','Today it is mainly found on Samsung TVs and wearables.'],
+['harmonyos','HarmonyOS','Huawei','mobile','Smartphone,Tablet','commercial','ARM64','active','https://www.harmonyos.com/','','Operating system','Ships on Huawei devices; updates are delivered by Huawei, not as public installers.'],
+['fireos','Fire OS','Amazon','mobile','Tablet,TV','commercial','ARM64,ARM32','active','https://developer.amazon.com/en-US/docs/fire-tv/fire-os-overview.html','','Operating system','Amazon\u2019s Android-based system for Fire tablets and Fire TV; not a general download.'],
+['fuchsia','Fuchsia','Google','mobile,embedded','Embedded','oss','ARM64,x86-64','active','https://fuchsia.dev/','','Operating system (source project)','Open-source system from Google; in production it has shipped on Nest Hub devices, not as a phone installer.'],
+['luneos','LuneOS','webOS Ports community','mobile','Smartphone','oss','ARM64,ARM32','experimental','https://webos-ports.org/','','Operating system','Community continuation of webOS for a small set of devices.']
+];
+var OS_ROWS2 = [
+/* Server & Enterprise */
+['windows-server','Windows Server','Microsoft','server','Server','commercial','x86-64,ARM64','active','https://www.microsoft.com/en-us/windows-server','','Operating system','Proprietary; evaluation and licensing are handled by Microsoft.'],
+['ubuntu-server','Ubuntu Server','Canonical','server','Server','oss','x86-64,ARM64,RISC-V','active','https://ubuntu.com/download/server','','Operating system',''],
+['debian-server','Debian (server)','The Debian Project','server','Server','oss','x86-64,x86,ARM64,ARM32,RISC-V','active','https://www.debian.org/distrib/','','Operating system','The same official Debian installer images cover server installs (choose no desktop environment).'],
+['oracle-linux','Oracle Linux','Oracle','server','Server','mixed','x86-64,ARM64','active','https://www.oracle.com/linux/','','Operating system','Free to download and use; Oracle support subscriptions are paid.'],
+['amazon-linux','Amazon Linux','Amazon Web Services','server','Server','oss','x86-64,ARM64','active','https://aws.amazon.com/linux/amazon-linux-2023/','','Operating system','Built for AWS EC2 and containers; distributed through AWS.'],
+['fedora-server','Fedora Server','Fedora Project','server','Server','oss','x86-64,ARM64','active','https://fedoraproject.org/server/','','Operating system',''],
+['proxmox','Proxmox VE','Proxmox Server Solutions','server','Server','mixed','x86-64','active','https://www.proxmox.com/en/products/proxmox-virtual-environment','','Virtualization platform','Free to use; paid support subscriptions available. Runs VMs and containers on Debian.',{featured:true}],
+['truenas','TrueNAS','iXsystems','bsd,server','Server,NAS','mixed','x86-64','active','https://www.truenas.com/','','NAS operating system','TrueNAS CORE is FreeBSD-based; TrueNAS SCALE is the Linux-based edition (next entry).'],
+['truenas-scale','TrueNAS SCALE','iXsystems','server','Server,NAS','oss','x86-64','active','https://www.truenas.com/truenas-scale/','','NAS operating system','Linux-based TrueNAS edition for NAS and scale-out storage.'],
+['openmediavault','OpenMediaVault','Volker Theile','server','Server,NAS','oss','x86-64,ARM64,ARM32','active','https://www.openmediavault.org/','','NAS operating system','Debian-based NAS solution.'],
+['xigmanas','XigmaNAS','XigmaNAS team','server,bsd','Server,NAS','oss','x86-64','active','https://www.xigmanas.com/','','NAS operating system','FreeBSD-based NAS system.'],
+['openwrt','OpenWrt','OpenWrt Project','server,embedded','Router,Embedded','oss','ARM64,ARM32,x86-64','active','https://openwrt.org/','','Operating system (routers & embedded)','Linux for routers and embedded devices — pick the exact official build for your hardware model.'],
+['opnsense','OPNsense','Deciso B.V.','server,bsd,security','Server,Router','oss','x86-64','active','https://opnsense.org/','','Firewall / routing platform','FreeBSD-based firewall and routing platform.'],
+['pfsense','pfSense','Netgate','server,bsd,security','Server,Router','mixed','x86-64','active','https://www.pfsense.org/','','Firewall / routing platform','pfSense CE is open source; pfSense Plus is Netgate\u2019s commercial edition.'],
+/* Gaming */
+['steamos','SteamOS','Valve','gaming','Gaming,Desktop','mixed','x86-64','active','https://store.steampowered.com/steamos/','','Operating system','Ships on Steam Deck. Valve publishes an official Steam Deck recovery image and instructions; check the official page for any general PC release.',{featured:true}],
+['chimeraos','ChimeraOS','ChimeraOS team','gaming','Gaming,Desktop','oss','x86-64','active','https://chimeraos.org/','','Operating system','Console-like gaming PC system built on Arch Linux.'],
+['batocera','Batocera','Batocera team','gaming','Gaming,Desktop','oss','x86-64,ARM64,ARM32','active','https://batocera.org/','','Retro-gaming operating system','Retro-gaming system for PCs, Raspberry Pi and many single-board computers.'],
+['lakka','Lakka','Lakka team','gaming','Gaming','oss','ARM64,ARM32,x86-64','active','https://www.lakka.tv/','','Retro-gaming operating system','Lightweight RetroArch-based system for retro gaming.'],
+['retropie','RetroPie','RetroPie project','gaming','Gaming','oss','ARM64,ARM32,x86-64','active','https://retropie.org.uk/','','Retro-gaming distribution','Turns a Raspberry Pi or PC into a retro-gaming machine.'],
+['recalbox','Recalbox','Recalbox team','gaming','Gaming','oss','ARM64,ARM32,x86-64','active','https://www.recalbox.com/','','Retro-gaming operating system',''],
+/* Security & Privacy */
+['kali','Kali Linux','Offensive Security','desktop,security','Desktop,Laptop','oss','x86-64,ARM64,ARM32','active','https://www.kali.org/','','Operating system (security)','Penetration-testing distribution. Use it only on systems you own or are authorized to test.',{featured:true}],
+['parrot','Parrot OS','Parrot Security team','desktop,security','Desktop,Laptop','oss','x86-64,ARM64','active','https://parrotsec.org/','','Operating system (security)','Security, privacy and development editions.'],
+['tails','Tails','Tails project','desktop,security','Desktop,Laptop','oss','x86-64','active','https://tails.net/','','Operating system (privacy)','Amnesic live system that routes connections through Tor; designed to run from a USB stick and leave no trace.'],
+['qubes','Qubes OS','Qubes OS project','desktop,security','Desktop,Laptop','oss','x86-64','active','https://www.qubes-os.org/','','Operating system (security)','Security by isolation with virtual machines — check its official hardware compatibility list before installing.'],
+['whonix','Whonix','Whonix project','security','Desktop,Server','oss','x86-64,ARM64','active','https://www.whonix.org/','','Operating system (privacy)','Tor-based system designed to run inside virtual machines.'],
+['blackarch','BlackArch','BlackArch team','security','Desktop,Laptop','oss','x86-64,ARM64','active','https://blackarch.org/','','Operating system (security)','Arch-based penetration-testing distribution with a large tool repository.'],
+['kodachi','Linux Kodachi','Kodachi project','security','Desktop,Laptop','oss','x86-64','active','https://www.digi77.com/linux-kodachi/','','Operating system (privacy)','Live privacy-focused system — check its official site for the current project status.'],
+/* Lightweight & Legacy */
+['freedos','FreeDOS','FreeDOS project','legacy','Desktop','oss','x86','active','https://www.freedos.org/','','Operating system','Free, open-source DOS-compatible system.'],
+['kolibrios','KolibriOS','KolibriOS team','legacy','Desktop','oss','x86','active','https://kolibrios.org/','','Operating system','Tiny graphical operating system written in assembly — it fits on a floppy disk.'],
+['haiku','Haiku','Haiku, Inc.','legacy,desktop','Desktop,Laptop','oss','x86-64,x86,ARM64','active','https://www.haiku-os.org/','','Operating system','Open-source system inspired by BeOS.'],
+['reactos','ReactOS','ReactOS Foundation','legacy,desktop','Desktop,Laptop','oss','x86,x86-64','experimental','https://reactos.org/','','Operating system (experimental)','Aims for binary compatibility with Windows software; still in alpha after decades of development.'],
+['serenityos','SerenityOS','SerenityOS community','legacy','Desktop','oss','x86-64','experimental','https://www.serenityos.org/','','Operating system (hobby)','Hobby graphical Unix-like system built from scratch.'],
+['arcaos','ArcaOS','Arca Noae','legacy','Desktop','commercial','x86,x86-64','active','https://www.arcanoae.com/arcaos/','','Operating system','Commercial successor to IBM OS/2, sold and supported by Arca Noae.'],
+['riscos','RISC OS','RISC OS Open Ltd','legacy','Desktop','oss','ARM32,ARM64','active','https://www.riscosopen.org/','','Operating system','The original ARM operating system, still developed openly for Raspberry Pi and other ARM boards.'],
+['morphos','MorphOS','MorphOS Team','legacy','Desktop','commercial','PowerPC','active','https://www.morphos-team.net/','','Operating system','Amiga-inspired system for PowerPC hardware.'],
+['aros','AROS','AROS team','legacy','Desktop','oss','x86-64,x86,ARM32','active','https://aros.sourceforge.io/','','Operating system','Open-source system aiming for AmigaOS compatibility.'],
+['amigaos','AmigaOS','Hyperion Entertainment','legacy','Desktop','commercial','PowerPC,68k','active','https://www.hyperion-entertainment.com/','','Operating system','AmigaOS 4 runs on PowerPC Amiga systems; sold by Hyperion Entertainment.'],
+['menuetos','MenuetOS','MenuetOS team','legacy','Desktop','free','x86,x86-64','active','http://menuetos.net/','','Operating system','Written entirely in assembly; the 64-bit edition is freeware.'],
+['syllable','Syllable','Syllable project','legacy','Desktop','oss','x86','discontinued','http://web.syllable.org/','','Operating system','Discontinued desktop system — listed for history.'],
+['os2','OS/2','IBM','legacy','Desktop','commercial','x86','discontinued','https://www.ibm.com/','','Operating system','IBM\u2019s discontinued operating system; its living successor is ArcaOS (above).'],
+/* Embedded & Real-Time */
+['freertos','FreeRTOS','Amazon Web Services','embedded','Embedded','oss','ARM32,ARM64,RISC-V','active','https://www.freertos.org/','','RTOS kernel (source project)','A real-time kernel you integrate into your own firmware — an SDK/source project, not a ready-to-run end-user OS.'],
+['zephyr','Zephyr','Linux Foundation','embedded','Embedded','oss','ARM32,ARM64,RISC-V,x86','active','https://zephyrproject.org/','','RTOS (source project)','Real-time operating system for connected, resource-constrained devices — distributed as source.'],
+['rtems','RTEMS','RTEMS Project','embedded','Embedded','oss','ARM32,ARM64,RISC-V,POWER','active','https://www.rtems.org/','','RTOS (source project)','Real-time executive used in space, medical and industrial systems.'],
+['qnx','QNX','BlackBerry','embedded','Embedded','commercial','ARM64,x86-64','active','https://blackberry.qnx.com/en','','Commercial RTOS','Commercial RTOS for automotive and embedded systems; BlackBerry runs non-commercial licensing programs — check the official site.'],
+['vxworks','VxWorks','Wind River','embedded','Embedded','commercial','ARM64,x86-64,POWER','active','https://www.windriver.com/products/vxworks','','Commercial RTOS','Commercial RTOS for aerospace, industrial and medical devices.'],
+['threadx','Eclipse ThreadX','Eclipse Foundation','embedded','Embedded','oss','ARM32,RISC-V','active','https://threadx.io/','','RTOS (source project)','Formerly Microsoft Azure RTOS ThreadX, now an Eclipse Foundation open-source project.'],
+['nuttx','Apache NuttX','Apache Software Foundation','embedded','Embedded','oss','ARM32,ARM64,RISC-V','active','https://nuttx.apache.org/','','RTOS (source project)','POSIX-like real-time operating system for microcontrollers.'],
+['ecos','eCos','eCos community','embedded','Embedded','oss','ARM32,x86,POWER','active','https://ecos.sourceware.org/','','RTOS (source project)','Long-running embedded RTOS; development is quiet but the project and sources remain available.'],
+['yocto','Yocto Project','Linux Foundation','embedded','Embedded','oss','ARM64,ARM32,x86-64,RISC-V','active','https://www.yoctoproject.org/','','Build system / framework — not an OS','Builds custom embedded Linux distributions. A framework and toolset, not a finished operating system.'],
+['buildroot','Buildroot','Buildroot community','embedded','Embedded','oss','ARM64,ARM32,x86-64,RISC-V','active','https://buildroot.org/','','Build system / framework — not an OS','Builds complete embedded Linux systems and root filesystems. A tool, not a finished operating system.'],
+['integrity','INTEGRITY','Green Hills Software','embedded','Embedded','commercial','ARM64,POWER,x86-64','active','https://www.ghs.com/products/rtos/integrity.html','','Commercial RTOS','Safety- and security-certified RTOS for critical systems.']
+];
+var OS_CATALOG = OS_APPLE.concat(OS_ROWS.map(_ose), OS_ROWS2.map(_ose));
+function osById(id){ for (var i=0;i<OS_CATALOG.length;i++) if (OS_CATALOG[i].id===id) return OS_CATALOG[i]; return null; }
+
+/* ---------- state & local storage (reports / submissions / ratings — local only) ---------- */
+var osState = { q:'', cat:'all', device:'all', lic:'all', arch:'all', status:'all', sort:'newest', view:'list', detailId:null, compare:[] };
+var OS_LOCAL_KEY = 'nexastream_os_local_v1';
+function osLocal(){ try { var d = JSON.parse(localStorage.getItem(OS_LOCAL_KEY)); if (d && typeof d==='object') return { reports:d.reports||[], subs:d.subs||[], ratings:d.ratings||{} }; } catch(e){} return { reports:[], subs:[], ratings:{} }; }
+function osLocalSave(d){ try { localStorage.setItem(OS_LOCAL_KEY, JSON.stringify(d)); } catch(e){} }
+var osHashGuard = false;
+function osSetHash(){ var h = '#os'; if (osState.view==='detail' && osState.detailId) h = '#os/'+osState.detailId; else if (osState.view==='compare') h = '#os/compare'; else if (osState.cat!=='all') h = '#os/'+osState.cat; if (location.hash !== h){ osHashGuard = true; try { location.hash = h; } catch(e){} } }
+function osBadge(o){ if (o.vstatus==='verified') return '<span class="os-badge verified">'+ost('verified')+'</span>'; if (o.vstatus==='discontinued' || o.status==='discontinued') return '<span class="os-badge discontinued">'+ost('discontinued')+'</span>'; return '<span class="os-badge unverified">'+ost('unverified')+'</span>'; }
+function osLifeBadge(o){ if (o.status==='active') return '<span class="os-badge lifecycle">'+ost('active')+'</span>'; if (o.status==='experimental') return '<span class="os-badge lifecycle">'+ost('experimental')+'</span>'; return ''; }
+function osFiltered(){ var q = osState.q.trim().toLowerCase(); return OS_CATALOG.filter(function(o){
+  if (osState.cat!=='all' && o.cats.indexOf(osState.cat)<0) return false;
+  if (osState.device!=='all' && o.devices.indexOf(osState.device)<0) return false;
+  if (osState.lic!=='all' && o.lic!==osState.lic) return false;
+  if (osState.arch!=='all' && o.arch.indexOf(osState.arch)<0) return false;
+  if (osState.status==='verified' && o.vstatus!=='verified') return false;
+  if (osState.status==='discontinued' && o.status!=='discontinued') return false;
+  if (osState.status!=='all' && osState.status!=='verified' && osState.status!=='discontinued' && o.status!==osState.status) return false;
+  if (q){ var hay = (o.name+' '+o.dev+' '+o.cats.join(' ')+' '+o.kind).toLowerCase(); if (hay.indexOf(q)<0) return false; }
+  return true;
+}).sort(function(a,b){ if (osState.sort==='name') return a.name.localeCompare(b.name); var av = a.verDate||'', bv = b.verDate||''; if (av!==bv) return bv.localeCompare(av); return a.name.localeCompare(b.name); }); }
+function osCard(o){ var inCmp = osState.compare.indexOf(o.id)>=0;
+  return '<div class="os-card"><div style="display:flex;gap:6px;flex-wrap:wrap">'+osBadge(o)+osLifeBadge(o)+'</div>' +
+  '<h3>'+esc(o.name)+'</h3><div class="dev">'+esc(o.dev)+'</div>' +
+  (o.latest ? '<p><b style="color:var(--text)">'+ost('latest')+': '+esc(o.latest)+'</b>'+(o.released ? ' · '+esc(o.released) : '')+'</p>' : '') +
+  '<p>'+esc(o.kind)+' · '+esc(osLicLabel(o.lic))+'</p>' +
+  '<div class="os-tags">'+o.cats.filter(function(c){return c!=='apple';}).map(function(c){ return '<span class="os-tag">'+esc(osCatLabel(c))+'</span>'; }).join('')+o.arch.map(function(a){ return '<span class="os-tag">'+esc(a)+'</span>'; }).join('')+'</div>' +
+  '<div class="row"><button class="btn small primary" data-os-detail="'+o.id+'">'+ost('details')+'</button>' +
+  '<a class="btn small" href="'+esc(o.dl)+'" target="_blank" rel="noopener">'+ost('officialDl')+'</a>' +
+  '<button class="btn small'+(inCmp?' primary':'')+'" data-os-cmp="'+o.id+'">'+(inCmp ? ost('inCompare') : ost('addCompare'))+'</button></div></div>';
+}
+/* ---------- rendering ---------- */
+function osRenderTray(){ var el = $('osTray'); if (!el) return;
+  if (!osState.compare.length){ el.style.display='none'; el.innerHTML=''; return; }
+  el.style.display='flex';
+  el.innerHTML = '<b>'+ost('compare')+' ('+osState.compare.length+'/5)</b>' + osState.compare.map(function(id){ var o = osById(id); return o ? '<span class="os-tag" style="font-size:12.5px;padding:4px 10px">'+esc(o.name)+' <button data-os-cmp="'+id+'" aria-label="'+ost('remove')+'" style="background:none;border:0;color:var(--danger);font:inherit;font-weight:800;cursor:pointer;padding:0;min-height:0">✕</button></span>' : ''; }).join('') +
+  '<span class="grow"></span><button class="btn small" id="osCmpClear">'+ost('clear')+'</button><button class="btn small primary" id="osCmpGo">'+ost('compareNow')+'</button>';
+  $('osCmpClear').onclick = function(){ osState.compare = []; osRenderTray(); osRenderResults(); };
+  $('osCmpGo').onclick = function(){ if (osState.compare.length < 2){ toast(ost('needTwo')); return; } osState.view='compare'; osSetHash(); renderOSCenter(); window.scrollTo(0,0); };
+}
+function osRenderSections(){ var el = $('osSections'); if (!el) return;
+  var pristine = osState.cat==='all' && !osState.q.trim() && osState.device==='all' && osState.lic==='all' && osState.arch==='all' && osState.status==='all';
+  if (!pristine){ el.innerHTML=''; return; }
+  var feat = OS_CATALOG.filter(function(o){ return o.featured; });
+  var recent = OS_CATALOG.filter(function(o){ return o.vstatus==='verified'; }).sort(function(a,b){ return (b.verDate||'').localeCompare(a.verDate||''); });
+  el.innerHTML =
+    '<h3 class="section-title">'+ost('appleTitle')+'</h3><div class="os-note">'+ost('appleNote')+'</div><div class="os-grid" style="margin-bottom:8px">'+OS_APPLE.map(osCard).join('')+'</div>' +
+    '<h3 class="section-title">'+ost('featured')+'</h3><div class="os-grid" style="margin-bottom:8px">'+feat.map(osCard).join('')+'</div>' +
+    '<h3 class="section-title">'+ost('recent')+'</h3><div class="os-grid">'+recent.map(osCard).join('')+'</div>';
+}
+function osRenderResults(){ var el = $('osResults'); if (!el) return; var list = osFiltered();
+  el.innerHTML = '<h3 class="section-title">'+ost('allSystems')+' <span style="color:var(--muted);font-size:14px;font-weight:700">'+list.length+' '+ost('results')+'</span></h3>' +
+    (list.length ? '<div class="os-grid">'+list.map(osCard).join('')+'</div>' : '<div class="empty"><b>'+ost('empty')+'</b></div>');
+  osBindCards(el); osRenderSections(); var s = $('osSections'); if (s) osBindCards(s);
+}
+function osBindCards(root){ root.querySelectorAll('[data-os-detail]').forEach(function(b){ b.onclick = function(){ osOpenDetail(b.getAttribute('data-os-detail')); }; });
+  root.querySelectorAll('[data-os-cmp]').forEach(function(b){ b.onclick = function(){ osToggleCompare(b.getAttribute('data-os-cmp')); }; }); }
+function osToggleCompare(id){ var i = osState.compare.indexOf(id);
+  if (i>=0) osState.compare.splice(i,1);
+  else { if (osState.compare.length>=5){ toast(ost('maxFive')); return; } osState.compare.push(id); }
+  osRenderTray(); if (osState.view==='list'){ osRenderResults(); } if (osState.view==='detail'){ renderOSCenter(); } if (osState.view==='compare'){ renderOSCenter(); } }
+function osOpenDetail(id){ if (!osById(id)) return; osState.view='detail'; osState.detailId=id; osSetHash(); if (currentView!=='oscenter') go('oscenter'); else renderOSCenter(); window.scrollTo(0,0); }
+
+function renderOSCenter(){ var el = $('osContent'); if (!el) return;
+  if (osState.view==='detail' && osState.detailId && osById(osState.detailId)){ el.innerHTML = osDetailHTML(osById(osState.detailId)); osBindDetail(); return; }
+  if (osState.view==='compare'){ el.innerHTML = osCompareHTML(); osBindCompare(); return; }
+  osState.view = 'list';
+  var devOpts = ['Desktop','Laptop','Smartphone','Tablet','Server','Gaming','Router','NAS','Embedded','Wearable','TV'];
+  var archOpts = ['x86-64','x86','ARM64','ARM32','RISC-V','POWER','PowerPC'];
+  el.innerHTML =
+   '<h2 class="section-title" style="font-size:24px">'+ost('title')+'</h2>' +
+   '<p style="color:var(--muted);font-size:15px;line-height:1.65;max-width:820px;margin:0 0 16px">'+ost('sub')+'</p>' +
+   '<div class="os-banner">'+ost('banner')+'</div>' +
+   '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px"><div class="os-searchwrap"><input id="osSearch" type="search" autocomplete="off" placeholder="'+esc(ost('searchPh'))+'" value="'+esc(osState.q)+'"><div class="os-ac" id="osAC" style="display:none"></div></div>' +
+   '<select id="osSort" aria-label="Sort" style="background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:8px 12px;font:inherit;font-size:13.5px;font-weight:700"><option value="newest"'+(osState.sort==='newest'?' selected':'')+'>'+ost('sortNew')+'</option><option value="name"'+(osState.sort==='name'?' selected':'')+'>'+ost('sortName')+'</option></select></div>' +
+   '<div class="chips" id="osChips" style="margin-bottom:14px">'+OS_CATS.map(function(c){ return '<button class="chip'+(osState.cat===c[0]?' active':'')+'" data-os-cat="'+c[0]+'">'+esc(osCatLabel(c[0]))+'</button>'; }).join('')+'</div>' +
+   '<div class="os-filters">' +
+   '<select id="osFDevice"><option value="all">'+ost('fDevice')+'</option>'+devOpts.map(function(d){ return '<option value="'+d+'"'+(osState.device===d?' selected':'')+'>'+d+'</option>'; }).join('')+'</select>' +
+   '<select id="osFLic"><option value="all">'+ost('fLicense')+'</option>'+['oss','free','commercial','mixed'].map(function(l){ return '<option value="'+l+'"'+(osState.lic===l?' selected':'')+'>'+osLicLabel(l)+'</option>'; }).join('')+'</select>' +
+   '<select id="osFArch"><option value="all">'+ost('fArch')+'</option>'+archOpts.map(function(a){ return '<option value="'+a+'"'+(osState.arch===a?' selected':'')+'>'+a+'</option>'; }).join('')+'</select>' +
+   '<select id="osFStatus"><option value="all">'+ost('fStatus')+'</option><option value="active"'+(osState.status==='active'?' selected':'')+'>'+ost('active')+'</option><option value="experimental"'+(osState.status==='experimental'?' selected':'')+'>'+ost('experimental')+'</option><option value="verified"'+(osState.status==='verified'?' selected':'')+'>'+ost('verified')+'</option><option value="discontinued"'+(osState.status==='discontinued'?' selected':'')+'>'+ost('discontinued')+'</option></select>' +
+   '</div>' +
+   '<div class="os-tray" id="osTray" style="display:none"></div>' +
+   '<div id="osSections"></div><div id="osResults"></div>' +
+   '<div class="os-note" style="margin-top:22px"><b>'+ost('guide').split(':')[0]+':</b>'+esc(ost('guide').slice(ost('guide').indexOf(':')+1))+'</div>' +
+   osFormsHTML();
+  /* events */
+  var si = $('osSearch');
+  si.addEventListener('input', function(){ osState.q = this.value; osRenderResults(); osRenderAC(); });
+  si.addEventListener('focus', function(){ osRenderAC(); });
+  document.addEventListener('click', function(ev){ var ac = $('osAC'); if (ac && ev.target !== si && !ac.contains(ev.target)) ac.style.display='none'; });
+  $('osSort').addEventListener('change', function(){ osState.sort = this.value; osRenderResults(); });
+  $('osChips').querySelectorAll('[data-os-cat]').forEach(function(b){ b.onclick = function(){ osState.cat = b.getAttribute('data-os-cat'); osSetHash(); $('osChips').querySelectorAll('[data-os-cat]').forEach(function(x){ x.classList.toggle('active', x===b); }); osRenderResults(); }; });
+  $('osFDevice').addEventListener('change', function(){ osState.device = this.value; osRenderResults(); });
+  $('osFLic').addEventListener('change', function(){ osState.lic = this.value; osRenderResults(); });
+  $('osFArch').addEventListener('change', function(){ osState.arch = this.value; osRenderResults(); });
+  $('osFStatus').addEventListener('change', function(){ osState.status = this.value; osRenderResults(); });
+  osRenderTray(); osRenderResults(); osBindForms();
+}
+function osRenderAC(){ var ac = $('osAC'); if (!ac) return; var q = osState.q.trim().toLowerCase();
+  if (!q){ ac.style.display='none'; ac.innerHTML=''; return; }
+  var hits = OS_CATALOG.filter(function(o){ return o.name.toLowerCase().indexOf(q)>=0 || o.dev.toLowerCase().indexOf(q)>=0; }).slice(0,8);
+  if (!hits.length){ ac.style.display='none'; ac.innerHTML=''; return; }
+  ac.innerHTML = hits.map(function(o){ return '<button data-os-ac="'+o.id+'">'+esc(o.name)+'<span>'+esc(osCatLabel(o.cats[0]==='apple'?'apple':o.cats[0]))+'</span></button>'; }).join('');
+  ac.style.display='block';
+  ac.querySelectorAll('[data-os-ac]').forEach(function(b){ b.onclick = function(){ ac.style.display='none'; osOpenDetail(b.getAttribute('data-os-ac')); }; });
+}
+function osFormsHTML(){ var d = osLocal();
+  var items = d.reports.map(function(r){ return '<li><b>'+ost('report')+':</b> '+esc(r.osName||r.osId)+' — '+esc(r.text)+'</li>'; }).concat(d.subs.map(function(s){ return '<li><b>'+ost('submit')+':</b> '+esc(s.name)+' — '+esc(s.url)+'</li>'; })).join('');
+  return '<div class="two-col" style="margin-top:24px">' +
+   '<div class="panel"><h3 style="margin:0 0 6px;font-size:16px">'+ost('report')+'</h3><p style="color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px">'+ost('localOnly')+'</p>' +
+   '<div class="field"><label for="osRepSel">'+ost('osName')+'</label><select id="osRepSel">'+OS_CATALOG.map(function(o){ return '<option value="'+o.id+'">'+esc(o.name)+'</option>'; }).join('')+'</select></div>' +
+   '<div class="field"><label for="osRepText">'+ost('noteField')+'</label><textarea id="osRepText" rows="3"></textarea></div>' +
+   '<button class="btn primary" id="osRepSave">'+ost('saveReport')+'</button></div>' +
+   '<div class="panel"><h3 style="margin:0 0 6px;font-size:16px">'+ost('submit')+'</h3><p style="color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px">'+ost('localOnly')+'</p>' +
+   '<div class="field"><label for="osSubName">'+ost('osName')+'</label><input id="osSubName"></div>' +
+   '<div class="field"><label for="osSubUrl">'+ost('osUrl')+'</label><input id="osSubUrl" placeholder="https://"></div>' +
+   '<div class="field"><label for="osSubCat">'+ost('category')+'</label><select id="osSubCat">'+OS_CATS.filter(function(c){ return c[0]!=='all'; }).map(function(c){ return '<option value="'+c[0]+'">'+esc(osCatLabel(c[0]))+'</option>'; }).join('')+'</select></div>' +
+   '<button class="btn primary" id="osSubSave">'+ost('saveSubmit')+'</button></div></div>' +
+   '<div class="panel" style="margin-top:16px"><h3 style="margin:0 0 8px;font-size:15.5px">'+ost('yourLocal')+'</h3>' + (items ? '<ul style="margin:0;padding-left:18px;color:var(--muted);font-size:14px;line-height:1.7">'+items+'</ul>' : '<p style="color:var(--muted);font-size:14px;margin:0">'+ost('none')+'</p>') + '</div>';
+}
+function osBindForms(){ var rs = $('osRepSave'); if (rs) rs.onclick = function(){ var d = osLocal(); var o = osById($('osRepSel').value); d.reports.push({ osId:$('osRepSel').value, osName:o?o.name:'', text:$('osRepText').value.trim(), ts:Date.now() }); osLocalSave(d); toast(ost('saveReport')+' ✓'); renderOSCenter(); };
+  var ss = $('osSubSave'); if (ss) ss.onclick = function(){ var name = $('osSubName').value.trim(), url = $('osSubUrl').value.trim(); if (!name || !/^https?:\/\/.+\./.test(url)){ toast(ost('osName')+' + '+ost('osUrl')); return; } var d = osLocal(); d.subs.push({ name:name, url:url, cat:$('osSubCat').value, ts:Date.now() }); osLocalSave(d); toast(ost('saveSubmit')+' ✓'); renderOSCenter(); };
+}
+function osDetailHTML(o){ var d = osLocal(); var my = d.ratings[o.id] || 0; var inCmp = osState.compare.indexOf(o.id)>=0;
+  function row(k, v){ return '<div>'+k+'<br><b>'+v+'</b></div>'; }
+  var h = '<button class="linkbtn" id="osBack" style="font-size:14px">'+ost('back')+'</button>' +
+   '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'+osBadge(o)+osLifeBadge(o)+'</div>' +
+   '<h2 class="section-title" style="font-size:26px;margin-top:4px">'+esc(o.name)+'</h2>' +
+   '<p style="color:var(--muted);font-size:15px;line-height:1.65;max-width:820px">'+esc(o.dev)+' · '+esc(o.kind)+'</p>' +
+   '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 20px"><a class="btn primary" href="'+esc(o.url)+'" target="_blank" rel="noopener">'+ost('officialSite')+'</a><a class="btn" href="'+esc(o.dl)+'" target="_blank" rel="noopener">'+ost('officialDl')+'</a><button class="btn'+(inCmp?' primary':'')+'" id="osDetCmp">'+(inCmp ? ost('inCompare') : ost('addCompare'))+'</button></div>' +
+   '<div class="panel"><div class="spec-grid kv">' +
+   row(ost('developer'), esc(o.dev)) +
+   row(ost('category'), o.cats.map(function(c){ return esc(osCatLabel(c)); }).join(', ')) +
+   row(ost('kind'), esc(o.kind)) +
+   row(ost('license'), esc(osLicLabel(o.lic))) +
+   row(ost('arch'), o.arch.map(esc).join(', ')) +
+   row(ost('devices'), o.devices.map(esc).join(', ')) +
+   row(ost('status'), esc(o.status==='active'?ost('active'):o.status==='experimental'?ost('experimental'):ost('discontinued'))) +
+   row(ost('verification'), esc(o.vstatus==='verified' ? ost('verified') + (o.verDate ? ' · ' + o.verDate : '') : o.vstatus==='discontinued' ? ost('discontinued') : ost('unverified'))) +
+   row(ost('latest'), o.latest ? esc(o.latest) : esc(ost('checkOfficial'))) +
+   row(ost('released'), o.released ? esc(o.released) : esc(ost('checkOfficial'))) +
+   row(ost('size'), esc(ost('checkOfficial'))) +
+   row(ost('checksum'), esc(ost('checkOfficial'))) +
+   '</div>' +
+   (o.compat ? '<h3 style="font-size:15.5px;margin:16px 0 6px">'+ost('compat')+'</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.65;margin:0">'+esc(o.compat)+'</p>' : '') +
+   (o.install ? '<h3 style="font-size:15.5px;margin:16px 0 6px">'+ost('install')+'</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.65;margin:0">'+esc(o.install)+'</p>' : '') +
+   (o.note ? '<h3 style="font-size:15.5px;margin:16px 0 6px">'+ost('adminNote')+'</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.65;margin:0">'+esc(o.note)+'</p>' : '') +
+   '</div>';
+  if (o.cats.indexOf('apple')>=0) h += '<div class="os-note" style="margin-top:16px">'+ost('appleNote')+'</div>';
+  h += '<div class="panel" style="margin-top:16px"><h3 style="margin:0 0 8px;font-size:15.5px">'+ost('rate')+'</h3><div class="os-stars">' + [1,2,3,4,5].map(function(n){ return '<button data-os-rate="'+n+'" class="'+(my>=n?'on':'')+'" aria-label="'+n+'">★</button>'; }).join('') + '</div>' +
+   (my ? '<p style="color:var(--muted);font-size:13.5px;margin:10px 0 0">'+ost('yourRating')+': '+my+'/5</p>' : '<p style="color:var(--muted);font-size:13.5px;margin:10px 0 0">'+ost('localOnly')+'</p>') +
+   '<div style="margin-top:14px"><button class="btn small" id="osDetReport">'+ost('report')+'</button></div></div>';
+  return h;
+}
+function osBindDetail(){ var b = $('osBack'); if (b) b.onclick = function(){ osState.view='list'; osState.detailId=null; osSetHash(); renderOSCenter(); };
+  var c = $('osDetCmp'); if (c) c.onclick = function(){ osToggleCompare(osState.detailId); };
+  var r = $('osDetReport'); if (r) r.onclick = function(){ var id = osState.detailId; osState.view='list'; osState.detailId=null; osSetHash(); renderOSCenter(); var s = $('osRepSel'); if (s) s.value = id; var tx = $('osRepText'); if (tx) tx.focus(); };
+  document.querySelectorAll('[data-os-rate]').forEach(function(b){ b.onclick = function(){ var d = osLocal(); d.ratings[osState.detailId] = parseInt(b.getAttribute('data-os-rate'),10); osLocalSave(d); renderOSCenter(); }; });
+}
+function osCompareHTML(){ var sel = osState.compare.map(osById).filter(Boolean);
+  var h = '<button class="linkbtn" id="osBack" style="font-size:14px">'+ost('back')+'</button><h2 class="section-title" style="font-size:24px;margin-top:6px">'+ost('compare')+' ('+sel.length+'/5)</h2><p style="color:var(--muted);font-size:14.5px;line-height:1.6;max-width:820px">'+ost('cmpIntro')+'</p>';
+  if (sel.length < 2) return h + '<div class="empty"><b>'+ost('needTwo')+'</b></div>';
+  function rowFn(label, fn){ return '<tr><td>'+label+'</td>'+sel.map(function(o){ return '<td>'+fn(o)+'</td>'; }).join('')+'</tr>'; }
+  h += '<div class="os-tablewrap"><table class="os-table"><tr><th>'+ost('field')+'</th>'+sel.map(function(o){ return '<th>'+esc(o.name)+'<br><button class="linkbtn danger" data-os-cmp="'+o.id+'">'+ost('remove')+'</button></th>'; }).join('')+'</tr>' +
+   rowFn(ost('developer'), function(o){ return esc(o.dev); }) +
+   rowFn(ost('category'), function(o){ return o.cats.map(function(c){ return esc(osCatLabel(c)); }).join(', '); }) +
+   rowFn(ost('kind'), function(o){ return esc(o.kind); }) +
+   rowFn(ost('license'), function(o){ return esc(osLicLabel(o.lic)); }) +
+   rowFn(ost('arch'), function(o){ return o.arch.map(esc).join(', '); }) +
+   rowFn(ost('devices'), function(o){ return o.devices.map(esc).join(', '); }) +
+   rowFn(ost('status'), function(o){ return esc(o.status==='active'?ost('active'):o.status==='experimental'?ost('experimental'):ost('discontinued')); }) +
+   rowFn(ost('verification'), function(o){ return esc(o.vstatus==='verified' ? ost('verified') : o.vstatus==='discontinued' ? ost('discontinued') : ost('unverified')); }) +
+   rowFn(ost('latest'), function(o){ return o.latest ? esc(o.latest) : esc(ost('checkOfficial')); }) +
+   rowFn(ost('officialDl'), function(o){ return '<a href="'+esc(o.dl)+'" target="_blank" rel="noopener">'+esc(o.dl.replace(/^https?:\/\//,''))+'</a>'; }) +
+   '</table></div>';
+  return h;
+}
+function osBindCompare(){ var b = $('osBack'); if (b) b.onclick = function(){ osState.view='list'; osSetHash(); renderOSCenter(); };
+  document.querySelectorAll('#view-oscenter [data-os-cmp]').forEach(function(x){ x.onclick = function(){ osToggleCompare(x.getAttribute('data-os-cmp')); }; });
+}
+
+/* ---------- hash routing: #os, #os/<category>, #os/compare, #os/<system> ---------- */
+function osRouteFromHash(){ var h = location.hash.replace(/^#\/?/, ''); if (h !== 'os' && h.indexOf('os/') !== 0) return;
+  var parts = h.split('/'); var seg = parts[1] || '';
+  var catMap = { desktop:'desktop', linux:'desktop', mobile:'mobile', 'bsd-unix':'bsd', bsd:'bsd', server:'server', gaming:'gaming', security:'security', embedded:'embedded', legacy:'legacy', apple:'apple' };
+  if (!seg){ osState.view='list'; }
+  else if (seg === 'compare'){ osState.view='compare'; }
+  else if (catMap[seg]){ osState.view='list'; osState.cat = catMap[seg]; }
+  else if (osById(seg)){ osState.view='detail'; osState.detailId = seg; }
+  else { osState.view='list'; }
+  if (currentView !== 'oscenter') go('oscenter'); else renderOSCenter();
+}
+window.addEventListener('hashchange', function(){ if (osHashGuard){ osHashGuard = false; return; } osRouteFromHash(); });
+var _osLangSel = $('langSelect'); if (_osLangSel) _osLangSel.addEventListener('change', function(){ setTimeout(function(){ if (currentView==='oscenter') renderOSCenter(); }, 30); });
+if (location.hash.indexOf('#os') === 0) osRouteFromHash();
+</script>
+</script>
+</script>
 </script>
 
 </body>
