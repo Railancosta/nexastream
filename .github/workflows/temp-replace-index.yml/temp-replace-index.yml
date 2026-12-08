@@ -1,0 +1,27 @@
+name: Replace index.html with temp-new/index.html
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  replace-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace index.html
+        run: |
+          if [ -f temp-new/index.html ]; then
+            cp temp-new/index.html index.html
+            rm -rf temp-new
+          else
+            echo "temp-new/index.html not found, nothing to do"
+            exit 0
+          fi
+      - name: Commit replacement
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Replace index.html with NexaStream Premium update" || echo "nothing to commit"
+          git push
