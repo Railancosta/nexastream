@@ -469,6 +469,38 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .skip-link{border:2px solid ButtonText}
 }
 </style>
+<style>
+/* ---------- Growth Engine (2026-12) ---------- */
+.ge-badge{font-size:11px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:3px 9px;display:inline-block;white-space:nowrap;text-transform:uppercase}
+.ge-badge.prep{background:#1d1608;color:var(--warn);border:1px solid #4a3418}
+.ge-badge.live{background:#16240a;color:var(--accent);border:1px solid #3c5a16}
+.ge-badge.local{background:#23304a;color:#9db9ff;border:1px solid #33507e}
+.ge-badge.block{background:#2a1010;color:#ff9db1;border:1px solid #5a2b2b}
+.ge-badge.prop{background:#2a2a3d;color:var(--muted);border:1px solid var(--line)}
+.ge-sec-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:34px 0 12px}
+.ge-sec-head h2{margin:0;font-size:21px;letter-spacing:-.01em}
+.ge-sec-head:first-child{margin-top:0}
+.ge-sub{color:var(--muted);font-size:14.5px;line-height:1.65;max-width:860px;margin:0 0 16px}
+.ge-drafts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.ge-draft{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:7px}
+.ge-draft h3{margin:0;font-size:16px;line-height:1.3}
+.ge-draft .fmt{color:var(--muted2);font-size:12px;font-weight:700}
+.ge-draft .lbl{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted2);margin-top:4px}
+.ge-draft p{margin:0;font-size:14px;line-height:1.55}
+.ge-draft .tags{color:var(--accent);font-size:13px;line-height:1.5;word-break:break-word}
+.ge-draft .row{margin-top:auto;padding-top:8px}
+.ge-templates{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.ge-pl{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+.ge-pl h3{margin:0 0 4px;font-size:16.5px}
+.ge-pl .meta{color:var(--muted);font-size:13px;margin-bottom:10px}
+.ge-pl ul{margin:0 0 6px;padding-left:18px;line-height:1.7;font-size:14px}
+.ge-pl li button{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;padding:0;min-height:0;cursor:pointer;text-align:left}
+.ge-tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+.ge-tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
+.ge-tbl th,.ge-tbl td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;line-height:1.5}
+.ge-tbl th{background:var(--panel2)}
+@media (max-width:760px){ .ge-drafts,.ge-templates{grid-template-columns:1fr} .ge-tbl{min-width:0} }
+</style>
 </head>
 <body>
 <a class="skip-link" href="#mainContent" id="skipLink">Skip to content</a>
@@ -484,6 +516,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <button class="navitem" data-nav="studio"></button>
     <button class="navitem" data-nav="pro"></button>
     <button class="navitem" data-nav="premium"></button>
+    <button class="navitem" data-nav="revenue"></button>
     <button class="navitem" data-nav="live"></button>
     <button class="navitem" data-nav="network"></button>
     <button class="navitem" data-nav="blockchain"></button>
@@ -622,6 +655,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <!-- PAYOUTS (Phase 2) -->
     <section class="view" id="view-payouts"><div id="payoutContent"></div></section>
 
+    <!-- REVENUE & PAYOUTS — combined 50/50 model: ads + subscriptions -->
+    <section class="view" id="view-revenue"><div id="revenueContent"></div></section>
+
     <!-- NOTIFICATIONS (Phase 2) -->
     <section class="view" id="view-notifications"><div id="notifContent"></div></section>
 
@@ -670,7 +706,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <!-- PRESS & MEDIA KIT -->
     <section class="view" id="view-press"><div id="pressContent"></div></section>
 
-    <!-- SEO & GROWTH — local checks dashboard -->
+    <!-- GROWTH ENGINE — distribution, viral, local data, partnerships, scale -->
     <section class="view" id="view-growth"><div id="growthContent"></div></section>
 
     <!-- COMPATIBILITY & ACCESSIBILITY — honest limits, tested vs not tested -->
@@ -920,7 +956,7 @@ var ICONS = {
   press:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h13v14H4z"/><path d="M17 8h3v11h-3M7 9h6M7 13h6M7 17h4"/></svg>',
   growth:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>'
 };
-var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['premium','Premium'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['wallet','Wallet'], ['crypto','Crypto'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['oscenter','OS Center'], ['guides','Guides'], ['press','Press & Media Kit'], ['growth','SEO & Growth'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['providers','Login providers'], ['profile','Profile'] ];
+var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['premium','Premium'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['wallet','Wallet'], ['crypto','Crypto'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['oscenter','OS Center'], ['guides','Guides'], ['press','Press & Media Kit'], ['growth','Growth Engine'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['providers','Login providers'], ['profile','Profile'] ];
 var currentView = 'home', currentWatchId = null, currentChannelId = null, activeCategory = 'All', searchQuery = '';
 
 function openReportsCount(){ return DB.reports.filter(function(r){ return r.status === 'open'; }).length; }
@@ -934,7 +970,7 @@ function renderChrome(){
   document.querySelectorAll('[data-nav]').forEach(function(b){ /* sidebar buttons replaced below */ });
   var sidebarBtns = document.querySelectorAll('.sidebar [data-nav]');
   /* rebuild sidebar nav in place */
-  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', premium:'Premium', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', wallet:'Wallet', crypto:'Crypto prices', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', oscenter:'OS Center', guides:'Guides', press:'Press & Media Kit', growth:'SEO & Growth', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', providers:'Login providers', profile:'Profile' };
+  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', premium:'Premium', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', wallet:'Wallet', crypto:'Crypto prices', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', oscenter:'OS Center', guides:'Guides', press:'Press & Media Kit', growth:'Growth Engine', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', providers:'Login providers', profile:'Profile' };
   var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, premium:ICONS.pro, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, wallet:ICONS.wallet, crypto:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, mainnet:ICONS.mainnet, developers:ICONS.developers, marketplace:ICONS.marketplace, ecosystem:ICONS.ecosystem, creatorplan:ICONS.creatorplan, oscenter:ICONS.oscenter, guides:ICONS.guides, press:ICONS.press, growth:ICONS.growth, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, providers:ICONS.lock, profile:ICONS.profile };
   sidebarBtns.forEach(function(b){
     var k = b.getAttribute('data-nav');
@@ -1632,9 +1668,9 @@ var EXO = { site:1122964, preroll:6120014, midroll:6120016, shorts:6120018, bann
 
 /* ---------- i18n (EN / PT / ES) ---------- */
 var I18N = {
-  en:{home:'Home',shorts:'Shorts',upload:'Upload',subscriptions:'Subscriptions',studio:'Creator Studio',pro:'NexaStream Pro',premium:'Premium',live:'Go Live',network:'NexaStream Network',blockchain:'Blockchain',wallet:'Wallet',explorer:'Explorer',security:'Security',mainnet:'Mainnet',developers:'Developers',marketplace:'Marketplace',ecosystem:'Ecosystem',creatorplan:'Creator Plan',oscenter:'OS Center',guides:'Guides',press:'Press & Media Kit',growth:'SEO & Growth',notifications:'Notifications',channel:'My Channel',moderation:'Moderation',profile:'Profile',search:'Search videos and channels…',yourVideos:'Your videos',fromNetwork:'From the NexaStream network',studioTitle:'Creator Studio — last 14 days',views:'Views',likes:'Likes',comments:'Comments',watchTime:'Watch time',revenue:'Revenue (50/50)',noData:'No playback recorded yet. Watch your videos and real metrics will appear here — nothing is invented.',liveNow:'Live activity',payouts:'Payout settings',proTitle:'NexaStream Pro',notifs:'Notifications',markRead:'Mark all read',goLive:'Go Live',startCam:'Start camera',publish:'Publish recording'},
-  pt:{home:'Início',shorts:'Shorts',upload:'Enviar',subscriptions:'Inscrições',studio:'Estúdio do Criador',pro:'NexaStream Pro',premium:'Premium',live:'Ao vivo',network:'Rede NexaStream',blockchain:'Blockchain',wallet:'Carteira',explorer:'Explorador',security:'Segurança',mainnet:'Rede principal',developers:'Desenvolvedores',marketplace:'Marketplace',ecosystem:'Ecossistema',creatorplan:'Plano para Criadores',oscenter:'Central de SO',guides:'Guias',press:'Imprensa e Mídia',growth:'SEO e Crescimento',notifications:'Notificações',channel:'Meu canal',moderation:'Moderação',profile:'Perfil',search:'Pesquisar vídeos e canais…',yourVideos:'Seus vídeos',fromNetwork:'Da rede NexaStream',studioTitle:'Estúdio do Criador — últimos 14 dias',views:'Visualizações',likes:'Curtidas',comments:'Comentários',watchTime:'Tempo assistido',revenue:'Receita (50/50)',noData:'Nenhuma reprodução registrada ainda. Assista aos seus vídeos e as métricas reais aparecerão aqui — nada é inventado.',liveNow:'Atividade ao vivo',payouts:'Configurações de pagamento',proTitle:'NexaStream Pro',notifs:'Notificações',markRead:'Marcar tudo como lido',goLive:'Entrar ao vivo',startCam:'Iniciar câmera',publish:'Publicar gravação'},
-  es:{home:'Inicio',shorts:'Shorts',upload:'Subir',subscriptions:'Suscripciones',studio:'Estudio del Creador',pro:'NexaStream Pro',premium:'Premium',live:'En vivo',network:'Red NexaStream',blockchain:'Blockchain',wallet:'Billetera',explorer:'Explorador',security:'Seguridad',mainnet:'Red principal',developers:'Desarrolladores',marketplace:'Marketplace',ecosystem:'Ecosistema',creatorplan:'Plan para Creadores',oscenter:'Centro de SO',guides:'Guías',press:'Prensa y Medios',growth:'SEO y Crecimiento',notifications:'Notificaciones',channel:'Mi canal',moderation:'Moderación',profile:'Perfil',search:'Buscar videos y canales…',yourVideos:'Tus videos',fromNetwork:'De la red NexaStream',studioTitle:'Estudio del Creador — últimos 14 días',views:'Vistas',likes:'Me gusta',comments:'Comentarios',watchTime:'Tiempo de visualización',revenue:'Ingresos (50/50)',noData:'Aún no hay reproducciones registradas. Mira tus videos y las métricas reales aparecerán aquí — nada es inventado.',liveNow:'Actividad en vivo',payouts:'Configuración de pagos',proTitle:'NexaStream Pro',notifs:'Notificaciones',markRead:'Marcar todo como leído',goLive:'Transmitir en vivo',startCam:'Iniciar cámara',publish:'Publicar grabación'}
+  en:{home:'Home',shorts:'Shorts',upload:'Upload',subscriptions:'Subscriptions',studio:'Creator Studio',pro:'NexaStream Pro',premium:'Premium',live:'Go Live',network:'NexaStream Network',blockchain:'Blockchain',wallet:'Wallet',explorer:'Explorer',security:'Security',mainnet:'Mainnet',developers:'Developers',marketplace:'Marketplace',ecosystem:'Ecosystem',creatorplan:'Creator Plan',oscenter:'OS Center',guides:'Guides',press:'Press & Media Kit',growth:'Growth Engine',notifications:'Notifications',channel:'My Channel',moderation:'Moderation',profile:'Profile',search:'Search videos and channels…',yourVideos:'Your videos',fromNetwork:'From the NexaStream network',studioTitle:'Creator Studio — last 14 days',views:'Views',likes:'Likes',comments:'Comments',watchTime:'Watch time',revenue:'Revenue (50/50)',noData:'No playback recorded yet. Watch your videos and real metrics will appear here — nothing is invented.',liveNow:'Live activity',payouts:'Payout settings',proTitle:'NexaStream Pro',notifs:'Notifications',markRead:'Mark all read',goLive:'Go Live',startCam:'Start camera',publish:'Publish recording'},
+  pt:{home:'Início',shorts:'Shorts',upload:'Enviar',subscriptions:'Inscrições',studio:'Estúdio do Criador',pro:'NexaStream Pro',premium:'Premium',live:'Ao vivo',network:'Rede NexaStream',blockchain:'Blockchain',wallet:'Carteira',explorer:'Explorador',security:'Segurança',mainnet:'Rede principal',developers:'Desenvolvedores',marketplace:'Marketplace',ecosystem:'Ecossistema',creatorplan:'Plano para Criadores',oscenter:'Central de SO',guides:'Guias',press:'Imprensa e Mídia',growth:'Motor de Crescimento',notifications:'Notificações',channel:'Meu canal',moderation:'Moderação',profile:'Perfil',search:'Pesquisar vídeos e canais…',yourVideos:'Seus vídeos',fromNetwork:'Da rede NexaStream',studioTitle:'Estúdio do Criador — últimos 14 dias',views:'Visualizações',likes:'Curtidas',comments:'Comentários',watchTime:'Tempo assistido',revenue:'Receita (50/50)',noData:'Nenhuma reprodução registrada ainda. Assista aos seus vídeos e as métricas reais aparecerão aqui — nada é inventado.',liveNow:'Atividade ao vivo',payouts:'Configurações de pagamento',proTitle:'NexaStream Pro',notifs:'Notificações',markRead:'Marcar tudo como lido',goLive:'Entrar ao vivo',startCam:'Iniciar câmera',publish:'Publicar gravação'},
+  es:{home:'Inicio',shorts:'Shorts',upload:'Subir',subscriptions:'Suscripciones',studio:'Estudio del Creador',pro:'NexaStream Pro',premium:'Premium',live:'En vivo',network:'Red NexaStream',blockchain:'Blockchain',wallet:'Billetera',explorer:'Explorador',security:'Seguridad',mainnet:'Red principal',developers:'Desarrolladores',marketplace:'Marketplace',ecosystem:'Ecosistema',creatorplan:'Plan para Creadores',oscenter:'Centro de SO',guides:'Guías',press:'Prensa y Medios',growth:'Motor de Crecimiento',notifications:'Notificaciones',channel:'Mi canal',moderation:'Moderación',profile:'Perfil',search:'Buscar videos y canales…',yourVideos:'Tus videos',fromNetwork:'De la red NexaStream',studioTitle:'Estudio del Creador — últimos 14 días',views:'Vistas',likes:'Me gusta',comments:'Comentarios',watchTime:'Tiempo de visualización',revenue:'Ingresos (50/50)',noData:'Aún no hay reproducciones registradas. Mira tus videos y las métricas reales aparecerán aquí — nada es inventado.',liveNow:'Actividad en vivo',payouts:'Configuración de pagos',proTitle:'NexaStream Pro',notifs:'Notificaciones',markRead:'Marcar todo como leído',goLive:'Transmitir en vivo',startCam:'Iniciar cámara',publish:'Publicar grabación'}
 };
 var LANG = localStorage.getItem('nexastream_lang') || ((navigator.language||'en').slice(0,2) === 'pt' ? 'pt' : (navigator.language||'en').slice(0,2) === 'es' ? 'es' : 'en');
 if (!I18N[LANG]) LANG = 'en';
@@ -5420,7 +5456,7 @@ function renderPress(){
    '<li><a href="https://hashnode.com/" target="_blank" rel="noopener">Hashnode</a></li>' +
    '<li><a href="https://medium.com/" target="_blank" rel="noopener">Medium</a></li></ul></div></div>' +
    '<div class="panel" style="margin-top:22px"><h2 style="margin:0 0 8px;font-size:18px">Creator referral link</h2>' +
-   '<p style="color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 14px">Build a shareable link with your channel handle as <b>?ref=</b>. When someone opens it, this site remembers the referral <b>in their browser only</b> and shows it on this page and in SEO &amp; Growth. Referral links never pay money and promise no reward — they exist so a creator can see, locally, that their link was used.</p>' +
+   '<p style="color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 14px">Build a shareable link with your channel handle as <b>?ref=</b>. When someone opens it, this site remembers the referral <b>in their browser only</b> and shows it on this page and in the Growth Engine. Referral links never pay money and promise no reward — they exist so a creator can see, locally, that their link was used.</p>' +
    '<div class="field"><label for="refHandle">Channel handle</label><input id="refHandle" placeholder="e.g. alexcreates" autocapitalize="none" value="'+esc(my ? my.handle : '')+'"></div>' +
    '<div class="field"><label for="refOut">Your referral link</label><input id="refOut" readonly value=""></div>' +
    '<div class="share-row" style="margin-top:0"><button class="btn small primary" type="button" id="refCopy">'+esc(sc('copyLink'))+'</button><button class="btn small" type="button" id="refShare">'+esc(sc('share'))+'</button></div>' +
@@ -6121,5 +6157,920 @@ if (_nxLangSel) _nxLangSel.addEventListener('change', function(){ setTimeout(fun
 /* ---------- initial pass ---------- */
 renderChrome();
 </script>
+<script>
+/* ================= Growth Engine (2026-12) =================
+   One view, six sections, each labelled with its real status:
+   1 Distribution Kit — PREPARED, NOT PUBLISHED. Drafts only; no posting,
+     no API, no scheduling exists in this code.
+   2 Viral Growth — IMPLEMENTED where real: the ?ref= referral mechanism and
+     local playlists with shareable encoded links.
+   3 Growth Intelligence — LOCAL DATA ONLY: numbers measured in this browser,
+     everything else is shown as "Not measured", never invented.
+   4 Partnership Kit — PREPARED, NO PARTNERS: templates only, no names.
+   5 Scale Readiness — HONEST BLOCKER list + experiments queue (PLANNED).
+   6 Community — PROPOSED, not launched.
+   Drafts and templates use ONLY verified site facts: nexastream.org, the
+   50/50 crypto revenue split, Premium $2.50/month, P2P delivery with
+   SHA-256 verification, the OS Center with 133 operating systems and the
+   Android app. No user counts, no view counts, no rankings, no partners. */
+if (!Array.isArray(DB.playlists)) DB.playlists = [];
+DB.playlists.forEach(function(p){ if (!p || !Array.isArray(p.videoIds)) p.videoIds = []; });
+
+/* ---------- local growth counters (this browser only) ---------- */
+var GE_STATS_KEY = 'nexastream_growth_stats';
+var geStats = { copies:0, shares:0, refs:[] };
+try { var _gs = JSON.parse(localStorage.getItem(GE_STATS_KEY) || 'null'); if (_gs && typeof _gs === 'object'){ geStats.copies = _gs.copies|0; geStats.shares = _gs.shares|0; if (Array.isArray(_gs.refs)) geStats.refs = _gs.refs; } } catch(e){}
+function geSaveStats(){ try { localStorage.setItem(GE_STATS_KEY, JSON.stringify(geStats)); } catch(e){} }
+function geBump(k){ geStats[k] = (geStats[k]|0) + 1; geSaveStats(); }
+(function(){ var r = (typeof seoStoredRef === 'function') ? seoStoredRef() : null;
+  if (r && !geStats.refs.some(function(x){ return x.handle === r.handle && x.ts === r.ts; })){ geStats.refs.push({ handle:r.handle, ts:r.ts }); geSaveStats(); }
+})();
+/* count real shares/copies made anywhere on the site, from now on */
+var _geCopyText = copyText;
+copyText = function(txt, msg){ geBump('copies'); return _geCopyText(txt, msg); };
+var _geShareLink = shareLink;
+shareLink = function(url, title, text){ geBump('shares'); return _geShareLink(url, title, text); };
+var _geShareVideo = shareVideo;
+shareVideo = function(v){ geBump('shares'); return _geShareVideo(v); };
+
+/* ---------- UI copy (EN / PT / ES) ---------- */
+var GE = {
+en:{ title:'Growth Engine',
+  intro:'Everything in this view is labelled with its real status: implemented, prepared, proposed, or not ready. Targets are goals, not results — every number shown here is either measured in this browser or marked "Not measured". Nothing here posts, contacts, or spends anything.',
+  distH:'Distribution Kit', distStatus:'Prepared — Not Published',
+  distSub:'Platform-specific draft copy for the owner to review and post manually, on the owner\u2019s own accounts. Every draft is built only from verified site facts: the 50/50 crypto revenue split, Premium at $2.50/month, peer-to-peer delivery, the OS Center with 133 operating systems, and the Android app. No draft claims a ranking, a user count, or a partnership.',
+  distNote:'Draft — not published anywhere. Posting requires the owner\u2019s approval, on the owner\u2019s own accounts. No auto-posting, no API posting, no scheduling is built in.',
+  dTitle:'Title', dCaption:'Caption', dTags:'Hashtags', dCta:'Call to action', dScript:'Short script', copyDraft:'Copy draft', draftCopied:'Draft copied — nothing was posted.',
+  viralH:'Viral Growth', viralStatus:'Implemented',
+  viralSub:'The growth features that genuinely exist today: shareable video links and creator profiles, the referral link below, embeddable players, related videos, and local playlists with shareable links.',
+  refH:'Creator invitation link', refP:'Build a link with your channel handle as ?ref=. When someone opens it, this site stores the referral in their browser only (local storage) and shows it on the home page and here. There is no cross-device tracking, no server record and no fraud-detection system — and referral rewards are NOT implemented and are never promised or paid.',
+  refHandle:'Channel handle', refOut:'Your invitation link', copy:'Copy link', share:'Share',
+  antiAbuse:'Anti-abuse note: do not create fake referrals, fake accounts, or bot views. They would not pay anything — rewards do not exist — and they only corrupt the local numbers this page honestly reports.',
+  plH:'Playlists', plSub:'Create playlists in this browser from local uploads and videos from the live feed. A playlist link encodes the playlist name and video IDs, so it opens for anyone; videos that only exist in your browser show as unavailable on other devices.',
+  plName:'Playlist name', plCreate:'Create playlist', plNewPh:'e.g. My favourites', plEmpty:'No playlists yet in this browser.',
+  plAdd:'Add a video', plAddBtn:'Add', plRename:'Rename', plSaveName:'Save name', plDelete:'Delete playlist', plRemove:'Remove', plOpen:'Open', plShare:'Copy playlist link', plVideos:'videos', plNoVideos:'No videos in this playlist yet.',
+  plSharedH:'A playlist was shared with you', plSharedP:'This playlist arrived by link. Videos available in the live feed or this browser can be opened; local-only videos from the sender\u2019s browser cannot.', plSaveCopy:'Save a copy in this browser', plSaved:'Playlist saved in this browser.', plUnavailable:'Unavailable here — local-only video on the sender\u2019s device', plCreated:'Playlist created.', plDeleted:'Playlist deleted.', plNeedName:'Give the playlist a name first.',
+  dashH:'Growth Intelligence', dashStatus:'Local Data Only',
+  dashSub:'Only numbers this browser can actually measure. Platform analytics — impressions by country, visits by source, retention — do not exist in a static, local-first site and are listed as "Not measured" instead of being invented.',
+  stAccounts:'Accounts in this browser', stChannels:'Channels in this browser', stUploads:'Uploads in this browser', stWatched:'Video plays recorded in this browser', stShares:'Shares made from this site (counted in this browser)', stCopies:'Link/draft copies (counted in this browser)', stRefs:'Referrals recorded in this browser',
+  notMeasured:'Not measured', nmRows:[['Impressions by country','Lives only inside Google Search Console / Bing Webmaster.'],['Visits by source','No analytics tracker is installed on this site.'],['Organic clicks and CTR','Available to the owner inside Search Console, not to this page.'],['Retention after 1 / 7 / 30 days','Needs server-side accounts and returning-user identity, which this local-first MVP does not have.'],['YouTube / TikTok / social platform analytics','Those platforms\u2019 private dashboards; this page has no access to them.']],
+  consolesH:'Search consoles (owner accounts)', gsc:'Google Search Console', gscStatus:'Property verified on 2026-12-08 — sitemap submitted and processed.', bing:'Bing Webmaster Tools', bingStatus:'Pending — the owner still needs to sign in and import or verify nexastream.org.',
+  openConsole:'Open', nextH:'Next actions (from what is measurable here)',
+  next:['Check indexing and the video sitemap in Google Search Console (property verified 2026-12-08).','Owner: sign in to Bing Webmaster Tools and import or verify nexastream.org — still pending.','Create a playlist above and share its link to test the playlist flow end to end.','Copy a distribution draft — posting it anywhere needs the owner\u2019s approval first.','Share your ?ref= invitation link and watch the local referral count on this page.'],
+  checksH:'Local SEO checks (this page, right now)',
+  partH:'Partnership Kit', partStatus:'Prepared — No Partners',
+  partSub:'Outreach proposal templates for eight kinds of organisations. They are factual, ask for no upfront payment, and offer the same transparent performance-based 50/50 model the platform uses with creators. Replace the bracketed fields before any use.',
+  partNote:'No partner has agreed to anything. No one is listed as a partner. Contacting anyone requires the owner\u2019s approval.',
+  copyTemplate:'Copy template', templateCopied:'Template copied — nothing was sent.',
+  checklistH:'Contact-materials checklist', checklist:['Press & Media Kit description copied from the Press view (verified facts only).','One-paragraph description written in the contact\u2019s language.','A referral link prepared for that audience, if relevant.','No user, view or revenue figures anywhere in the message — none are published.','Owner approval recorded before anything is sent.','A follow-up date noted by the owner.','Written confirmation received before anyone may be called a partner.'],
+  scaleH:'Scale Readiness', scaleStatus:'Not Ready — Honest Blocker',
+  scaleSub:'What is NOT ready for mass promotion today. This is the checklist from the mission itself: do not run large campaigns on infrastructure that cannot support them.',
+  scaleItems:[['Server-side shared accounts','Accounts exist only in each visitor\u2019s browser (local-first). Nothing syncs between devices.'],['Central database','There is none. Metadata lives in local storage; video files live in the uploader\u2019s browser or the live feed.'],['Video transcoding / adaptive streaming','None. A video plays in the exact format it was published in.'],['Global CDN','Only GitHub Pages, with a soft limit of about 100 GB/month of bandwidth. No paid CDN, no edge cache network.'],['Backups & disaster recovery','None. If a browser\u2019s data is cleared, its local accounts and uploads are gone.'],['Server-side rate limiting & abuse prevention','None exists — there is no NexaStream server in this version to enforce it.'],['P2P network proof','The swarm starts empty, and real playback between two separate devices has not been verified yet.'],['Server monitoring & alerts','None. Only the local checks on this page run.']],
+  notReady:'Not ready', scaleConclusion:'Do not launch mass campaigns until these are resolved.',
+  costsNote:'Unavoidable costs at scale: hosting, CDN bandwidth, storage, transcoding and email are not free at large volume. The current setup is zero-budget because it is small and local-first — that does not extrapolate to millions of users, and no campaign should pretend otherwise.',
+  expH:'Experiments queue', expCols:['Experiment','Status','Baseline'], expPlanned:'Planned', expPrepared:'Prepared — awaiting owner approval', expBase:'Not measured yet',
+  expRows:[['Referral loop test (?ref= links)','planned'],['Multilingual campaigns (PT / ES drafts)','planned'],['International launch event','planned'],['Search-intent landing pages (Guides)','planned'],['Community challenges','planned'],['Cross-platform distribution (drafts above)','prepared']],
+  expNote:'No percentage improvement is promised for any experiment. A target is set only after a baseline has actually been measured.',
+  commH:'Community', commStatus:'Proposed — Not Launched',
+  commSub:'Two voluntary programs, described so the owner can approve or reject them. Neither has launched; there are no community accounts and no members to list.',
+  creatorProgH:'Creator Program (proposed)', creatorProgP:'A public program where creators get a referral link, a public profile, guides in EN/PT/ES and the standard 50/50 split from day one. Joining would be voluntary and free; no earnings figure is promised to anyone.',
+  ambH:'Ambassador opportunities (proposed)', ambP:'Experienced creators could volunteer to introduce NexaStream in their language and region, using the same referral links and the distribution drafts above. Ambassadors would be listed only with their written consent — nobody is listed today.',
+  guidesBtn:'Read the Guides', pressBtn:'Open the Press & Media Kit',
+  statusImplemented:'Implemented', statusPrepared:'Prepared', arrivedVia:'This browser arrived via @'
+ },
+pt:{ title:'Motor de Crescimento',
+  intro:'Tudo nesta página está rotulado com seu status real: implementado, preparado, proposto ou não pronto. Metas são objetivos, não resultados — todo número mostrado aqui ou foi medido neste navegador ou está marcado como "Não medido". Nada aqui publica, contata ou gasta qualquer coisa.',
+  distH:'Kit de Distribuição', distStatus:'Preparado — Não Publicado',
+  distSub:'Textos promocionais em rascunho, por plataforma, para o dono revisar e publicar manualmente, nas contas do próprio dono. Cada rascunho usa só fatos verificados do site: a divisão 50/50 em cripto, o Premium de $2,50/mês, a entrega ponto a ponto, a Central de SO com 133 sistemas operacionais e o app Android. Nenhum rascunho afirma ranking, número de usuários ou parceria.',
+  distNote:'Rascunho — não publicado em lugar nenhum. Publicar exige a aprovação do dono, nas contas do próprio dono. Não há publicação automática, nem por API, nem agendamento.',
+  dTitle:'Título', dCaption:'Legenda', dTags:'Hashtags', dCta:'Chamada para ação', dScript:'Roteiro curto', copyDraft:'Copiar rascunho', draftCopied:'Rascunho copiado — nada foi publicado.',
+  viralH:'Crescimento Viral', viralStatus:'Implementado',
+  viralSub:'Os recursos de crescimento que realmente existem hoje: links de vídeo e perfis de criador compartilháveis, o link de indicação abaixo, player incorporável, vídeos relacionados e playlists locais com links compartilháveis.',
+  refH:'Link de convite do criador', refP:'Monte um link com o identificador do seu canal como ?ref=. Quando alguém o abre, o site guarda a indicação apenas no navegador dessa pessoa (armazenamento local) e a mostra na página inicial e aqui. Não há rastreamento entre aparelhos, nem registro em servidor, nem sistema antifraude — e recompensas por indicação NÃO estão implementadas e nunca são prometidas nem pagas.',
+  refHandle:'Identificador do canal', refOut:'Seu link de convite', copy:'Copiar link', share:'Compartilhar',
+  antiAbuse:'Nota antiabuso: não crie indicações falsas, contas falsas nem visualizações por robôs. Elas não pagariam nada — recompensas não existem — e só corrompem os números locais que esta página relata com honestidade.',
+  plH:'Playlists', plSub:'Crie playlists neste navegador com envios locais e vídeos do feed ao vivo. O link da playlist codifica o nome e os IDs dos vídeos, então abre para qualquer pessoa; vídeos que só existem no seu navegador aparecem como indisponíveis em outros aparelhos.',
+  plName:'Nome da playlist', plCreate:'Criar playlist', plNewPh:'ex.: Meus favoritos', plEmpty:'Nenhuma playlist ainda neste navegador.',
+  plAdd:'Adicionar um vídeo', plAddBtn:'Adicionar', plRename:'Renomear', plSaveName:'Salvar nome', plDelete:'Excluir playlist', plRemove:'Remover', plOpen:'Abrir', plShare:'Copiar link da playlist', plVideos:'vídeos', plNoVideos:'Nenhum vídeo nesta playlist ainda.',
+  plSharedH:'Uma playlist foi compartilhada com você', plSharedP:'Esta playlist chegou por link. Vídeos do feed ao vivo ou deste navegador podem ser abertos; vídeos só locais do navegador de quem enviou, não.', plSaveCopy:'Salvar uma cópia neste navegador', plSaved:'Playlist salva neste navegador.', plUnavailable:'Indisponível aqui — vídeo só local no aparelho de quem enviou', plCreated:'Playlist criada.', plDeleted:'Playlist excluída.', plNeedName:'Dê um nome à playlist primeiro.',
+  dashH:'Inteligência de Crescimento', dashStatus:'Somente Dados Locais',
+  dashSub:'Apenas números que este navegador consegue medir de verdade. Análises de plataforma — impressões por país, visitas por fonte, retenção — não existem em um site estático e local-first e aparecem como "Não medido", em vez de serem inventadas.',
+  stAccounts:'Contas neste navegador', stChannels:'Canais neste navegador', stUploads:'Envios neste navegador', stWatched:'Reproduções registradas neste navegador', stShares:'Compartilhamentos feitos deste site (contados neste navegador)', stCopies:'Cópias de links/rascunhos (contadas neste navegador)', stRefs:'Indicações registradas neste navegador',
+  notMeasured:'Não medido', nmRows:[['Impressões por país','Existem só dentro do Google Search Console / Bing Webmaster.'],['Visitas por fonte','Nenhum rastreador de análise está instalado neste site.'],['Cliques orgânicos e CTR','Disponíveis ao dono dentro do Search Console, não para esta página.'],['Retenção após 1 / 7 / 30 dias','Exige contas no servidor e identidade de usuário recorrente, que este MVP local-first não tem.'],['Análises do YouTube / TikTok / redes sociais','São os painéis privados dessas plataformas; esta página não tem acesso a eles.']],
+  consolesH:'Consoles de busca (contas do dono)', gsc:'Google Search Console', gscStatus:'Propriedade verificada em 2026-12-08 — sitemap enviado e processado.', bing:'Bing Webmaster Tools', bingStatus:'Pendente — o dono ainda precisa entrar e importar ou verificar nexastream.org.',
+  openConsole:'Abrir', nextH:'Próximas ações (a partir do que é mensurável aqui)',
+  next:['Verifique a indexação e o sitemap de vídeos no Google Search Console (propriedade verificada em 2026-12-08).','Dono: entre no Bing Webmaster Tools e importe ou verifique nexastream.org — ainda pendente.','Crie uma playlist acima e compartilhe o link para testar o fluxo completo.','Copie um rascunho de distribuição — publicar em qualquer lugar exige a aprovação do dono antes.','Compartilhe seu link de convite ?ref= e acompanhe a contagem local de indicações nesta página.'],
+  checksH:'Verificações locais de SEO (esta página, agora)',
+  partH:'Kit de Parcerias', partStatus:'Preparado — Sem Parceiros',
+  partSub:'Modelos de proposta de contato para oito tipos de organização. São factuais, não pedem pagamento adiantado e oferecem o mesmo modelo transparente de 50/50 baseado em desempenho que a plataforma usa com criadores. Substitua os campos entre colchetes antes de qualquer uso.',
+  partNote:'Nenhum parceiro concordou com nada. Ninguém está listado como parceiro. Contatar qualquer pessoa exige a aprovação do dono.',
+  copyTemplate:'Copiar modelo', templateCopied:'Modelo copiado — nada foi enviado.',
+  checklistH:'Checklist de materiais de contato', checklist:['Descrição do Kit de Imprensa e Mídia copiada da página Imprensa (só fatos verificados).','Um parágrafo de descrição escrito no idioma do contato.','Um link de indicação preparado para aquele público, se for relevante.','Nenhum número de usuários, visualizações ou receita na mensagem — nenhum é publicado.','Aprovação do dono registrada antes de qualquer envio.','Uma data de acompanhamento anotada pelo dono.','Confirmação por escrito recebida antes de chamar alguém de parceiro.'],
+  scaleH:'Prontidão de Escala', scaleStatus:'Não Pronto — Bloqueio Honesto',
+  scaleSub:'O que NÃO está pronto para promoção em massa hoje. É o checklist da própria missão: não faça campanhas grandes em uma infraestrutura que não as suporta.',
+  scaleItems:[['Contas compartilhadas no servidor','As contas existem só no navegador de cada visitante (local-first). Nada sincroniza entre aparelhos.'],['Banco de dados central','Não há nenhum. Os metadados ficam no armazenamento local; os vídeos ficam no navegador de quem enviou ou no feed ao vivo.'],['Transcodificação / streaming adaptativo','Não há. Um vídeo toca exatamente no formato em que foi publicado.'],['CDN global','Apenas o GitHub Pages, com limite flexível de cerca de 100 GB/mês de banda. Sem CDN paga, sem rede de borda.'],['Backups e recuperação de desastres','Não há. Se os dados de um navegador forem apagados, suas contas e envios locais somem.'],['Limite de taxa e antiabuso no servidor','Não existe — nesta versão não há servidor da NexaStream para aplicá-los.'],['Prova da rede P2P','O enxame começa vazio, e a reprodução real entre dois aparelhos separados ainda não foi verificada.'],['Monitoramento e alertas no servidor','Não há. Só rodam as verificações locais desta página.']],
+  notReady:'Não pronto', scaleConclusion:'Não lance campanhas em massa até que isto seja resolvido.',
+  costsNote:'Custos inevitáveis em escala: hospedagem, banda de CDN, armazenamento, transcodificação e e-mail não são gratuitos em grande volume. A configuração atual é de orçamento zero porque é pequena e local-first — isso não se estende a milhões de usuários, e nenhuma campanha deve fingir o contrário.',
+  expH:'Fila de experimentos', expCols:['Experimento','Status','Linha de base'], expPlanned:'Planejado', expPrepared:'Preparado — aguardando aprovação do dono', expBase:'Ainda não medido',
+  expRows:[['Teste do ciclo de indicações (links ?ref=)','planned'],['Campanhas multilíngues (rascunhos PT / ES)','planned'],['Evento internacional de lançamento','planned'],['Páginas de busca por intenção (Guias)','planned'],['Desafios da comunidade','planned'],['Distribuição multiplataforma (rascunhos acima)','prepared']],
+  expNote:'Nenhuma porcentagem de melhoria é prometida para nenhum experimento. Uma meta só é definida depois que uma linha de base foi realmente medida.',
+  commH:'Comunidade', commStatus:'Proposto — Não Lançado',
+  commSub:'Dois programas voluntários, descritos para o dono aprovar ou rejeitar. Nenhum foi lançado; não há contas de comunidade nem membros para listar.',
+  creatorProgH:'Programa de Criadores (proposto)', creatorProgP:'Um programa público em que criadores recebem um link de indicação, um perfil público, guias em EN/PT/ES e a divisão padrão de 50/50 desde o primeiro dia. A participação seria voluntária e gratuita; nenhum valor de ganho é prometido a ninguém.',
+  ambH:'Oportunidades de embaixador (proposto)', ambP:'Criadores experientes poderiam se voluntariar para apresentar a NexaStream em seu idioma e região, usando os mesmos links de indicação e os rascunhos de distribuição acima. Embaixadores só seriam listados com consentimento por escrito — ninguém está listado hoje.',
+  guidesBtn:'Ler os Guias', pressBtn:'Abrir o Kit de Imprensa e Mídia',
+  statusImplemented:'Implementado', statusPrepared:'Preparado', arrivedVia:'Este navegador chegou via @'
+ },
+es:{ title:'Motor de Crecimiento',
+  intro:'Todo en esta vista está etiquetado con su estado real: implementado, preparado, propuesto o no listo. Las metas son objetivos, no resultados: cada número mostrado aquí se midió en este navegador o está marcado como "No medido". Nada aquí publica, contacta ni gasta nada.',
+  distH:'Kit de Distribución', distStatus:'Preparado — No Publicado',
+  distSub:'Textos promocionales en borrador, por plataforma, para que el propietario los revise y publique manualmente, en sus propias cuentas. Cada borrador usa solo datos verificados del sitio: la división 50/50 en cripto, Premium a $2,50/mes, la entrega entre pares, el Centro de SO con 133 sistemas operativos y la app de Android. Ningún borrador afirma un ranking, un número de usuarios ni una alianza.',
+  distNote:'Borrador — no publicado en ningún lugar. Publicar requiere la aprobación del propietario, en las cuentas del propio propietario. No hay publicación automática, ni por API, ni programación.',
+  dTitle:'Título', dCaption:'Texto', dTags:'Hashtags', dCta:'Llamada a la acción', dScript:'Guion corto', copyDraft:'Copiar borrador', draftCopied:'Borrador copiado — no se publicó nada.',
+  viralH:'Crecimiento Viral', viralStatus:'Implementado',
+  viralSub:'Las funciones de crecimiento que sí existen hoy: enlaces de video y perfiles de creador compartibles, el enlace de referido de abajo, reproductor integrable, videos relacionados y listas locales con enlaces compartibles.',
+  refH:'Enlace de invitación del creador', refP:'Crea un enlace con el identificador de tu canal como ?ref=. Cuando alguien lo abre, el sitio guarda el referido solo en su navegador (almacenamiento local) y lo muestra en la página principal y aquí. No hay seguimiento entre dispositivos, ni registro en un servidor, ni sistema antifraude, y las recompensas por referidos NO están implementadas y nunca se prometen ni se pagan.',
+  refHandle:'Identificador del canal', refOut:'Tu enlace de invitación', copy:'Copiar enlace', share:'Compartir',
+  antiAbuse:'Nota antiabuso: no crees referidos falsos, cuentas falsas ni vistas de bots. No pagarían nada — las recompensas no existen — y solo corrompen los números locales que esta página informa con honestidad.',
+  plH:'Listas de reproducción', plSub:'Crea listas en este navegador con subidas locales y videos del feed en vivo. El enlace de la lista codifica el nombre y los ID de los videos, así que se abre para cualquiera; los videos que solo existen en tu navegador aparecen como no disponibles en otros dispositivos.',
+  plName:'Nombre de la lista', plCreate:'Crear lista', plNewPh:'ej.: Mis favoritos', plEmpty:'Aún no hay listas en este navegador.',
+  plAdd:'Añadir un video', plAddBtn:'Añadir', plRename:'Renombrar', plSaveName:'Guardar nombre', plDelete:'Eliminar lista', plRemove:'Quitar', plOpen:'Abrir', plShare:'Copiar enlace de la lista', plVideos:'videos', plNoVideos:'Aún no hay videos en esta lista.',
+  plSharedH:'Te compartieron una lista de reproducción', plSharedP:'Esta lista llegó por enlace. Los videos del feed en vivo o de este navegador se pueden abrir; los videos solo locales del navegador de quien la envió, no.', plSaveCopy:'Guardar una copia en este navegador', plSaved:'Lista guardada en este navegador.', plUnavailable:'No disponible aquí: video solo local en el dispositivo de quien lo envió', plCreated:'Lista creada.', plDeleted:'Lista eliminada.', plNeedName:'Primero dale un nombre a la lista.',
+  dashH:'Inteligencia de Crecimiento', dashStatus:'Solo Datos Locales',
+  dashSub:'Solo números que este navegador puede medir de verdad. Las analíticas de plataforma — impresiones por país, visitas por fuente, retención — no existen en un sitio estático y local-first y aparecen como "No medido" en lugar de inventarse.',
+  stAccounts:'Cuentas en este navegador', stChannels:'Canales en este navegador', stUploads:'Subidas en este navegador', stWatched:'Reproducciones registradas en este navegador', stShares:'Compartidos hechos desde este sitio (contados en este navegador)', stCopies:'Copias de enlaces/borradores (contadas en este navegador)', stRefs:'Referidos registrados en este navegador',
+  notMeasured:'No medido', nmRows:[['Impresiones por país','Existen solo dentro de Google Search Console / Bing Webmaster.'],['Visitas por fuente','No hay ningún rastreador de analíticas instalado en este sitio.'],['Clics orgánicos y CTR','Disponibles para el propietario dentro de Search Console, no para esta página.'],['Retención tras 1 / 7 / 30 días','Requiere cuentas en servidor e identidad de usuario recurrente, que este MVP local-first no tiene.'],['Analíticas de YouTube / TikTok / redes sociales','Son los paneles privados de esas plataformas; esta página no tiene acceso a ellos.']],
+  consolesH:'Consolas de búsqueda (cuentas del propietario)', gsc:'Google Search Console', gscStatus:'Propiedad verificada el 2026-12-08 — sitemap enviado y procesado.', bing:'Bing Webmaster Tools', bingStatus:'Pendiente: el propietario aún debe iniciar sesión e importar o verificar nexastream.org.',
+  openConsole:'Abrir', nextH:'Próximas acciones (desde lo que sí se puede medir aquí)',
+  next:['Revisa la indexación y el sitemap de videos en Google Search Console (propiedad verificada el 2026-12-08).','Propietario: entra en Bing Webmaster Tools e importa o verifica nexastream.org — aún pendiente.','Crea una lista arriba y comparte su enlace para probar el flujo completo.','Copia un borrador de distribución: publicarlo en cualquier lugar requiere antes la aprobación del propietario.','Comparte tu enlace de invitación ?ref= y observa el conteo local de referidos en esta página.'],
+  checksH:'Comprobaciones locales de SEO (esta página, ahora)',
+  partH:'Kit de Alianzas', partStatus:'Preparado — Sin Socios',
+  partSub:'Plantillas de propuesta de contacto para ocho tipos de organizaciones. Son factuales, no piden pago por adelantado y ofrecen el mismo modelo transparente 50/50 basado en rendimiento que la plataforma usa con los creadores. Reemplaza los campos entre corchetes antes de cualquier uso.',
+  partNote:'Ningún socio ha aceptado nada. Nadie aparece como socio. Contactar a alguien requiere la aprobación del propietario.',
+  copyTemplate:'Copiar plantilla', templateCopied:'Plantilla copiada — no se envió nada.',
+  checklistH:'Lista de materiales de contacto', checklist:['Descripción del Kit de Prensa y Medios copiada desde la vista Prensa (solo datos verificados).','Un párrafo de descripción escrito en el idioma del contacto.','Un enlace de referido preparado para esa audiencia, si es relevante.','Ninguna cifra de usuarios, vistas o ingresos en el mensaje: no se publica ninguna.','Aprobación del propietario registrada antes de enviar nada.','Una fecha de seguimiento anotada por el propietario.','Confirmación por escrito recibida antes de llamar socio a alguien.'],
+  scaleH:'Preparación para Escalar', scaleStatus:'No Listo — Bloqueo Honesto',
+  scaleSub:'Lo que NO está listo hoy para una promoción masiva. Es la lista de la propia misión: no hagas campañas grandes sobre una infraestructura que no puede soportarlas.',
+  scaleItems:[['Cuentas compartidas en servidor','Las cuentas existen solo en el navegador de cada visitante (local-first). Nada se sincroniza entre dispositivos.'],['Base de datos central','No hay ninguna. Los metadatos viven en el almacenamiento local; los videos, en el navegador de quien subió o en el feed en vivo.'],['Transcodificación / streaming adaptativo','No hay. Un video se reproduce exactamente en el formato en que se publicó.'],['CDN global','Solo GitHub Pages, con un límite flexible de unos 100 GB/mes de ancho de banda. Sin CDN de pago ni red de borde.'],['Copias de seguridad y recuperación','No hay. Si se borran los datos de un navegador, sus cuentas y subidas locales desaparecen.'],['Limitación de tasa y antiabuso en servidor','No existe: en esta versión no hay servidor de NexaStream que lo aplique.'],['Prueba de la red P2P','El enjambre empieza vacío, y la reproducción real entre dos dispositivos separados aún no se ha verificado.'],['Monitoreo y alertas en servidor','No hay. Solo se ejecutan las comprobaciones locales de esta página.']],
+  notReady:'No listo', scaleConclusion:'No lances campañas masivas hasta que esto se resuelva.',
+  costsNote:'Costos inevitables a escala: el alojamiento, el ancho de banda de CDN, el almacenamiento, la transcodificación y el correo no son gratuitos en gran volumen. La configuración actual es de presupuesto cero porque es pequeña y local-first; eso no se extrapola a millones de usuarios, y ninguna campaña debería fingir lo contrario.',
+  expH:'Cola de experimentos', expCols:['Experimento','Estado','Línea base'], expPlanned:'Planeado', expPrepared:'Preparado — en espera de aprobación del propietario', expBase:'Aún no medido',
+  expRows:[['Prueba del ciclo de referidos (enlaces ?ref=)','planned'],['Campañas multilingües (borradores PT / ES)','planned'],['Evento internacional de lanzamiento','planned'],['Páginas por intención de búsqueda (Guías)','planned'],['Desafíos de la comunidad','planned'],['Distribución multiplataforma (borradores arriba)','prepared']],
+  expNote:'No se promete ningún porcentaje de mejora para ningún experimento. Una meta se define solo después de medir de verdad una línea base.',
+  commH:'Comunidad', commStatus:'Propuesto — No Lanzado',
+  commSub:'Dos programas voluntarios, descritos para que el propietario los apruebe o rechace. Ninguno se ha lanzado; no hay cuentas de comunidad ni miembros que listar.',
+  creatorProgH:'Programa de Creadores (propuesto)', creatorProgP:'Un programa público donde los creadores reciben un enlace de referido, un perfil público, guías en EN/PT/ES y la división estándar 50/50 desde el primer día. Participar sería voluntario y gratuito; no se promete ninguna cifra de ingresos a nadie.',
+  ambH:'Oportunidades de embajador (propuesto)', ambP:'Creadores con experiencia podrían ofrecerse para presentar NexaStream en su idioma y región, usando los mismos enlaces de referido y los borradores de distribución de arriba. Los embajadores solo aparecerían con su consentimiento por escrito: hoy no aparece nadie.',
+  guidesBtn:'Leer las Guías', pressBtn:'Abrir el Kit de Prensa y Medios',
+  statusImplemented:'Implementado', statusPrepared:'Preparado', arrivedVia:'Este navegador llegó vía @'
+ }
+};
+function gc(k){ var c = GE[LANG] || GE.en; return (c && c[k] != null) ? c[k] : (GE.en[k] != null ? GE.en[k] : k); }
+</script>
+
+<script>
+/* ---------- Distribution Kit drafts (verified facts only) ---------- */
+var GE_DRAFTS = [
+{ id:'ytshorts', name:'YouTube Shorts', fmt:{en:'Vertical video, under 60 seconds',pt:'Vídeo vertical, menos de 60 segundos',es:'Video vertical, menos de 60 segundos'}, tags:'#CreatorEconomy #Web3 #VideoPlatform #Shorts',
+  title:{en:'A video platform where creators keep 50% — paid in crypto',pt:'Uma plataforma de vídeo onde o criador fica com 50% — pago em cripto',es:'Una plataforma de video donde el creador se queda con el 50% — pagado en cripto'},
+  caption:{en:'NexaStream splits ad and subscription revenue 50/50 with creators from day one, paid in crypto. Watch, upload and explore 133 operating systems in the OS Center at nexastream.org.',pt:'A NexaStream divide a receita de anúncios e assinaturas 50/50 com os criadores desde o primeiro dia, pago em cripto. Assista, envie vídeos e explore 133 sistemas operacionais na Central de SO em nexastream.org.',es:'NexaStream reparte los ingresos de anuncios y suscripciones 50/50 con los creadores desde el primer día, pagado en cripto. Mira, sube y explora 133 sistemas operativos en el Centro de SO en nexastream.org.'},
+  cta:{en:'Try it at nexastream.org',pt:'Experimente em nexastream.org',es:'Pruébalo en nexastream.org'},
+  script:{en:'Hook: "What if the platform kept only half — and paid you in crypto?" Show the site, the upload button and the 50/50 split on screen. End: "Link in bio — nexastream.org."',pt:'Gancho: "E se a plataforma ficasse com só metade — e pagasse você em cripto?" Mostre o site, o botão de enviar e a divisão 50/50 na tela. Final: "Link na bio — nexastream.org."',es:'Gancho: "¿Y si la plataforma se quedara solo con la mitad — y te pagara en cripto?" Muestra el sitio, el botón de subir y la división 50/50 en pantalla. Cierre: "Enlace en la bio — nexastream.org."'} },
+{ id:'tiktok', name:'TikTok', fmt:{en:'Vertical video, 30–60 seconds',pt:'Vídeo vertical, 30–60 segundos',es:'Video vertical, 30–60 segundos'}, tags:'#CreatorEconomy #Crypto #NewPlatform',
+  title:{en:'Creators keep 50% on NexaStream',pt:'Criadores ficam com 50% na NexaStream',es:'Los creadores se quedan con el 50% en NexaStream'},
+  caption:{en:'Upload on NexaStream and earn 50% of ad revenue and 50% of your channel subscriptions — in crypto, from your first video. nexastream.org',pt:'Envie vídeos na NexaStream e ganhe 50% da receita de anúncios e 50% das assinaturas do seu canal — em cripto, desde o primeiro vídeo. nexastream.org',es:'Sube videos a NexaStream y gana el 50% de los ingresos de anuncios y el 50% de las suscripciones de tu canal — en cripto, desde tu primer video. nexastream.org'},
+  cta:{en:'Visit nexastream.org',pt:'Visite nexastream.org',es:'Visita nexastream.org'},
+  script:{en:'Open on the upload screen. Say: "New platform, simple deal: half the ad money and half of subscriptions go to the creator, paid in crypto." Show Premium at $2.50/month. Close with the site name on screen.',pt:'Comece na tela de envio. Diga: "Plataforma nova, acordo simples: metade do dinheiro dos anúncios e metade das assinaturas vão para o criador, pago em cripto." Mostre o Premium de $2,50/mês. Feche com o nome do site na tela.',es:'Empieza en la pantalla de subida. Di: "Plataforma nueva, trato simple: la mitad del dinero de los anuncios y la mitad de las suscripciones van al creador, pagado en cripto." Muestra Premium a $2,50/mes. Cierra con el nombre del sitio en pantalla.'} },
+{ id:'reels', name:'Instagram Reels', fmt:{en:'Vertical video, under 90 seconds',pt:'Vídeo vertical, menos de 90 segundos',es:'Video vertical, menos de 90 segundos'}, tags:'#Creators #Web3 #Video #Reels',
+  title:{en:'50/50, from day one',pt:'50/50, desde o primeiro dia',es:'50/50, desde el primer día'},
+  caption:{en:'NexaStream: videos and Shorts where creators earn 50% of ads and subscriptions, paid in crypto. Optional Premium is $2.50/month. Link in bio.',pt:'NexaStream: vídeos e Shorts onde criadores ganham 50% dos anúncios e das assinaturas, pago em cripto. Premium opcional por $2,50/mês. Link na bio.',es:'NexaStream: videos y Shorts donde los creadores ganan el 50% de los anuncios y las suscripciones, pagado en cripto. Premium opcional por $2,50/mes. Enlace en la bio.'},
+  cta:{en:'Link in bio — nexastream.org',pt:'Link na bio — nexastream.org',es:'Enlace en la bio — nexastream.org'},
+  script:{en:'Three quick cuts: the feed, a Short playing, the OS Center. Voiceover: "One platform for videos, Shorts and 133 operating systems — and creators keep half." End card: nexastream.org.',pt:'Três cortes rápidos: o feed, um Short tocando, a Central de SO. Locução: "Uma plataforma para vídeos, Shorts e 133 sistemas operacionais — e o criador fica com metade." Tela final: nexastream.org.',es:'Tres cortes rápidos: el feed, un Short en reproducción, el Centro de SO. Voz en off: "Una plataforma para videos, Shorts y 133 sistemas operativos — y el creador se queda con la mitad." Pantalla final: nexastream.org.'} },
+{ id:'facebook', name:'Facebook', fmt:{en:'Feed post or short video',pt:'Post no feed ou vídeo curto',es:'Publicación o video corto'}, tags:'#Video #Creators #Crypto',
+  title:{en:'NexaStream — watch, upload, earn 50/50',pt:'NexaStream — assista, envie, ganhe 50/50',es:'NexaStream — mira, sube, gana 50/50'},
+  caption:{en:'NexaStream is a video platform where creators receive 50% of advertising revenue and 50% of every channel subscription, paid in crypto from day one. It also includes an OS Center with 133 operating systems and an Android app. Details: nexastream.org',pt:'A NexaStream é uma plataforma de vídeo onde criadores recebem 50% da receita de anúncios e 50% de cada assinatura de canal, pago em cripto desde o primeiro dia. Inclui também a Central de SO com 133 sistemas operacionais e um app Android. Detalhes: nexastream.org',es:'NexaStream es una plataforma de video donde los creadores reciben el 50% de los ingresos publicitarios y el 50% de cada suscripción de canal, pagado en cripto desde el primer día. También incluye un Centro de SO con 133 sistemas operativos y una app de Android. Detalles: nexastream.org'},
+  cta:{en:'Learn more at nexastream.org',pt:'Saiba mais em nexastream.org',es:'Más información en nexastream.org'},
+  script:{en:'Show the homepage, scroll the feed, open one video and the Premium page. Narrate the 50/50 split and the $2.50 Premium in one sentence each.',pt:'Mostre a página inicial, role o feed, abra um vídeo e a página Premium. Narre a divisão 50/50 e o Premium de $2,50 em uma frase cada.',es:'Muestra la página principal, recorre el feed, abre un video y la página Premium. Narra la división 50/50 y el Premium de $2,50 en una frase cada uno.'} },
+{ id:'reddit', name:'Reddit', fmt:{en:'Text post — follow each subreddit\u2019s self-promotion rules',pt:'Post de texto — siga as regras de autopromoção de cada subreddit',es:'Publicación de texto — sigue las reglas de autopromoción de cada subreddit'}, tags:'',
+  title:{en:'I built a video platform that splits revenue 50/50 with creators, paid in crypto',pt:'Construí uma plataforma de vídeo que divide a receita 50/50 com criadores, pago em cripto',es:'Construí una plataforma de video que reparte los ingresos 50/50 con los creadores, pagado en cripto'},
+  caption:{en:'NexaStream (nexastream.org) is an independent video platform: long videos and Shorts, a Creator Studio, optional Premium at $2.50/month, peer-to-peer video delivery over WebRTC with SHA-256 verification, and a directory of 133 operating systems that links only to official vendor pages. It is an open MVP — feedback on what to build next is welcome. There are no user numbers to share yet; the project publishes only what it can verify.',pt:'A NexaStream (nexastream.org) é uma plataforma de vídeo independente: vídeos longos e Shorts, Estúdio do Criador, Premium opcional de $2,50/mês, entrega de vídeo ponto a ponto via WebRTC com verificação SHA-256 e um diretório de 133 sistemas operacionais que só linka páginas oficiais dos fornecedores. É um MVP aberto — feedback sobre o que construir a seguir é bem-vindo. Ainda não há números de usuários para compartilhar; o projeto só publica o que consegue verificar.',es:'NexaStream (nexastream.org) es una plataforma de video independiente: videos largos y Shorts, un Estudio del Creador, Premium opcional a $2,50/mes, entrega de video entre pares por WebRTC con verificación SHA-256 y un directorio de 133 sistemas operativos que solo enlaza páginas oficiales de los proveedores. Es un MVP abierto: se agradece el feedback sobre qué construir después. Aún no hay cifras de usuarios que compartir; el proyecto publica solo lo que puede verificar.'},
+  cta:{en:'Try it and leave honest feedback: nexastream.org',pt:'Experimente e deixe um feedback honesto: nexastream.org',es:'Pruébala y deja feedback honesto: nexastream.org'} },
+{ id:'x', name:'X', fmt:{en:'Single post, under 280 characters',pt:'Post único, menos de 280 caracteres',es:'Publicación única, menos de 280 caracteres'}, tags:'#CreatorEconomy #Web3',
+  title:{en:'Launch post',pt:'Post de lançamento',es:'Publicación de lanzamiento'},
+  caption:{en:'NexaStream is live: a video platform where creators keep 50% of ad revenue and 50% of channel subscriptions — paid in crypto, from day one. Videos, Shorts, a 133-system OS Center and an Android app. nexastream.org',pt:'A NexaStream está no ar: uma plataforma de vídeo onde criadores ficam com 50% da receita de anúncios e 50% das assinaturas de canal — pago em cripto, desde o primeiro dia. Vídeos, Shorts, Central de SO com 133 sistemas e app Android. nexastream.org',es:'NexaStream ya está en línea: una plataforma de video donde los creadores se quedan con el 50% de los ingresos de anuncios y el 50% de las suscripciones de canal — pagado en cripto, desde el primer día. Videos, Shorts, Centro de SO con 133 sistemas y app de Android. nexastream.org'},
+  cta:{en:'nexastream.org',pt:'nexastream.org',es:'nexastream.org'} },
+{ id:'linkedin', name:'LinkedIn', fmt:{en:'Professional post',pt:'Post profissional',es:'Publicación profesional'}, tags:'#CreatorEconomy #Startups #Web3 #Video',
+  title:{en:'Building a creator-first video platform: 50/50 revenue, crypto payouts',pt:'Construindo uma plataforma de vídeo centrada no criador: receita 50/50, pagamentos em cripto',es:'Construyendo una plataforma de video centrada en el creador: ingresos 50/50, pagos en cripto'},
+  caption:{en:'NexaStream is an independent video platform built around a simple economic model: creators receive 50% of advertising revenue and 50% of channel subscription revenue, settled in crypto, from day one — with no minimum threshold to start. The product combines long-form video, vertical Shorts, a Creator Studio, an optional $2.50/month Premium, peer-to-peer delivery, and an operating-systems directory covering 133 systems. The full fact sheet is in the Press & Media Kit on the site.',pt:'A NexaStream é uma plataforma de vídeo independente com um modelo econômico simples: criadores recebem 50% da receita de anúncios e 50% da receita de assinaturas de canal, pagos em cripto, desde o primeiro dia — sem valor mínimo para começar. O produto combina vídeo longo, Shorts verticais, Estúdio do Criador, Premium opcional de $2,50/mês, entrega ponto a ponto e um diretório de 133 sistemas operacionais. A ficha completa está no Kit de Imprensa e Mídia no site.',es:'NexaStream es una plataforma de video independiente con un modelo económico simple: los creadores reciben el 50% de los ingresos publicitarios y el 50% de los ingresos por suscripciones de canal, liquidados en cripto, desde el primer día — sin monto mínimo para empezar. El producto combina video largo, Shorts verticales, un Estudio del Creador, Premium opcional a $2,50/mes, entrega entre pares y un directorio de 133 sistemas operativos. La ficha completa está en el Kit de Prensa y Medios del sitio.'},
+  cta:{en:'Read the fact sheet at nexastream.org',pt:'Leia a ficha em nexastream.org',es:'Lee la ficha en nexastream.org'} },
+{ id:'pinterest', name:'Pinterest', fmt:{en:'Pin with an infographic image',pt:'Pin com imagem em infográfico',es:'Pin con imagen infográfica'}, tags:'#CreatorEconomy #TechTools #Web3',
+  title:{en:'NexaStream — the 50/50 creator platform (infographic pin)',pt:'NexaStream — a plataforma 50/50 para criadores (pin em infográfico)',es:'NexaStream — la plataforma 50/50 para creadores (pin infográfico)'},
+  caption:{en:'One image that explains NexaStream: creators earn 50% of ads and subscriptions, paid in crypto; Premium is $2.50/month; the OS Center lists 133 operating systems with official download pages. Save it and visit nexastream.org.',pt:'Uma imagem que explica a NexaStream: criadores ganham 50% dos anúncios e das assinaturas, pago em cripto; Premium por $2,50/mês; a Central de SO lista 133 sistemas operacionais com páginas oficiais de download. Salve e visite nexastream.org.',es:'Una imagen que explica NexaStream: los creadores ganan el 50% de los anuncios y las suscripciones, pagado en cripto; Premium cuesta $2,50/mes; el Centro de SO lista 133 sistemas operativos con páginas oficiales de descarga. Guárdala y visita nexastream.org.'},
+  cta:{en:'Visit nexastream.org',pt:'Visite nexastream.org',es:'Visita nexastream.org'} },
+{ id:'telegram', name:'Telegram', fmt:{en:'Channel post',pt:'Post para canal',es:'Publicación para canal'}, tags:'',
+  title:{en:'Channel announcement post',pt:'Post de anúncio para canal',es:'Publicación de anuncio para canal'},
+  caption:{en:'NexaStream is a video platform where creators keep 50% of ad revenue and 50% of subscriptions — paid in crypto from day one. Watch videos and Shorts, try the OS Center (133 operating systems, official links only), or get the Android app: https://nexastream.org/',pt:'A NexaStream é uma plataforma de vídeo onde criadores ficam com 50% da receita de anúncios e 50% das assinaturas — pago em cripto desde o primeiro dia. Assista a vídeos e Shorts, experimente a Central de SO (133 sistemas operacionais, só links oficiais) ou baixe o app Android: https://nexastream.org/',es:'NexaStream es una plataforma de video donde los creadores se quedan con el 50% de los ingresos de anuncios y el 50% de las suscripciones — pagado en cripto desde el primer día. Mira videos y Shorts, prueba el Centro de SO (133 sistemas operativos, solo enlaces oficiales) o descarga la app de Android: https://nexastream.org/'},
+  cta:{en:'Open nexastream.org',pt:'Abra nexastream.org',es:'Abre nexastream.org'} },
+{ id:'discord', name:'Discord', fmt:{en:'Community announcement — only where self-promotion is allowed',pt:'Anúncio em comunidade — só onde autopromoção é permitida',es:'Anuncio en comunidad — solo donde se permite la autopromoción'}, tags:'',
+  title:{en:'Announcement for a community #announcements channel (post only where you have permission)',pt:'Anúncio para um canal #anúncios de comunidade (poste só onde tiver permissão)',es:'Anuncio para un canal #anuncios de comunidad (publica solo donde tengas permiso)'},
+  caption:{en:'Hi everyone — sharing a project: NexaStream (nexastream.org), a video platform with a 50/50 revenue split for creators (ads + channel subscriptions), paid in crypto. It has videos, Shorts, a Creator Studio, optional Premium at $2.50/month and an OS Center with 133 systems. It is an open MVP and feedback is genuinely useful. Please share this only where self-promotion is allowed.',pt:'Olá, pessoal — compartilhando um projeto: NexaStream (nexastream.org), uma plataforma de vídeo com divisão de receita 50/50 para criadores (anúncios + assinaturas de canal), pago em cripto. Tem vídeos, Shorts, Estúdio do Criador, Premium opcional de $2,50/mês e uma Central de SO com 133 sistemas. É um MVP aberto e feedback é realmente útil. Compartilhe apenas onde autopromoção é permitida.',es:'Hola a todos — comparto un proyecto: NexaStream (nexastream.org), una plataforma de video con reparto de ingresos 50/50 para creadores (anuncios + suscripciones de canal), pagado en cripto. Tiene videos, Shorts, un Estudio del Creador, Premium opcional a $2,50/mes y un Centro de SO con 133 sistemas. Es un MVP abierto y el feedback es realmente útil. Compártelo solo donde se permita la autopromoción.'},
+  cta:{en:'nexastream.org',pt:'nexastream.org',es:'nexastream.org'} },
+{ id:'medium', name:'Medium', fmt:{en:'Article',pt:'Artigo',es:'Artículo'}, tags:'#CreatorEconomy #Web3 #Startups #Video #Cryptocurrency',
+  title:{en:'Why NexaStream splits revenue 50/50 with creators — and pays in crypto',pt:'Por que a NexaStream divide a receita 50/50 com criadores — e paga em cripto',es:'Por qué NexaStream reparte los ingresos 50/50 con los creadores — y paga en cripto'},
+  caption:{en:'An independent video platform explains its model: half of advertising and subscription revenue goes to creators from day one, an optional Premium costs $2.50/month, videos move peer-to-peer with SHA-256 verification, and the OS Center documents 133 operating systems. What is built, what is not built yet, and what the numbers honestly are.',pt:'Uma plataforma de vídeo independente explica seu modelo: metade da receita de anúncios e assinaturas vai para os criadores desde o primeiro dia, um Premium opcional custa $2,50/mês, os vídeos circulam ponto a ponto com verificação SHA-256 e a Central de SO documenta 133 sistemas operacionais. O que está construído, o que ainda não está e quais são os números honestos.',es:'Una plataforma de video independiente explica su modelo: la mitad de los ingresos por anuncios y suscripciones va a los creadores desde el primer día, un Premium opcional cuesta $2,50/mes, los videos se mueven entre pares con verificación SHA-256 y el Centro de SO documenta 133 sistemas operativos. Qué está construido, qué aún no, y cuáles son las cifras honestas.'},
+  cta:{en:'Read the Press & Media Kit at nexastream.org',pt:'Leia o Kit de Imprensa e Mídia em nexastream.org',es:'Lee el Kit de Prensa y Medios en nexastream.org'} },
+{ id:'dev', name:'DEV Community', fmt:{en:'Technical article',pt:'Artigo técnico',es:'Artículo técnico'}, tags:'#webdev #webrtc #p2p #showdev',
+  title:{en:'Building a P2P video platform in a single page: WebRTC, SHA-256 and a 50/50 ledger',pt:'Construindo uma plataforma de vídeo P2P em uma única página: WebRTC, SHA-256 e um livro-razão 50/50',es:'Construyendo una plataforma de video P2P en una sola página: WebRTC, SHA-256 y un libro mayor 50/50'},
+  caption:{en:'A technical walkthrough of how NexaStream works today: chunked uploads hashed with SHA-256, content addressed by CID, playback shared peer-to-peer over WebRTC/WebTorrent, a local-first data model, and a 50/50 revenue ledger. Includes the honest limits: no server-side accounts yet, no transcoding, and a P2P network that starts empty.',pt:'Um passo a passo técnico de como a NexaStream funciona hoje: envios em partes com hash SHA-256, conteúdo endereçado por CID, reprodução compartilhada ponto a ponto via WebRTC/WebTorrent, um modelo de dados local-first e um livro-razão de receita 50/50. Inclui os limites honestos: ainda sem contas no servidor, sem transcodificação e uma rede P2P que começa vazia.',es:'Un recorrido técnico de cómo funciona NexaStream hoy: subidas por partes con hash SHA-256, contenido direccionado por CID, reproducción compartida entre pares por WebRTC/WebTorrent, un modelo de datos local-first y un libro mayor de ingresos 50/50. Incluye los límites honestos: aún sin cuentas en servidor, sin transcodificación y una red P2P que empieza vacía.'},
+  cta:{en:'Code and site: nexastream.org',pt:'Código e site: nexastream.org',es:'Código y sitio: nexastream.org'} },
+{ id:'hashnode', name:'Hashnode', fmt:{en:'Article',pt:'Artigo',es:'Artículo'}, tags:'#WebDevelopment #Web3 #IndieHacker',
+  title:{en:'NexaStream: a local-first video platform with a 50/50 creator split',pt:'NexaStream: uma plataforma de vídeo local-first com divisão 50/50 para criadores',es:'NexaStream: una plataforma de video local-first con reparto 50/50 para creadores'},
+  caption:{en:'Notes on building NexaStream as an open MVP: local-first accounts and storage, crypto-only payments, an optional $2.50/month Premium split 50/50, and an OS Center with 133 operating systems that links only to official vendor pages. What the architecture does today and what it deliberately does not claim.',pt:'Notas sobre a construção da NexaStream como MVP aberto: contas e armazenamento local-first, pagamentos só em cripto, Premium opcional de $2,50/mês dividido 50/50 e uma Central de SO com 133 sistemas operacionais que só linka páginas oficiais. O que a arquitetura faz hoje e o que ela deliberadamente não promete.',es:'Notas sobre la construcción de NexaStream como MVP abierto: cuentas y almacenamiento local-first, pagos solo en cripto, Premium opcional a $2,50/mes repartido 50/50 y un Centro de SO con 133 sistemas operativos que solo enlaza páginas oficiales. Qué hace la arquitectura hoy y qué deliberadamente no promete.'},
+  cta:{en:'Visit nexastream.org',pt:'Visite nexastream.org',es:'Visita nexastream.org'} },
+{ id:'producthunt', name:'Product Hunt', fmt:{en:'Launch listing — submission by the owner only',pt:'Página de lançamento — envio só pelo dono',es:'Página de lanzamiento — envío solo por el propietario'}, tags:'#Video #CreatorEconomy #Web3',
+  title:{en:'NexaStream — Video platform with a 50/50 crypto revenue split for creators',pt:'NexaStream — Plataforma de vídeo com divisão de receita 50/50 em cripto para criadores',es:'NexaStream — Plataforma de video con reparto de ingresos 50/50 en cripto para creadores'},
+  caption:{en:'Watch and upload videos and Shorts on a platform where creators earn 50% of ad revenue and 50% of channel subscriptions, paid in crypto from day one. Includes a Creator Studio, optional Premium ($2.50/month), P2P delivery with SHA-256 verification, an OS Center with 133 operating systems, and an Android app.',pt:'Assista e envie vídeos e Shorts em uma plataforma onde criadores ganham 50% da receita de anúncios e 50% das assinaturas de canal, pago em cripto desde o primeiro dia. Inclui Estúdio do Criador, Premium opcional ($2,50/mês), entrega P2P com verificação SHA-256, Central de SO com 133 sistemas operacionais e um app Android.',es:'Mira y sube videos y Shorts en una plataforma donde los creadores ganan el 50% de los ingresos de anuncios y el 50% de las suscripciones de canal, pagado en cripto desde el primer día. Incluye Estudio del Creador, Premium opcional ($2,50/mes), entrega P2P con verificación SHA-256, Centro de SO con 133 sistemas operativos y una app de Android.'},
+  cta:{en:'Try NexaStream at nexastream.org',pt:'Experimente a NexaStream em nexastream.org',es:'Prueba NexaStream en nexastream.org'} }
+];
+function geDraftText(d){
+  var L = GE[LANG] ? LANG : 'en';
+  var parts = [d.name, '', gc('dTitle') + ': ' + (d.title[L] || d.title.en), '', gc('dCaption') + ': ' + (d.caption[L] || d.caption.en)];
+  if (d.tags) parts.push('', gc('dTags') + ': ' + d.tags);
+  parts.push('', gc('dCta') + ': ' + (d.cta[L] || d.cta.en));
+  if (d.script) parts.push('', gc('dScript') + ': ' + (d.script[L] || d.script.en));
+  return parts.join('\n');
+}
+</script>
+
+<script>
+/* ---------- Partnership Kit templates (no partner names, ever) ---------- */
+var GE_AUDIENCES = [
+{ id:'creators', name:{en:'Independent creators',pt:'Criadores independentes',es:'Creadores independientes'},
+  open:{en:'I am inviting creators to publish on NexaStream and to use their personal referral link so their audience can find them there.',pt:'Estou convidando criadores a publicar na NexaStream e a usar seu link pessoal de indicação para que seu público os encontre lá.',es:'Estoy invitando a creadores a publicar en NexaStream y a usar su enlace personal de referido para que su audiencia los encuentre allí.'} },
+{ id:'tech', name:{en:'Technology companies',pt:'Empresas de tecnologia',es:'Empresas de tecnología'},
+  open:{en:'I am exploring technical collaborations — embeds, integrations and distribution — with companies that build tools for creators.',pt:'Estou explorando colaborações técnicas — incorporações, integrações e distribuição — com empresas que criam ferramentas para criadores.',es:'Estoy explorando colaboraciones técnicas — incrustaciones, integraciones y distribución — con empresas que crean herramientas para creadores.'} },
+{ id:'media', name:{en:'Media outlets',pt:'Veículos de mídia',es:'Medios de comunicación'},
+  open:{en:'I am offering media outlets a factual story and interview access about a creator-first video platform that pays in crypto.',pt:'Estou oferecendo a veículos de mídia uma história factual e acesso a entrevista sobre uma plataforma de vídeo centrada no criador que paga em cripto.',es:'Estoy ofreciendo a los medios una historia factual y acceso a una entrevista sobre una plataforma de video centrada en el creador que paga en cripto.'} },
+{ id:'universities', name:{en:'Universities',pt:'Universidades',es:'Universidades'},
+  open:{en:'I am proposing free educational use and a guest session for students on the creator economy and peer-to-peer media.',pt:'Estou propondo uso educacional gratuito e uma sessão para estudantes sobre a economia dos criadores e a mídia ponto a ponto.',es:'Estoy proponiendo un uso educativo gratuito y una sesión para estudiantes sobre la economía de los creadores y los medios entre pares.'} },
+{ id:'devcommunities', name:{en:'Developer communities',pt:'Comunidades de desenvolvedores',es:'Comunidades de desarrolladores'},
+  open:{en:'I am inviting developer communities to review the open code, the peer-to-peer architecture and the public developer documentation.',pt:'Estou convidando comunidades de desenvolvedores a revisar o código aberto, a arquitetura ponto a ponto e a documentação pública para desenvolvedores.',es:'Estoy invitando a las comunidades de desarrolladores a revisar el código abierto, la arquitectura entre pares y la documentación pública para desarrolladores.'} },
+{ id:'publishers', name:{en:'Digital publishers',pt:'Editores digitais',es:'Editores digitales'},
+  open:{en:'I am proposing content syndication and embedded-player distribution for digital publishers, with revenue shared on the same 50/50 terms.',pt:'Estou propondo sindicação de conteúdo e distribuição com player incorporado para editores digitais, com receita dividida nos mesmos termos 50/50.',es:'Estoy proponiendo sindicación de contenido y distribución con reproductor incrustado para editores digitales, con ingresos repartidos en los mismos términos 50/50.'} },
+{ id:'accelerators', name:{en:'Startup accelerators',pt:'Aceleradoras de startups',es:'Aceleradoras de startups'},
+  open:{en:'I am introducing NexaStream to accelerator communities that support independent, zero-budget founders.',pt:'Estou apresentando a NexaStream a comunidades de aceleradoras que apoiam fundadores independentes e de orçamento zero.',es:'Estoy presentando NexaStream a comunidades de aceleradoras que apoyan a fundadores independientes y de presupuesto cero.'} },
+{ id:'nonprofits', name:{en:'Nonprofits & educational organisations',pt:'Organizações sem fins lucrativos e educacionais',es:'Organizaciones sin fines de lucro y educativas'},
+  open:{en:'I am proposing a no-cost collaboration for educational and community content distribution.',pt:'Estou propondo uma colaboração sem custo para distribuição de conteúdo educacional e comunitário.',es:'Estoy proponiendo una colaboración sin costo para la distribución de contenido educativo y comunitario.'} }
+];
+var GE_TPL = {
+en:{ subject:'Proposal: a no-upfront-cost, performance-based 50/50 collaboration with NexaStream',
+  body:function(o){ return 'Hello [name / team],\n\nI am the founder of NexaStream (nexastream.org), an independent video platform where creators earn 50% of advertising revenue and 50% of channel subscriptions, paid in crypto from day one. ' + o + '\n\nProposal: a collaboration with no upfront payment from either side, compensated only through transparent, performance-based revenue sharing — the same 50/50 model the platform uses with its creators. There is no fee, no purchase and no obligation to continue.\n\nI can send the Press & Media Kit with the verified facts about the platform. Nothing in this message implies an existing partnership.\n\nThank you for your time,\nFounder, NexaStream — nexastream.org'; } },
+pt:{ subject:'Proposta: uma colaboração 50/50 sem custo adiantado e baseada em desempenho com a NexaStream',
+  body:function(o){ return 'Olá, [nome / equipe],\n\nSou o fundador da NexaStream (nexastream.org), uma plataforma de vídeo independente onde criadores ganham 50% da receita de anúncios e 50% das assinaturas de canal, pago em cripto desde o primeiro dia. ' + o + '\n\nProposta: uma colaboração sem pagamento adiantado de nenhum dos lados, compensada apenas por divisão de receita transparente e baseada em desempenho — o mesmo modelo 50/50 que a plataforma usa com seus criadores. Não há taxa, compra nem obrigação de continuar.\n\nPosso enviar o Kit de Imprensa e Mídia com os fatos verificados sobre a plataforma. Nada nesta mensagem implica uma parceria existente.\n\nObrigado pelo seu tempo,\nFundador, NexaStream — nexastream.org'; } },
+es:{ subject:'Propuesta: una colaboración 50/50 sin costo anticipado y basada en rendimiento con NexaStream',
+  body:function(o){ return 'Hola, [nombre / equipo]:\n\nSoy el fundador de NexaStream (nexastream.org), una plataforma de video independiente donde los creadores ganan el 50% de los ingresos publicitarios y el 50% de las suscripciones de canal, pagado en cripto desde el primer día. ' + o + '\n\nPropuesta: una colaboración sin pago anticipado de ninguna de las partes, compensada solo mediante un reparto de ingresos transparente y basado en el rendimiento — el mismo modelo 50/50 que la plataforma usa con sus creadores. No hay tarifa, compra ni obligación de continuar.\n\nPuedo enviar el Kit de Prensa y Medios con los datos verificados sobre la plataforma. Nada en este mensaje implica una alianza existente.\n\nGracias por su tiempo,\nFundador, NexaStream — nexastream.org'; } }
+};
+function geTemplateText(a){
+  var L = GE_TPL[LANG] ? LANG : 'en';
+  var tpl = GE_TPL[L];
+  return tpl.subject + '\n\n' + tpl.body(a.open[L] || a.open.en);
+}
+
+/* ---------- playlists: local, with shareable encoded links ---------- */
+function geEncodePl(name, ids){
+  try { return btoa(unescape(encodeURIComponent(JSON.stringify({ n:name, v:ids })))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); } catch(e){ return ''; }
+}
+function geDecodePl(s){
+  try { var json = decodeURIComponent(escape(atob(String(s).replace(/-/g,'+').replace(/_/g,'/')))); var o = JSON.parse(json);
+    if (o && Array.isArray(o.v)) return { name:String(o.n || 'Playlist').slice(0,80), ids:o.v.map(function(x){ return String(x); }).slice(0,200) };
+  } catch(e){}
+  return null;
+}
+function gePlaylistLink(p){ return 'https://nexastream.org/?pl=' + geEncodePl(p.name, p.videoIds); }
+var geShared = null;
+try { var _plq = new URLSearchParams(location.search); var _plv = _plq.get('pl'); if (_plv) geShared = geDecodePl(_plv); } catch(e){}
+
+/* ---------- the Growth Engine view ---------- */
+function renderGrowthEngine(){
+  var el = $('growthContent'); if (!el) return;
+  var L = GE[LANG] ? LANG : 'en';
+  function badge(txt, cls){ return '<span class="ge-badge '+cls+'">'+esc(txt)+'</span>'; }
+  function secHead(n, title, status, cls){ return '<div class="ge-sec-head"><h2>'+n+'. '+esc(title)+'</h2>'+badge(status, cls)+'</div>'; }
+  var html = crumbsHTML([{label:t('home'), view:'home'}, {label:gc('title')}]) +
+   '<h2 class="section-title" style="font-size:26px;margin-top:0">'+esc(gc('title'))+'</h2>' +
+   '<p class="ge-sub">'+esc(gc('intro'))+'</p>';
+
+  /* ----- 1. Distribution Kit ----- */
+  html += secHead(1, gc('distH'), gc('distStatus'), 'prep') +
+   '<p class="ge-sub">'+esc(gc('distSub'))+'</p>' +
+   '<div class="notice" style="margin-bottom:18px"><b>'+esc(gc('distNote'))+'</b></div>' +
+   '<div class="ge-drafts">' + GE_DRAFTS.map(function(d){
+     return '<div class="ge-draft"><h3>'+esc(d.name)+'</h3><div class="fmt">'+esc(d.fmt[L] || d.fmt.en)+'</div>' +
+      '<div class="lbl">'+esc(gc('dTitle'))+'</div><p><b>'+esc(d.title[L] || d.title.en)+'</b></p>' +
+      '<div class="lbl">'+esc(gc('dCaption'))+'</div><p>'+esc(d.caption[L] || d.caption.en)+'</p>' +
+      (d.tags ? '<div class="lbl">'+esc(gc('dTags'))+'</div><p class="tags">'+esc(d.tags)+'</p>' : '') +
+      '<div class="lbl">'+esc(gc('dCta'))+'</div><p>'+esc(d.cta[L] || d.cta.en)+'</p>' +
+      (d.script ? '<div class="lbl">'+esc(gc('dScript'))+'</div><p>'+esc(d.script[L] || d.script.en)+'</p>' : '') +
+      '<div class="row"><button class="btn small" type="button" data-draft="'+d.id+'">'+esc(gc('copyDraft'))+'</button></div></div>';
+   }).join('') + '</div>';
+
+  /* ----- 2. Viral Growth ----- */
+  var my = (typeof myChannel === 'function') ? myChannel() : null;
+  var myHandle = my ? (my.handle || '') : (me() ? me().username : '');
+  html += secHead(2, gc('viralH'), gc('viralStatus'), 'live') +
+   '<p class="ge-sub">'+esc(gc('viralSub'))+'</p>' +
+   '<div class="panel" style="margin-bottom:20px"><h2 style="margin:0 0 8px;font-size:18px">'+esc(gc('refH'))+'</h2>' +
+   '<p style="color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 14px">'+esc(gc('refP'))+'</p>' +
+   '<div class="field"><label for="geRefHandle">'+esc(gc('refHandle'))+'</label><input id="geRefHandle" placeholder="e.g. alexcreates" autocapitalize="none" value="'+esc(myHandle)+'"></div>' +
+   '<div class="field"><label for="geRefOut">'+esc(gc('refOut'))+'</label><input id="geRefOut" readonly value=""></div>' +
+   '<div class="share-row" style="margin-top:0"><button class="btn small primary" type="button" id="geRefCopy">'+esc(gc('copy'))+'</button><button class="btn small" type="button" id="geRefShare">'+esc(gc('share'))+'</button></div>' +
+   '<p style="margin:14px 0 0;font-size:13.5px;color:var(--warn)">'+esc(gc('antiAbuse'))+'</p></div>';
+
+  /* shared playlist arriving by link */
+  if (geShared){
+    html += '<div class="panel" style="margin-bottom:20px"><h2 style="margin:0 0 8px;font-size:18px">'+esc(gc('plSharedH'))+': '+esc(geShared.name)+'</h2>' +
+     '<p style="color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 12px">'+esc(gc('plSharedP'))+'</p><ul style="margin:0 0 12px;padding-left:18px;line-height:1.8;font-size:14.5px">' +
+     geShared.ids.map(function(id){ var v = (typeof findVideo === 'function') ? findVideo(id) : null;
+       return v ? '<li><button type="button" class="linkbtn" style="color:var(--accent);font-size:14.5px" data-plopen="'+esc(v.id)+'">'+esc(v.title)+'</button> <span style="color:var(--muted)">· '+esc(v.channelName)+'</span></li>'
+                : '<li style="color:var(--muted)">'+esc(gc('plUnavailable'))+'</li>'; }).join('') + '</ul>' +
+     '<button class="btn small primary" type="button" id="gePlSaveCopy">'+esc(gc('plSaveCopy'))+'</button></div>';
+  }
+
+  /* playlists */
+  var vids = (typeof allVideos === 'function') ? allVideos() : [];
+  html += '<div class="panel"><h2 style="margin:0 0 8px;font-size:18px">'+esc(gc('plH'))+'</h2>' +
+   '<p style="color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 14px">'+esc(gc('plSub'))+'</p>' +
+   '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px"><input id="gePlName" placeholder="'+esc(gc('plNewPh'))+'" aria-label="'+esc(gc('plName'))+'" style="flex:1;min-width:200px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 13px;font-size:14.5px;font-family:inherit"><button class="btn primary" type="button" id="gePlCreate">'+esc(gc('plCreate'))+'</button></div>' +
+   (DB.playlists.length ? DB.playlists.map(function(p){
+     var items = p.videoIds.map(function(id){ var v = (typeof findVideo === 'function') ? findVideo(id) : null;
+       return '<li>' + (v ? '<button type="button" data-plopen="'+esc(v.id)+'">'+esc(v.title)+'</button>' : '<span style="color:var(--muted)">'+esc(gc('plUnavailable'))+'</span>') +
+        ' <button type="button" class="linkbtn danger" data-plremove="'+esc(p.id)+'|'+esc(id)+'">'+esc(gc('plRemove'))+'</button></li>'; }).join('');
+     return '<div class="ge-pl"><h3>'+esc(p.name)+'</h3><div class="meta">'+p.videoIds.length+' '+esc(gc('plVideos'))+'</div>' +
+      (p.videoIds.length ? '<ul>'+items+'</ul>' : '<p style="color:var(--muted);font-size:14px;margin:0 0 8px">'+esc(gc('plNoVideos'))+'</p>') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><select id="gePlAdd-'+p.id+'" aria-label="'+esc(gc('plAdd'))+'" style="flex:1;min-width:200px;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px">' +
+      vids.map(function(v){ return '<option value="'+esc(v.id)+'">'+esc(v.title)+' · '+esc(v.channelName)+'</option>'; }).join('') + '</select>' +
+      '<button class="btn small" type="button" data-pladd="'+esc(p.id)+'">'+esc(gc('plAddBtn'))+'</button></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="gePlRename-'+p.id+'" value="'+esc(p.name)+'" aria-label="'+esc(gc('plRename'))+'" style="flex:1;min-width:160px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:9px 12px;font-size:14px;font-family:inherit">' +
+      '<button class="btn small" type="button" data-plrename="'+esc(p.id)+'">'+esc(gc('plSaveName'))+'</button>' +
+      '<button class="btn small" type="button" data-plshare="'+esc(p.id)+'">'+esc(gc('plShare'))+'</button>' +
+      '<button class="btn small danger" type="button" data-pldelete="'+esc(p.id)+'">'+esc(gc('plDelete'))+'</button></div></div>';
+   }).join('') : '<p style="color:var(--muted);font-size:14.5px;margin:0">'+esc(gc('plEmpty'))+'</p>') + '</div>';
+
+  /* ----- 3. Growth Intelligence (local data only) ----- */
+  var plays = DB.events.filter(function(e){ return e.type === 'view' || e.type === 'watch'; }).length;
+  var refNow = (typeof seoStoredRef === 'function') ? seoStoredRef() : null;
+  function statCard(n, label){ return '<div class="stat-card"><b>'+n+'</b><span>'+esc(label)+'</span></div>'; }
+  html += secHead(3, gc('dashH'), gc('dashStatus'), 'local') +
+   '<p class="ge-sub">'+esc(gc('dashSub'))+'</p>' +
+   '<div class="stat-grid">' +
+   statCard(DB.users.length, gc('stAccounts')) + statCard(DB.channels.length, gc('stChannels')) +
+   statCard(DB.videos.length, gc('stUploads')) + statCard(plays, gc('stWatched')) +
+   statCard(geStats.shares, gc('stShares')) + statCard(geStats.copies, gc('stCopies')) +
+   statCard(geStats.refs.length, gc('stRefs')) + '</div>' +
+   (refNow ? '<p style="color:var(--muted);font-size:14px;margin:0 0 16px">'+esc(gc('arrivedVia'))+esc(refNow.handle)+'</p>' : '') +
+   '<div class="check-list" style="margin-bottom:20px">' + gc('nmRows').map(function(r){
+     return '<div class="check-row"><span class="st na">'+esc(gc('notMeasured'))+'</span><div><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div></div>'; }).join('') + '</div>' +
+   '<div class="two-col"><div class="panel"><h2 style="margin:0 0 10px;font-size:17px">'+esc(gc('consolesH'))+'</h2>' +
+   '<p style="font-size:14.5px;line-height:1.6;margin:0 0 6px"><b>'+esc(gc('gsc'))+'</b> — '+esc(gc('gscStatus'))+'</p>' +
+   '<p style="margin:0 0 14px"><a class="btn small" href="https://search.google.com/search-console" target="_blank" rel="noopener">'+esc(gc('openConsole'))+' — Search Console</a></p>' +
+   '<p style="font-size:14.5px;line-height:1.6;margin:0 0 6px"><b>'+esc(gc('bing'))+'</b> — '+esc(gc('bingStatus'))+'</p>' +
+   '<p style="margin:0"><a class="btn small" href="https://www.bing.com/webmasters" target="_blank" rel="noopener">'+esc(gc('openConsole'))+' — Bing Webmaster</a></p></div>' +
+   '<div class="panel"><h2 style="margin:0 0 10px;font-size:17px">'+esc(gc('nextH'))+'</h2><ul style="margin:0;padding-left:18px;line-height:1.8;font-size:14.5px;color:var(--muted)">' +
+   gc('next').map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('') + '</ul></div></div>';
+
+  /* local SEO checks */
+  var cRows = '';
+  function crow(ok, name, detail, na){ return '<div class="check-row"><span class="st '+(na ? 'na' : ok ? 'ok' : 'no')+'">'+(na ? 'N/A' : ok ? 'PASS' : 'FAIL')+'</span><div><b>'+esc(name)+'</b>'+(detail ? '<small>'+esc(detail)+'</small>' : '')+'</div></div>'; }
+  var cans = document.querySelectorAll('link[rel="canonical"]');
+  cRows += crow(cans.length === 1, 'Canonical', cans.length + ' canonical tag(s)' + (cans.length ? ': ' + (cans[0].getAttribute('href') || '') : ''));
+  var hl = {}; document.querySelectorAll('link[rel="alternate"][hreflang]').forEach(function(l){ hl[l.getAttribute('hreflang')] = l.getAttribute('href'); });
+  cRows += crow(['en','pt','es','x-default'].every(function(k){ return !!hl[k]; }), 'hreflang', 'Declared: ' + Object.keys(hl).join(', ') + ' — only languages the site actually publishes.');
+  var ldOk = 0, ldTot = 0; document.querySelectorAll('script[type="application/ld+json"]').forEach(function(s){ ldTot++; try { JSON.parse(s.textContent); ldOk++; } catch(e){} });
+  cRows += crow(ldTot > 0 && ldOk === ldTot, 'JSON-LD', ldOk + ' of ' + ldTot + ' blocks parse as valid JSON.');
+  cRows += crow(false, 'Video sitemap', 'Published as a file at the domain root and submitted in Search Console; this page cannot read its live status from here.', true);
+  cRows += crow(false, 'IndexNow', 'Needs an API key file at the domain root and owner approval — not enabled.', true);
+  html += '<h2 class="section-title">'+esc(gc('checksH'))+'</h2><div class="check-list">'+cRows+'</div>';
+
+  /* ----- 4. Partnership Kit ----- */
+  html += secHead(4, gc('partH'), gc('partStatus'), 'prep') +
+   '<p class="ge-sub">'+esc(gc('partSub'))+'</p>' +
+   '<div class="notice" style="margin-bottom:18px"><b>'+esc(gc('partNote'))+'</b></div>' +
+   '<div class="ge-templates">' + GE_AUDIENCES.map(function(a){
+     return '<div class="ge-draft"><h3>'+esc(a.name[L] || a.name.en)+'</h3>' +
+      '<div class="lbl">'+esc(L === 'pt' ? 'Assunto' : L === 'es' ? 'Asunto' : 'Subject')+'</div><p><b>'+esc(GE_TPL[L].subject)+'</b></p>' +
+      '<p style="white-space:pre-wrap">'+esc(GE_TPL[L].body(a.open[L] || a.open.en))+'</p>' +
+      '<div class="row"><button class="btn small" type="button" data-tpl="'+a.id+'">'+esc(gc('copyTemplate'))+'</button></div></div>';
+   }).join('') + '</div>' +
+   '<div class="panel" style="margin-top:20px"><h2 style="margin:0 0 10px;font-size:17px">'+esc(gc('checklistH'))+'</h2><ul style="margin:0;padding-left:18px;line-height:1.85;font-size:14.5px;color:var(--muted)">' +
+   gc('checklist').map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('') + '</ul></div>';
+
+  /* ----- 5. Scale Readiness ----- */
+  html += secHead(5, gc('scaleH'), gc('scaleStatus'), 'block') +
+   '<p class="ge-sub">'+esc(gc('scaleSub'))+'</p>' +
+   '<div class="check-list">' + gc('scaleItems').map(function(r){
+     return '<div class="check-row"><span class="st no">'+esc(gc('notReady'))+'</span><div><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div></div>'; }).join('') + '</div>' +
+   '<div class="notice" style="margin-top:18px"><b>'+esc(gc('scaleConclusion'))+'</b><br>'+esc(gc('costsNote'))+'</div>' +
+   '<h2 class="section-title">'+esc(gc('expH'))+'</h2>' +
+   '<div class="ge-tblwrap"><table class="ge-tbl"><tr><th>'+esc(gc('expCols')[0])+'</th><th>'+esc(gc('expCols')[1])+'</th><th>'+esc(gc('expCols')[2])+'</th></tr>' +
+   gc('expRows').map(function(r){ return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1] === 'prepared' ? gc('expPrepared') : gc('expPlanned'))+'</td><td>'+esc(gc('expBase'))+'</td></tr>'; }).join('') + '</table></div>' +
+   '<p style="color:var(--muted);font-size:14px;line-height:1.6;margin:12px 0 0">'+esc(gc('expNote'))+'</p>';
+
+  /* ----- 6. Community ----- */
+  html += secHead(6, gc('commH'), gc('commStatus'), 'prop') +
+   '<p class="ge-sub">'+esc(gc('commSub'))+'</p>' +
+   '<div class="two-col"><div class="panel"><h2 style="margin:0 0 10px;font-size:17px">'+esc(gc('creatorProgH'))+'</h2><p style="color:var(--muted);font-size:14.5px;line-height:1.65;margin:0">'+esc(gc('creatorProgP'))+'</p></div>' +
+   '<div class="panel"><h2 style="margin:0 0 10px;font-size:17px">'+esc(gc('ambH'))+'</h2><p style="color:var(--muted);font-size:14.5px;line-height:1.65;margin:0">'+esc(gc('ambP'))+'</p></div></div>' +
+   '<div class="share-row"><button class="btn small" type="button" data-ge-go="guides">'+esc(gc('guidesBtn'))+'</button><button class="btn small" type="button" data-ge-go="press">'+esc(gc('pressBtn'))+'</button></div>';
+
+  el.innerHTML = html;
+  bindCrumbs(el);
+
+  /* ----- bindings ----- */
+  el.querySelectorAll('[data-draft]').forEach(function(b){ b.onclick = function(){ var d = GE_DRAFTS.find(function(x){ return x.id === b.getAttribute('data-draft'); }); if (d){ copyText(geDraftText(d)); toast(gc('draftCopied')); } }; });
+  el.querySelectorAll('[data-tpl]').forEach(function(b){ b.onclick = function(){ var a = GE_AUDIENCES.find(function(x){ return x.id === b.getAttribute('data-tpl'); }); if (a){ copyText(geTemplateText(a)); toast(gc('templateCopied')); } }; });
+  el.querySelectorAll('[data-ge-go]').forEach(function(b){ b.onclick = function(){ go(b.getAttribute('data-ge-go')); }; });
+  function refUpdate(){ var h = $('geRefHandle').value.trim().toLowerCase().replace(/^@+/, ''); $('geRefOut').value = /^[a-z0-9_]{1,24}$/.test(h) ? 'https://nexastream.org/?ref=' + encodeURIComponent(h) : ''; }
+  var rh = $('geRefHandle'); if (rh){ rh.addEventListener('input', refUpdate); refUpdate(); }
+  var rc = $('geRefCopy'); if (rc) rc.onclick = function(){ if ($('geRefOut').value) copyText($('geRefOut').value); else toast(gc('plNeedName')); };
+  var rs = $('geRefShare'); if (rs) rs.onclick = function(){ if ($('geRefOut').value) shareLink($('geRefOut').value, 'NexaStream', 'Watch and upload on NexaStream — creators earn 50/50 in crypto.'); };
+  var pc = $('gePlCreate'); if (pc) pc.onclick = function(){
+    var name = $('gePlName').value.trim(); if (!name){ toast(gc('plNeedName')); return; }
+    if (!requireAuth()) return;
+    DB.playlists.push({ id: uid('pl'), name: name.slice(0, 80), videoIds: [], ownerId: me() ? me().id : null, createdAt: Date.now() });
+    save(); toast(gc('plCreated')); renderGrowthEngine();
+  };
+  var psc = $('gePlSaveCopy'); if (psc) psc.onclick = function(){
+    if (!geShared) return;
+    if (!requireAuth()) return;
+    DB.playlists.push({ id: uid('pl'), name: geShared.name, videoIds: geShared.ids.slice(), ownerId: me() ? me().id : null, createdAt: Date.now() });
+    save(); toast(gc('plSaved')); renderGrowthEngine();
+  };
+  el.querySelectorAll('[data-pladd]').forEach(function(b){ b.onclick = function(){
+    var p = DB.playlists.find(function(x){ return x.id === b.getAttribute('data-pladd'); }); var sel = $('gePlAdd-' + (p ? p.id : ''));
+    if (p && sel && sel.value && p.videoIds.indexOf(sel.value) < 0){ p.videoIds.push(sel.value); save(); renderGrowthEngine(); }
+  }; });
+  el.querySelectorAll('[data-plremove]').forEach(function(b){ b.onclick = function(){
+    var parts = b.getAttribute('data-plremove').split('|'); var p = DB.playlists.find(function(x){ return x.id === parts[0]; });
+    if (p){ p.videoIds = p.videoIds.filter(function(x){ return x !== parts[1]; }); save(); renderGrowthEngine(); }
+  }; });
+  el.querySelectorAll('[data-plrename]').forEach(function(b){ b.onclick = function(){
+    var p = DB.playlists.find(function(x){ return x.id === b.getAttribute('data-plrename'); }); var inp = $('gePlRename-' + (p ? p.id : ''));
+    if (p && inp && inp.value.trim()){ p.name = inp.value.trim().slice(0, 80); save(); renderGrowthEngine(); }
+  }; });
+  el.querySelectorAll('[data-plshare]').forEach(function(b){ b.onclick = function(){
+    var p = DB.playlists.find(function(x){ return x.id === b.getAttribute('data-plshare'); }); if (p) copyText(gePlaylistLink(p));
+  }; });
+  el.querySelectorAll('[data-pldelete]').forEach(function(b){ b.onclick = function(){
+    DB.playlists = DB.playlists.filter(function(x){ return x.id !== b.getAttribute('data-pldelete'); }); save(); toast(gc('plDeleted')); renderGrowthEngine();
+  }; });
+  el.querySelectorAll('[data-plopen]').forEach(function(b){ b.onclick = function(){ go('watch', b.getAttribute('data-plopen')); }; });
+}
+renderGrowth = renderGrowthEngine;
+
+/* ---------- language switch re-renders the Growth Engine ---------- */
+var _geLangSel = $('langSelect');
+if (_geLangSel) _geLangSel.addEventListener('change', function(){ setTimeout(function(){ if (currentView === 'growth') renderGrowthEngine(); }, 80); });
+
+/* ---------- open the Growth Engine when arriving with a playlist link ---------- */
+if (geShared && currentView === 'home'){ setTimeout(function(){ go('growth'); }, 30); }
+</script>
+
+<script>
+/* ================= Revenue & Payouts — the combined 50/50 model =================
+   One view for the whole money model: advertising + monthly subscriptions
+   together, split 50/50 — 50% to the platform owner, 50% to creators — on
+   every dollar, from day one, with no 10% platform fund and no hidden fee.
+   Every figure is read from the real local revenue ledger (DB.ledger) or the
+   Premium records (DB.premium); a source with no recorded revenue shows
+   $0.00. Ad revenue stays $0.00 until ExoClick settles it — impressions are
+   counted, amounts are never invented.
+   HONEST SETTLEMENT STATE: the RevenueSplitter contract is NOT deployed on
+   Ethereum Mainnet, so automatic on-chain splitting is NOT live. Until it is
+   deployed and audited, settlement is two direct wallet transactions (the
+   payment arrives, then the owner sends the creator their 50% half) and this
+   ledger records it. Payout requests below follow exactly that flow: a
+   creator requests their accumulated 50% share, the owner approves and
+   records it as paid after sending it from their own wallet. */
+'use strict';
+if (!Array.isArray(DB.payoutRequests)) DB.payoutRequests = [];
+if (typeof I18N !== 'undefined'){
+  I18N.en.revenue = 'Revenue & Payouts';
+  I18N.pt.revenue = 'Receita e Pagamentos';
+  I18N.es.revenue = 'Ingresos y Pagos';
+}
+var REV_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="15" r="5.5" opacity=".45"/><path d="M9 6.5v5M7 8h4"/></svg>';
+var REV_COPY = {
+en:{ title:'Revenue & Payouts',
+  winwin:'The win-win is simple: creators keep half of every ad dollar and half of every subscription dollar from day one, and the platform owner keeps the other half. There is no 10% platform fund and no hidden fee — every dollar of ad and subscription revenue is split 50/50. Premium stays $2.50/month, and every payment on NexaStream is crypto-only.',
+  ndH:'On-chain splitting is NOT live yet',
+  ndP:'The RevenueSplitter smart contract is written but NOT deployed on Ethereum Mainnet, so automatic on-chain splitting is NOT live. Until the contract is deployed and independently audited, settlement works like this: a payment arrives in one wallet transaction, and the owner sends each creator their 50% half in a second, direct wallet transaction. The ledger on this page records both halves and every payout — no payout is claimed here before it has actually happened.',
+  ndBtn:'Open the Mainnet view — deployment status',
+  creatorsHalf:'Creators', ownerHalf:'Platform owner',
+  combinedH:'Combined revenue — ads + subscriptions, 50/50',
+  combinedNote:'Every figure comes from this browser\u2019s real revenue ledger — the same ledger behind Creator Studio. Nothing is estimated: a source with no recorded revenue shows $0.00. ETH amounts are exact; USD equivalents appear when the live ETH price (CoinGecko) is available.',
+  colSource:'Source', colGross:'Gross', colCreator:'Creators 50%', colOwner:'Owner 50%',
+  srcAds:'Advertising (ExoClick)', srcPremium:'Premium subscriptions — $2.50/month', srcChanSub:'Per-creator channel subscriptions', srcTips:'Tips', srcMkt:'Marketplace sales', srcPro:'NexaStream Pro payments', srcTotal:'Combined total — 50/50 sources',
+  adsNoteA:'impressions played. Ad money is settled by ExoClick\u2019s own report and shows $0.00 here until ExoClick settles it — no amount is invented. When it settles, it splits 50/50 like everything else.',
+  premNoteA:'payments × $2.50 = ', premNoteB:' gross · $1.25 owner / $1.25 creators pool per payment.',
+  tipsNote:'Tips are paid on-chain straight to the creator\u2019s payout wallet at the moment they are sent — that rule is unchanged, so tips are listed here in full and are not part of the 50/50 payout balance below.',
+  totGross:'Gross — 50/50 sources', totCreator:'Creators 50% — combined', totOwner:'Owner 50% — combined',
+  poolH:'Premium creators pool — divided by watch time',
+  poolNote:'Of every $2.50 Premium payment, $1.25 goes to the owner and $1.25 goes into the creators pool. The pool is divided among the creators each subscriber actually watched, in proportion to that subscriber\u2019s watch time.',
+  poolTotalL:'Total pool (all Premium payments)', poolDistL:'Allocated by watch time', poolUndistL:'Not yet allocated',
+  poolUndistNote:'Part of the pool is not allocated yet: a subscriber has paid but has no recorded watch time, so there is no watch-time basis to divide their $1.25 by. It stays in the pool — it is not reassigned to anyone else.',
+  poolNoPayments:'No Premium payments recorded yet — the pool is $0.00. When a viewer subscribes to Premium ($2.50/month), $1.25 of it lands here.',
+  poolNoWatch:'Premium payments exist, but no subscriber has recorded watch time yet, so the whole pool is unallocated for now. As soon as a Premium subscriber watches creators, their $1.25 is divided here by watch time.',
+  colCreatorName:'Creator', colWatch:'Watch time (all Premium subscribers)', colShare:'Share of watched time', colPool:'Pool share',
+  walletH:'My Wallet — your own wallet inside NexaStream',
+  walletIntro:'Every creator can hold their own private wallet inside the platform. The in-app wallet\u2019s private key is generated in your browser and stored only as encrypted ciphertext on this device — it is never sent to a server and never shown to anyone else, including the platform owner.',
+  inappH:'In-app wallet (BIP39)', inappNote:'A real Ethereum wallet created in this browser from a 12-word BIP39 recovery phrase. The phrase is shown once — write it down; whoever has it controls the wallet. The key is encrypted with your password (PBKDF2-SHA-256, 250,000 rounds + AES-256-GCM) and exists only on this device.',
+  passL:'Wallet password (min. 8 characters)', pass2L:'Repeat password', createBtn:'Create my in-app wallet', creatingBtn:'Creating…',
+  passShort:'Use a wallet password of at least 8 characters.', passMismatch:'The two passwords do not match.',
+  phraseH:'Write down your 12-word recovery phrase now — this is the only time it is shown.', phraseDone:'I wrote it down — hide the phrase',
+  addrL:'Receive address', nstL:'Balance on the local test chain', nstNote:'NST are test tokens with no real value; this balance lives on NexaStream\u2019s local test chain, not on Ethereum Mainnet.',
+  openWalletBtn:'Open the full Wallet view',
+  injH:'External wallet', injNote:'Prefer your own wallet app? Connect an injected wallet (e.g. MetaMask) and use its address to receive payouts.',
+  injAddrL:'Connected address', injBalL:'ETH balance (Ethereum Mainnet, live from public RPC)', connectBtn:'Connect external wallet', connectingBtn:'Waiting for wallet…',
+  noInj:'No injected wallet was detected in this browser. On a phone, open this page inside your wallet app\u2019s browser; on desktop, install a wallet extension. The in-app wallet above works everywhere.',
+  poH:'Payout wallet address', poNote:'Your 50% share is paid to this Ethereum address. The address is validated with the EIP-55 checksum before it is saved — a mixed-case address with a wrong checksum is rejected.',
+  poL:'Payout address (Ethereum, 0x…)', poSave:'Save payout address', poOk:'Payout wallet saved.', poBad:'That address is invalid, or its EIP-55 checksum is wrong. Nothing was saved.',
+  earnH:'Your earnings & payout request',
+  earnedL:'Your 50% creator share earned (ledger)', poolShareL:'Your Premium pool share (by watch time)', tipsL:'Tips sent to your payout wallet', availL:'Available to request',
+  destL:'Payout destination', noDest:'No payout destination yet — create the in-app wallet, connect an external wallet, or save a payout address above first.',
+  reqAmtL:'Amount to request (ETH)', reqBtn:'Request payout', reqOk:'Payout request sent to the owner.', reqBadAmt:'Enter an amount above 0 and no more than your available balance.',
+  myReqH:'My payout requests', noReq:'No payout requests yet.', stPending:'Pending', stApproved:'Approved', stPaid:'Paid', reqOn:'Requested', paidOn:'Paid',
+  ownerH:'Owner — your 50% and creator payouts', ownerShareL:'Owner 50% — ads + subscriptions + marketplace + Pro (ledger, ETH)', ownerPoolL:'Owner share of Premium ($1.25 × payments)',
+  pendH:'Payout requests to settle', noPend:'No pending payout requests.', paidH:'Paid payouts', noPaid:'No payouts recorded as paid yet.',
+  approveBtn:'Approve', recordPaidBtn:'Record as paid', txL:'Payment tx hash (optional)', fromL:'From',
+  loginH:'Log in to see your wallet and earnings', loginP:'The combined 50/50 totals above are public. Your own wallet, your 50% earnings and payout requests appear here once you log in.', loginBtn:'Log in'
+},
+pt:{ title:'Receita e Pagamentos',
+  winwin:'O ganha-ganha é simples: os criadores ficam com metade de cada dólar de anúncios e metade de cada dólar de assinaturas desde o primeiro dia, e o dono da plataforma fica com a outra metade. Não há fundo de 10% da plataforma nem taxa escondida — cada dólar de receita de anúncios e assinaturas é dividido 50/50. O Premium continua $2,50/mês, e todo pagamento na NexaStream é só em cripto.',
+  ndH:'A divisão on-chain ainda NÃO está ativa',
+  ndP:'O contrato inteligente RevenueSplitter está escrito, mas NÃO foi implantado na Ethereum Mainnet, então a divisão automática on-chain NÃO está ativa. Até o contrato ser implantado e auditado de forma independente, a liquidação funciona assim: um pagamento chega em uma transação de carteira, e o dono envia a cada criador a sua metade de 50% em uma segunda transação direta de carteira. O livro-razão desta página registra as duas metades e cada pagamento — nenhum pagamento é anunciado aqui antes de ter acontecido de verdade.',
+  ndBtn:'Abrir a vista Mainnet — status da implantação',
+  creatorsHalf:'Criadores', ownerHalf:'Dono da plataforma',
+  combinedH:'Receita combinada — anúncios + assinaturas, 50/50',
+  combinedNote:'Cada valor vem do livro-razão real de receita deste navegador — o mesmo livro por trás do Estúdio do Criador. Nada é estimado: uma fonte sem receita registrada mostra $0,00. Os valores em ETH são exatos; os equivalentes em USD aparecem quando o preço ao vivo do ETH (CoinGecko) está disponível.',
+  colSource:'Fonte', colGross:'Bruto', colCreator:'Criadores 50%', colOwner:'Dono 50%',
+  srcAds:'Publicidade (ExoClick)', srcPremium:'Assinaturas Premium — $2,50/mês', srcChanSub:'Assinaturas de canal por criador', srcTips:'Gorjetas', srcMkt:'Vendas do Marketplace', srcPro:'Pagamentos NexaStream Pro', srcTotal:'Total combinado — fontes 50/50',
+  adsNoteA:'impressões exibidas. O dinheiro dos anúncios é liquidado pelo relatório do próprio ExoClick e mostra $0,00 aqui até o ExoClick liquidar — nenhum valor é inventado. Quando liquidar, divide 50/50 como todo o resto.',
+  premNoteA:'pagamentos × $2,50 = ', premNoteB:' bruto · $1,25 dono / $1,25 fundo dos criadores por pagamento.',
+  tipsNote:'As gorjetas são pagas on-chain direto para a carteira de pagamento do criador no momento do envio — essa regra não mudou, então as gorjetas aparecem aqui por inteiro e não fazem parte do saldo de pagamento 50/50 abaixo.',
+  totGross:'Bruto — fontes 50/50', totCreator:'Criadores 50% — combinado', totOwner:'Dono 50% — combinado',
+  poolH:'Fundo Premium dos criadores — dividido por tempo assistido',
+  poolNote:'De cada pagamento Premium de $2,50, $1,25 vai para o dono e $1,25 vai para o fundo dos criadores. O fundo é dividido entre os criadores que cada assinante realmente assistiu, na proporção do tempo assistido desse assinante.',
+  poolTotalL:'Fundo total (todos os pagamentos Premium)', poolDistL:'Alocado por tempo assistido', poolUndistL:'Ainda não alocado',
+  poolUndistNote:'Parte do fundo ainda não foi alocada: um assinante pagou, mas não tem tempo assistido registrado, então não há base de tempo para dividir os $1,25 dele. Fica no fundo — não é repassado para mais ninguém.',
+  poolNoPayments:'Nenhum pagamento Premium registrado ainda — o fundo é $0,00. Quando um espectador assina o Premium ($2,50/mês), $1,25 dele cai aqui.',
+  poolNoWatch:'Existem pagamentos Premium, mas nenhum assinante registrou tempo assistido ainda, então o fundo inteiro está sem alocação por enquanto. Assim que um assinante Premium assistir a criadores, os $1,25 dele são divididos aqui por tempo assistido.',
+  colCreatorName:'Criador', colWatch:'Tempo assistido (todos os assinantes Premium)', colShare:'Parcela do tempo assistido', colPool:'Parcela do fundo',
+  walletH:'Minha Carteira — sua própria carteira dentro da NexaStream',
+  walletIntro:'Todo criador pode ter sua própria carteira privada dentro da plataforma. A chave privada da carteira no app é gerada no seu navegador e guardada apenas como texto cifrado neste aparelho — nunca é enviada a um servidor e nunca é mostrada a mais ninguém, nem ao dono da plataforma.',
+  inappH:'Carteira no app (BIP39)', inappNote:'Uma carteira Ethereum real criada neste navegador a partir de uma frase de recuperação BIP39 de 12 palavras. A frase é mostrada uma única vez — anote; quem a tiver controla a carteira. A chave é cifrada com a sua senha (PBKDF2-SHA-256, 250.000 rodadas + AES-256-GCM) e existe só neste aparelho.',
+  passL:'Senha da carteira (mín. 8 caracteres)', pass2L:'Repita a senha', createBtn:'Criar minha carteira no app', creatingBtn:'Criando…',
+  passShort:'Use uma senha de carteira com pelo menos 8 caracteres.', passMismatch:'As duas senhas não coincidem.',
+  phraseH:'Anote agora a sua frase de recuperação de 12 palavras — esta é a única vez que ela é mostrada.', phraseDone:'Já anotei — esconder a frase',
+  addrL:'Endereço de recebimento', nstL:'Saldo na cadeia de teste local', nstNote:'NST são tokens de teste sem valor real; este saldo vive na cadeia de teste local da NexaStream, não na Ethereum Mainnet.',
+  openWalletBtn:'Abrir a vista completa da Carteira',
+  injH:'Carteira externa', injNote:'Prefere o seu próprio app de carteira? Conecte uma carteira injetada (ex.: MetaMask) e use o endereço dela para receber pagamentos.',
+  injAddrL:'Endereço conectado', injBalL:'Saldo em ETH (Ethereum Mainnet, ao vivo via RPC público)', connectBtn:'Conectar carteira externa', connectingBtn:'Aguardando a carteira…',
+  noInj:'Nenhuma carteira injetada foi detectada neste navegador. No celular, abra esta página dentro do navegador do seu app de carteira; no computador, instale uma extensão de carteira. A carteira no app acima funciona em qualquer lugar.',
+  poH:'Endereço da carteira de pagamento', poNote:'A sua parcela de 50% é paga para este endereço Ethereum. O endereço é validado com o checksum EIP-55 antes de ser salvo — um endereço com maiúsculas/minúsculas e checksum errado é rejeitado.',
+  poL:'Endereço de pagamento (Ethereum, 0x…)', poSave:'Salvar endereço de pagamento', poOk:'Carteira de pagamento salva.', poBad:'Esse endereço é inválido, ou o checksum EIP-55 está errado. Nada foi salvo.',
+  earnH:'Seus ganhos e pedido de pagamento',
+  earnedL:'Sua parcela de criador de 50% ganha (livro-razão)', poolShareL:'Sua parcela do fundo Premium (por tempo assistido)', tipsL:'Gorjetas enviadas à sua carteira de pagamento', availL:'Disponível para pedir',
+  destL:'Destino do pagamento', noDest:'Nenhum destino de pagamento ainda — crie a carteira no app, conecte uma carteira externa ou salve um endereço de pagamento acima primeiro.',
+  reqAmtL:'Valor a pedir (ETH)', reqBtn:'Pedir pagamento', reqOk:'Pedido de pagamento enviado ao dono.', reqBadAmt:'Informe um valor acima de 0 e no máximo o seu saldo disponível.',
+  myReqH:'Meus pedidos de pagamento', noReq:'Nenhum pedido de pagamento ainda.', stPending:'Pendente', stApproved:'Aprovado', stPaid:'Pago', reqOn:'Pedido em', paidOn:'Pago em',
+  ownerH:'Dono — seus 50% e pagamentos aos criadores', ownerShareL:'Dono 50% — anúncios + assinaturas + marketplace + Pro (livro-razão, ETH)', ownerPoolL:'Parcela do dono no Premium ($1,25 × pagamentos)',
+  pendH:'Pedidos de pagamento a liquidar', noPend:'Nenhum pedido de pagamento pendente.', paidH:'Pagamentos feitos', noPaid:'Nenhum pagamento registrado como feito ainda.',
+  approveBtn:'Aprovar', recordPaidBtn:'Registrar como pago', txL:'Hash da transação de pagamento (opcional)', fromL:'De',
+  loginH:'Entre para ver sua carteira e seus ganhos', loginP:'Os totais combinados 50/50 acima são públicos. Sua carteira, seus ganhos de 50% e seus pedidos de pagamento aparecem aqui quando você entra.', loginBtn:'Entrar'
+},
+es:{ title:'Ingresos y Pagos',
+  winwin:'El beneficio mutuo es simple: los creadores se quedan con la mitad de cada dólar de anuncios y la mitad de cada dólar de suscripciones desde el primer día, y el dueño de la plataforma se queda con la otra mitad. No hay fondo del 10% de la plataforma ni comisiones ocultas — cada dólar de ingresos por anuncios y suscripciones se divide 50/50. Premium sigue a $2,50/mes, y todo pago en NexaStream es solo en cripto.',
+  ndH:'La división on-chain aún NO está activa',
+  ndP:'El contrato inteligente RevenueSplitter está escrito pero NO desplegado en Ethereum Mainnet, así que la división automática on-chain NO está activa. Hasta que el contrato se despliegue y sea auditado de forma independiente, la liquidación funciona así: un pago llega en una transacción de billetera, y el dueño envía a cada creador su mitad del 50% en una segunda transacción directa de billetera. El libro de esta página registra ambas mitades y cada pago — aquí no se anuncia ningún pago antes de que haya ocurrido de verdad.',
+  ndBtn:'Abrir la vista Mainnet — estado del despliegue',
+  creatorsHalf:'Creadores', ownerHalf:'Dueño de la plataforma',
+  combinedH:'Ingresos combinados — anuncios + suscripciones, 50/50',
+  combinedNote:'Cada cifra viene del libro real de ingresos de este navegador — el mismo libro detrás del Estudio del Creador. Nada se estima: una fuente sin ingresos registrados muestra $0,00. Los montos en ETH son exactos; los equivalentes en USD aparecen cuando el precio en vivo de ETH (CoinGecko) está disponible.',
+  colSource:'Fuente', colGross:'Bruto', colCreator:'Creadores 50%', colOwner:'Dueño 50%',
+  srcAds:'Publicidad (ExoClick)', srcPremium:'Suscripciones Premium — $2,50/mes', srcChanSub:'Suscripciones de canal por creador', srcTips:'Propinas', srcMkt:'Ventas del Marketplace', srcPro:'Pagos de NexaStream Pro', srcTotal:'Total combinado — fuentes 50/50',
+  adsNoteA:'impresiones reproducidas. El dinero de los anuncios lo liquida el propio informe de ExoClick y muestra $0,00 aquí hasta que ExoClick lo liquide — no se inventa ningún monto. Cuando se liquide, se divide 50/50 como todo lo demás.',
+  premNoteA:'pagos × $2,50 = ', premNoteB:' bruto · $1,25 dueño / $1,25 fondo de creadores por pago.',
+  tipsNote:'Las propinas se pagan on-chain directamente a la billetera de pago del creador en el momento en que se envían — esa regla no cambió, así que las propinas se listan aquí completas y no forman parte del saldo de pago 50/50 de abajo.',
+  totGross:'Bruto — fuentes 50/50', totCreator:'Creadores 50% — combinado', totOwner:'Dueño 50% — combinado',
+  poolH:'Fondo Premium de creadores — dividido por tiempo de visualización',
+  poolNote:'De cada pago Premium de $2,50, $1,25 va al dueño y $1,25 va al fondo de creadores. El fondo se divide entre los creadores que cada suscriptor realmente vio, en proporción al tiempo de visualización de ese suscriptor.',
+  poolTotalL:'Fondo total (todos los pagos Premium)', poolDistL:'Asignado por tiempo de visualización', poolUndistL:'Aún no asignado',
+  poolUndistNote:'Parte del fondo aún no está asignada: un suscriptor pagó pero no tiene tiempo de visualización registrado, así que no hay base de tiempo para dividir sus $1,25. Se queda en el fondo — no se reasigna a nadie más.',
+  poolNoPayments:'Aún no hay pagos Premium registrados — el fondo es $0,00. Cuando un espectador se suscribe a Premium ($2,50/mes), $1,25 de eso llega aquí.',
+  poolNoWatch:'Hay pagos Premium, pero ningún suscriptor ha registrado tiempo de visualización todavía, así que todo el fondo está sin asignar por ahora. En cuanto un suscriptor Premium vea creadores, sus $1,25 se dividirán aquí por tiempo de visualización.',
+  colCreatorName:'Creador', colWatch:'Tiempo de visualización (todos los suscriptores Premium)', colShare:'Parte del tiempo visto', colPool:'Parte del fondo',
+  walletH:'Mi Billetera — tu propia billetera dentro de NexaStream',
+  walletIntro:'Todo creador puede tener su propia billetera privada dentro de la plataforma. La clave privada de la billetera en la app se genera en tu navegador y se guarda solo como texto cifrado en este dispositivo — nunca se envía a un servidor y nunca se muestra a nadie más, ni siquiera al dueño de la plataforma.',
+  inappH:'Billetera en la app (BIP39)', inappNote:'Una billetera Ethereum real creada en este navegador a partir de una frase de recuperación BIP39 de 12 palabras. La frase se muestra una sola vez — anótala; quien la tenga controla la billetera. La clave se cifra con tu contraseña (PBKDF2-SHA-256, 250.000 rondas + AES-256-GCM) y existe solo en este dispositivo.',
+  passL:'Contraseña de la billetera (mín. 8 caracteres)', pass2L:'Repite la contraseña', createBtn:'Crear mi billetera en la app', creatingBtn:'Creando…',
+  passShort:'Usa una contraseña de billetera de al menos 8 caracteres.', passMismatch:'Las dos contraseñas no coinciden.',
+  phraseH:'Anota ahora tu frase de recuperación de 12 palabras — esta es la única vez que se muestra.', phraseDone:'Ya la anoté — ocultar la frase',
+  addrL:'Dirección de recepción', nstL:'Saldo en la cadena de prueba local', nstNote:'Los NST son tokens de prueba sin valor real; este saldo vive en la cadena de prueba local de NexaStream, no en Ethereum Mainnet.',
+  openWalletBtn:'Abrir la vista completa de Billetera',
+  injH:'Billetera externa', injNote:'¿Prefieres tu propia app de billetera? Conecta una billetera inyectada (p. ej. MetaMask) y usa su dirección para recibir pagos.',
+  injAddrL:'Dirección conectada', injBalL:'Saldo en ETH (Ethereum Mainnet, en vivo vía RPC público)', connectBtn:'Conectar billetera externa', connectingBtn:'Esperando la billetera…',
+  noInj:'No se detectó ninguna billetera inyectada en este navegador. En el teléfono, abre esta página dentro del navegador de tu app de billetera; en el escritorio, instala una extensión de billetera. La billetera en la app de arriba funciona en todas partes.',
+  poH:'Dirección de la billetera de pago', poNote:'Tu parte del 50% se paga a esta dirección de Ethereum. La dirección se valida con el checksum EIP-55 antes de guardarse — una dirección en mayúsculas/minúsculas con checksum incorrecto se rechaza.',
+  poL:'Dirección de pago (Ethereum, 0x…)', poSave:'Guardar dirección de pago', poOk:'Billetera de pago guardada.', poBad:'Esa dirección no es válida, o su checksum EIP-55 es incorrecto. No se guardó nada.',
+  earnH:'Tus ganancias y solicitud de pago',
+  earnedL:'Tu parte de creador del 50% ganada (libro)', poolShareL:'Tu parte del fondo Premium (por tiempo de visualización)', tipsL:'Propinas enviadas a tu billetera de pago', availL:'Disponible para solicitar',
+  destL:'Destino del pago', noDest:'Aún no hay destino de pago — primero crea la billetera en la app, conecta una billetera externa o guarda una dirección de pago arriba.',
+  reqAmtL:'Monto a solicitar (ETH)', reqBtn:'Solicitar pago', reqOk:'Solicitud de pago enviada al dueño.', reqBadAmt:'Ingresa un monto mayor que 0 y no mayor que tu saldo disponible.',
+  myReqH:'Mis solicitudes de pago', noReq:'Aún no hay solicitudes de pago.', stPending:'Pendiente', stApproved:'Aprobada', stPaid:'Pagada', reqOn:'Solicitada el', paidOn:'Pagada el',
+  ownerH:'Dueño — tu 50% y los pagos a creadores', ownerShareL:'Dueño 50% — anuncios + suscripciones + marketplace + Pro (libro, ETH)', ownerPoolL:'Parte del dueño en Premium ($1,25 × pagos)',
+  pendH:'Solicitudes de pago por liquidar', noPend:'No hay solicitudes de pago pendientes.', paidH:'Pagos realizados', noPaid:'Aún no hay pagos registrados como realizados.',
+  approveBtn:'Aprobar', recordPaidBtn:'Registrar como pagado', txL:'Hash de la transacción de pago (opcional)', fromL:'De',
+  loginH:'Inicia sesión para ver tu billetera y tus ganancias', loginP:'Los totales combinados 50/50 de arriba son públicos. Tu billetera, tus ganancias del 50% y tus solicitudes de pago aparecen aquí cuando inicias sesión.', loginBtn:'Iniciar sesión'
+} };
+function rc(k){ var c = REV_COPY[LANG] || REV_COPY.en; return c[k] || REV_COPY.en[k] || k; }
+function rvEth(n){ return (Math.round((n || 0) * 1e6) / 1e6).toFixed(6) + ' ETH'; }
+function rvUsdSpan(eth){ return '<span class="rv-usd" data-eth="' + (eth || 0) + '"></span>'; }
+function rvSums(){
+  var by = {};
+  DB.ledger.forEach(function(l){
+    var k = l.type || 'other';
+    if (!by[k]) by[k] = { n:0, gross:0, creator:0, owner:0 };
+    by[k].n++; by[k].gross += l.grossETH || 0; by[k].creator += l.creatorETH || 0; by[k].owner += l.ownerETH || 0;
+  });
+  return by;
+}
+/* Premium creators pool, platform-wide: every subscriber's $1.25 pool share
+   (premiumPoolBreakdown) aggregated per creator, with the watch-time basis. */
+function rvPoolAggregate(){
+  var by = rvSums();
+  var payments = by.premium ? by.premium.n : 0;
+  var per = {}, distributed = 0;
+  DB.users.forEach(function(u){
+    if (!premiumSub(u)) return;
+    premiumPoolBreakdown(u).forEach(function(p){
+      if (!per[p.creatorId]) per[p.creatorId] = { creatorId:p.creatorId, name:p.name, seconds:0, usd:0 };
+      per[p.creatorId].seconds += p.seconds; per[p.creatorId].usd += p.usd; distributed += p.usd;
+    });
+  });
+  var rows = Object.keys(per).map(function(k){ return per[k]; }).sort(function(a,b){ return b.usd - a.usd; });
+  var totalSecs = rows.reduce(function(a,r){ return a + r.seconds; }, 0);
+  rows.forEach(function(r){ r.share = totalSecs ? r.seconds / totalSecs : 0; });
+  var total = payments * PREMIUM_POOL_USD;
+  return { rows:rows, payments:payments, total:total, distributed:distributed, undistributed:Math.max(0, total - distributed), totalSecs:totalSecs };
+}
+function rvCreatorEarnedETH(uid){
+  return DB.ledger.filter(function(l){ return l.creatorId === uid && l.type !== 'tip'; }).reduce(function(a,l){ return a + (l.creatorETH || 0); }, 0);
+}
+function rvCreatorTipsETH(uid){
+  return DB.ledger.filter(function(l){ return l.creatorId === uid && l.type === 'tip'; }).reduce(function(a,l){ return a + (l.grossETH || 0); }, 0);
+}
+function rvPayoutReservedETH(uid){
+  return DB.payoutRequests.filter(function(r){ return r.creatorId === uid; }).reduce(function(a,r){ return a + (r.amountETH || 0); }, 0);
+}
+function rvAvailableETH(uid){ return Math.max(0, rvCreatorEarnedETH(uid) - rvPayoutReservedETH(uid)); }
+function rvDestination(u){
+  var p = DB.payouts[u.id] || {};
+  if (p.destination && typeof bcIsValidAddress === 'function' && bcIsValidAddress(p.destination)) return p.destination;
+  if (DB.appWallet && DB.appWallet.address) return DB.appWallet.address;
+  if (typeof BC !== 'undefined' && BC.injected && BC.injected.address) return BC.injected.address;
+  return '';
+}
+function rvStatusLabel(st){ return st === 'paid' ? rc('stPaid') : st === 'approved' ? rc('stApproved') : rc('stPending'); }
+
+function renderRevenue(){
+  var el = $('revenueContent'); if (!el) return;
+  var u = me();
+  var by = rvSums();
+  function s(k){ return by[k] || { n:0, gross:0, creator:0, owner:0 }; }
+  var ads = s('ad_impression'), prem = s('premium'), chansub = s('subscription'), tips = s('tip'), mkt = s('marketplace'), pro = s('pro');
+  var totGross = ads.gross + prem.gross + chansub.gross + mkt.gross + pro.gross;
+  var totCreator = ads.creator + prem.creator + chansub.creator + mkt.creator + pro.creator;
+  var totOwner = ads.owner + prem.owner + chansub.owner + mkt.owner + pro.owner;
+  var pool = rvPoolAggregate();
+  function row(label, note, g, c, o){
+    return '<tr><td><b>' + esc(label) + '</b>' + (note ? '<br><span style="color:var(--muted);font-size:12px">' + esc(note) + '</span>' : '') + '</td><td>' + rvEth(g) + rvUsdSpan(g) + '</td><td>' + rvEth(c) + '</td><td>' + rvEth(o) + '</td></tr>';
+  }
+  var html = '<h2 class="section-title">' + esc(rc('title')) + ' <span class="tag">50/50</span></h2>' +
+  '<div class="panel" style="margin-bottom:22px"><p style="line-height:1.65;font-size:15px;margin:0;max-width:860px">' + esc(rc('winwin')) + '</p></div>' +
+  '<div class="notice" style="margin-bottom:22px"><b>' + esc(rc('ndH')) + '</b><br>' + esc(rc('ndP')) +
+  (isAdmin(u) ? '<br><button class="btn small" type="button" id="rvMainnetBtn" style="margin-top:10px">' + esc(rc('ndBtn')) + '</button>' : '') + '</div>' +
+
+  /* ----- combined model ----- */
+  '<div class="panel" style="margin-bottom:22px"><h2>' + esc(rc('combinedH')) + '</h2>' +
+  '<div style="display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px" role="img" aria-label="50/50">' +
+  '<div style="flex:1;background:var(--accent);color:#0b1f16;padding:12px 14px"><b style="font-size:17px">50%</b> <span>' + esc(rc('creatorsHalf')) + '</span></div>' +
+  '<div style="flex:1;background:var(--bg2);color:var(--text);padding:12px 14px;text-align:right"><b style="font-size:17px">50%</b> <span>' + esc(rc('ownerHalf')) + '</span></div></div>' +
+  '<div class="stat-grid" style="margin-bottom:10px"><div class="stat-card"><b>' + rvEth(totGross) + rvUsdSpan(totGross) + '</b><span>' + esc(rc('totGross')) + '</span></div>' +
+  '<div class="stat-card"><b>' + rvEth(totCreator) + rvUsdSpan(totCreator) + '</b><span>' + esc(rc('totCreator')) + '</span></div>' +
+  '<div class="stat-card"><b>' + rvEth(totOwner) + rvUsdSpan(totOwner) + '</b><span>' + esc(rc('totOwner')) + '</span></div></div>' +
+  '<div class="tblwrap"><table class="tbl"><tr><th>' + esc(rc('colSource')) + '</th><th>' + esc(rc('colGross')) + '</th><th>' + esc(rc('colCreator')) + '</th><th>' + esc(rc('colOwner')) + '</th></tr>' +
+  row(rc('srcAds'), ads.n + ' ' + rc('adsNoteA'), ads.gross, ads.creator, ads.owner) +
+  row(rc('srcPremium'), prem.n + ' ' + rc('premNoteA') + '$' + (prem.n * PREMIUM_PRICE_USD).toFixed(2) + rc('premNoteB'), prem.gross, prem.creator, prem.owner) +
+  row(rc('srcChanSub'), '', chansub.gross, chansub.creator, chansub.owner) +
+  row(rc('srcMkt'), '', mkt.gross, mkt.creator, mkt.owner) +
+  row(rc('srcPro'), '', pro.gross, pro.creator, pro.owner) +
+  '<tr><td><b>' + esc(rc('srcTips')) + '</b><br><span style="color:var(--muted);font-size:12px">' + esc(rc('tipsNote')) + '</span></td><td>' + rvEth(tips.gross) + rvUsdSpan(tips.gross) + '</td><td>—</td><td>—</td></tr>' +
+  '<tr><td><b>' + esc(rc('srcTotal')) + '</b></td><td><b>' + rvEth(totGross) + '</b></td><td><b>' + rvEth(totCreator) + '</b></td><td><b>' + rvEth(totOwner) + '</b></td></tr>' +
+  '</table></div><p class="kv" style="margin-top:10px">' + esc(rc('combinedNote')) + '</p></div>' +
+
+  /* ----- Premium creators pool ----- */
+  '<div class="panel" style="margin-bottom:22px"><h2>' + esc(rc('poolH')) + '</h2><p style="line-height:1.6;font-size:14.5px">' + esc(rc('poolNote')) + '</p>' +
+  '<div class="stat-grid"><div class="stat-card"><b>$' + pool.total.toFixed(2) + '</b><span>' + esc(rc('poolTotalL')) + '</span></div>' +
+  '<div class="stat-card"><b>$' + pool.distributed.toFixed(2) + '</b><span>' + esc(rc('poolDistL')) + '</span></div>' +
+  '<div class="stat-card"><b>$' + pool.undistributed.toFixed(2) + '</b><span>' + esc(rc('poolUndistL')) + '</span></div></div>' +
+  (pool.payments === 0 ? '<p class="kv" style="margin-top:10px">' + esc(rc('poolNoPayments')) + '</p>'
+    : pool.rows.length === 0 ? '<p class="kv" style="margin-top:10px">' + esc(rc('poolNoWatch')) + '</p>'
+    : '<div class="tblwrap" style="margin-top:12px"><table class="tbl"><tr><th>' + esc(rc('colCreatorName')) + '</th><th>' + esc(rc('colWatch')) + '</th><th>' + esc(rc('colShare')) + '</th><th>' + esc(rc('colPool')) + '</th></tr>' +
+      pool.rows.map(function(r){ return '<tr><td><b>' + esc(r.name) + '</b></td><td>' + fmtDur(r.seconds) + '</td><td>' + Math.round(r.share * 100) + '%</td><td>$' + r.usd.toFixed(2) + '</td></tr>'; }).join('') + '</table></div>') +
+  (pool.undistributed > 0.004 && pool.rows.length > 0 ? '<p class="kv" style="margin-top:10px">' + esc(rc('poolUndistNote')) + '</p>' : '') +
+  '</div>';
+
+  if (!u){
+    html += '<div class="panel"><h2>' + esc(rc('loginH')) + '</h2><p class="kv">' + esc(rc('loginP')) + '</p><button class="btn primary" type="button" onclick="openAuth(\'login\')">' + esc(rc('loginBtn')) + '</button></div>';
+    el.innerHTML = html;
+    rvFillUsd(el);
+    return;
+  }
+
+  /* ----- My Wallet ----- */
+  var w = DB.appWallet;
+  var nstBal = '—';
+  if (w){ try { nstBal = bcFormatUnits(bcBalanceOf(w.address), NST_DECIMALS) + ' NST'; } catch(e){ nstBal = '—'; } }
+  var inj = (typeof BC !== 'undefined') ? BC.injected : null;
+  var savedPo = (DB.payouts[u.id] || {}).destination || '';
+  html += '<div class="panel" style="margin-bottom:22px"><h2>' + esc(rc('walletH')) + '</h2><p style="line-height:1.6;font-size:14.5px">' + esc(rc('walletIntro')) + '</p>' +
+  '<h3 style="font-size:15.5px;margin:18px 0 8px">' + esc(rc('inappH')) + '</h3><p class="kv">' + esc(rc('inappNote')) + '</p>' +
+  (!w ?
+    '<div class="form-err" id="rvCwErr"></div><div class="two-col" style="gap:14px"><div class="field"><label for="rvCwPass">' + esc(rc('passL')) + '</label><input id="rvCwPass" type="password" autocomplete="new-password"></div><div class="field"><label for="rvCwPass2">' + esc(rc('pass2L')) + '</label><input id="rvCwPass2" type="password" autocomplete="new-password"></div></div><button class="btn primary" type="button" id="rvCwCreate">' + esc(rc('createBtn')) + '</button>'
+  : BC.phrase ?
+    '<div class="notice" style="margin-bottom:14px"><b>' + esc(rc('phraseH')) + '</b></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-bottom:14px">' +
+    BC.phrase.split(' ').map(function(word, i){ return '<div style="background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:14.5px"><span style="color:var(--muted2);font-size:11.5px;font-weight:800">' + (i + 1) + '</span> <b>' + esc(word) + '</b></div>'; }).join('') + '</div>' +
+    '<p class="kv" style="margin-bottom:10px">' + esc(rc('addrL')) + ': <span class="mono">' + esc(w.address) + '</span></p><button class="btn primary" type="button" id="rvPhraseDone">' + esc(rc('phraseDone')) + '</button>'
+  :
+    '<p class="kv">' + esc(rc('addrL')) + ': <span class="mono">' + esc(w.address) + '</span><br>' + esc(rc('nstL')) + ': <b>' + esc(nstBal) + '</b><br><span style="font-size:12.5px">' + esc(rc('nstNote')) + '</span></p>'
+  ) +
+  '<p style="margin-top:12px"><button class="btn small" type="button" onclick="go(\'wallet\')">' + esc(rc('openWalletBtn')) + '</button></p>' +
+  '<h3 style="font-size:15.5px;margin:20px 0 8px">' + esc(rc('injH')) + '</h3><p class="kv">' + esc(rc('injNote')) + '</p>' +
+  (inj ?
+    '<p class="kv">' + esc(rc('injAddrL')) + ': <span class="mono">' + esc(inj.address) + '</span><br>' + esc(rc('injBalL')) + ': <b>' + weiToEthStr(inj.wei || 0n) + ' ETH</b></p>'
+  :
+    '<div class="form-err" id="rvInjErr"></div><button class="btn" type="button" id="rvInjConnect">' + esc(rc('connectBtn')) + '</button>' + (window.ethereum ? '' : '<p class="kv" style="margin-top:8px">' + esc(rc('noInj')) + '</p>')
+  ) +
+  '<h3 style="font-size:15.5px;margin:20px 0 8px">' + esc(rc('poH')) + '</h3><p class="kv">' + esc(rc('poNote')) + '</p>' +
+  '<div class="form-ok" id="rvPoOk"></div><div class="form-err" id="rvPoErr"></div>' +
+  '<div class="field"><label for="rvPoDest">' + esc(rc('poL')) + '</label><input id="rvPoDest" value="' + esc(savedPo) + '" placeholder="0x…" autocapitalize="none" spellcheck="false"></div>' +
+  '<button class="btn primary" type="button" id="rvPoSave">' + esc(rc('poSave')) + '</button></div>';
+
+  /* ----- earnings + payout request ----- */
+  var earned = rvCreatorEarnedETH(u.id);
+  var tipsEth = rvCreatorTipsETH(u.id);
+  var avail = rvAvailableETH(u.id);
+  var dest = rvDestination(u);
+  var myPool = pool.rows.filter(function(r){ return r.creatorId === u.id; })[0];
+  var myReqs = DB.payoutRequests.filter(function(r){ return r.creatorId === u.id; }).slice().reverse();
+  html += '<div class="panel" style="margin-bottom:22px"><h2>' + esc(rc('earnH')) + '</h2>' +
+  '<div class="stat-grid"><div class="stat-card"><b>' + rvEth(earned) + rvUsdSpan(earned) + '</b><span>' + esc(rc('earnedL')) + '</span></div>' +
+  '<div class="stat-card"><b>$' + (myPool ? myPool.usd.toFixed(2) : '0.00') + '</b><span>' + esc(rc('poolShareL')) + (myPool ? ' · ' + fmtDur(myPool.seconds) : '') + '</span></div>' +
+  '<div class="stat-card"><b>' + rvEth(tipsEth) + '</b><span>' + esc(rc('tipsL')) + '</span></div>' +
+  '<div class="stat-card"><b>' + rvEth(avail) + '</b><span>' + esc(rc('availL')) + '</span></div></div>' +
+  '<p class="kv">' + esc(rc('destL')) + ': ' + (dest ? '<span class="mono">' + esc(dest) + '</span>' : '<b style="color:var(--warn)">' + esc(rc('noDest')) + '</b>') + '</p>' +
+  '<div class="form-err" id="rvReqErr"></div>' +
+  '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end"><div class="field" style="flex:1;min-width:180px;margin-bottom:0"><label for="rvReqAmt">' + esc(rc('reqAmtL')) + '</label><input id="rvReqAmt" type="number" step="0.000001" min="0" value="' + (avail > 0 ? String(Math.round(avail * 1e6) / 1e6) : '0') + '"></div>' +
+  '<button class="btn primary" type="button" id="rvReqBtn"' + (dest && avail > 0 ? '' : ' disabled') + '>' + esc(rc('reqBtn')) + '</button></div>' +
+  '<h3 style="font-size:15.5px;margin:20px 0 8px">' + esc(rc('myReqH')) + '</h3>' +
+  (myReqs.length ? myReqs.map(function(r){
+    return '<div class="list-row"><div class="grow" style="font-size:14px"><b>' + rvEth(r.amountETH) + '</b> → <span class="mono">' + esc(shortAddr(r.destination)) + '</span><div style="color:var(--muted);font-size:12.5px">' + esc(rc('reqOn')) + ' ' + new Date(r.createdAt).toLocaleDateString() + (r.status === 'paid' && r.paidAt ? ' · ' + esc(rc('paidOn')) + ' ' + new Date(r.paidAt).toLocaleDateString() : '') + (r.txHash ? ' · <a href="https://etherscan.io/tx/' + esc(r.txHash) + '" target="_blank" rel="noopener">Etherscan</a>' : '') + '</div></div><span class="tag">' + esc(rvStatusLabel(r.status)) + '</span></div>';
+  }).join('') : '<p class="kv">' + esc(rc('noReq')) + '</p>') + '</div>';
+
+  /* ----- owner section ----- */
+  if (isAdmin(u)){
+    var pend = DB.payoutRequests.filter(function(r){ return r.status === 'pending' || r.status === 'approved'; });
+    var paid = DB.payoutRequests.filter(function(r){ return r.status === 'paid'; }).slice().reverse();
+    html += '<div class="panel"><h2>' + esc(rc('ownerH')) + '</h2>' +
+    '<div class="stat-grid"><div class="stat-card"><b>' + rvEth(totOwner) + rvUsdSpan(totOwner) + '</b><span>' + esc(rc('ownerShareL')) + '</span></div>' +
+    '<div class="stat-card"><b>$' + (pool.payments * PREMIUM_OWNER_USD).toFixed(2) + '</b><span>' + esc(rc('ownerPoolL')) + ' (' + pool.payments + ')</span></div></div>' +
+    '<h3 style="font-size:15.5px;margin:18px 0 8px">' + esc(rc('pendH')) + '</h3>' +
+    (pend.length ? pend.map(function(r){
+      var cr = userById(r.creatorId);
+      return '<div class="block-card" style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>' + esc(cr ? cr.displayName : r.creatorId) + '</b><span style="font-weight:800">' + rvEth(r.amountETH) + '</span><span class="tag">' + esc(rvStatusLabel(r.status)) + '</span></div>' +
+      '<div class="kv" style="margin-top:4px">' + esc(rc('destL')) + ': <span class="mono">' + esc(r.destination) + '</span><br>' + esc(rc('reqOn')) + ' ' + new Date(r.createdAt).toLocaleString() + '</div>' +
+      '<div class="field" style="margin-top:10px"><label for="rvTx-' + esc(r.id) + '">' + esc(rc('txL')) + '</label><input id="rvTx-' + esc(r.id) + '" placeholder="0x…" autocapitalize="none" spellcheck="false"></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (r.status === 'pending' ? '<button class="btn small" type="button" data-rv-approve="' + esc(r.id) + '">' + esc(rc('approveBtn')) + '</button>' : '') + '<button class="btn small primary" type="button" data-rv-paid="' + esc(r.id) + '">' + esc(rc('recordPaidBtn')) + '</button></div></div>';
+    }).join('') : '<p class="kv">' + esc(rc('noPend')) + '</p>') +
+    '<h3 style="font-size:15.5px;margin:18px 0 8px">' + esc(rc('paidH')) + '</h3>' +
+    (paid.length ? paid.map(function(r){
+      var cr = userById(r.creatorId);
+      return '<div class="list-row"><div class="grow" style="font-size:14px"><b>' + rvEth(r.amountETH) + '</b> → ' + esc(cr ? cr.displayName : r.creatorId) + ' <span class="mono">' + esc(shortAddr(r.destination)) + '</span><div style="color:var(--muted);font-size:12.5px">' + esc(rc('paidOn')) + ' ' + new Date(r.paidAt).toLocaleDateString() + (r.txHash ? ' · <a href="https://etherscan.io/tx/' + esc(r.txHash) + '" target="_blank" rel="noopener">Etherscan</a>' : '') + '</div></div></div>';
+    }).join('') : '<p class="kv">' + esc(rc('noPaid')) + '</p>') + '</div>';
+  }
+
+  el.innerHTML = html;
+  rvFillUsd(el);
+
+  /* ----- bindings ----- */
+  var mb = $('rvMainnetBtn'); if (mb) mb.onclick = function(){ go('mainnet'); };
+  var cc2 = $('rvCwCreate'); if (cc2) cc2.onclick = function(){
+    var err = $('rvCwErr'); err.style.display = 'none';
+    var p1 = $('rvCwPass').value, p2 = $('rvCwPass2').value;
+    if (!p1 || p1.length < 8){ err.textContent = rc('passShort'); err.style.display = 'block'; return; }
+    if (p1 !== p2){ err.textContent = rc('passMismatch'); err.style.display = 'block'; return; }
+    cc2.disabled = true; cc2.textContent = rc('creatingBtn');
+    bcCreateWallet(p1).then(function(){ renderRevenue(); }).catch(function(e){ err.textContent = (e && e.message) || 'Wallet creation failed.'; err.style.display = 'block'; cc2.disabled = false; cc2.textContent = rc('createBtn'); });
+  };
+  var pd = $('rvPhraseDone'); if (pd) pd.onclick = function(){ BC.phrase = null; toast(rc('phraseDone')); renderRevenue(); };
+  var ic = $('rvInjConnect'); if (ic) ic.onclick = function(){
+    var err = $('rvInjErr'); err.style.display = 'none'; ic.disabled = true; ic.textContent = rc('connectingBtn');
+    bcConnectInjected().then(function(){ renderRevenue(); }).catch(function(e){ err.textContent = (e && e.message) || 'Connection rejected.'; err.style.display = 'block'; ic.disabled = false; ic.textContent = rc('connectBtn'); });
+  };
+  var ps = $('rvPoSave'); if (ps) ps.onclick = function(){
+    var err = $('rvPoErr'), ok = $('rvPoOk'); err.style.display = 'none'; ok.style.display = 'none';
+    var destIn = $('rvPoDest').value.trim();
+    if (typeof bcIsValidAddress !== 'function' || !bcIsValidAddress(destIn)){ err.textContent = rc('poBad'); err.style.display = 'block'; return; }
+    var prev = DB.payouts[u.id] || {};
+    DB.payouts[u.id] = { country: prev.country || '', currency:'USD', method:'crypto', destination: eip55(destIn.toLowerCase()), updatedAt: Date.now() };
+    save(); ok.textContent = rc('poOk'); ok.style.display = 'block'; renderRevenue();
+  };
+  var rb = $('rvReqBtn'); if (rb) rb.onclick = function(){
+    var err = $('rvReqErr'); err.style.display = 'none';
+    var amt = parseFloat($('rvReqAmt').value);
+    var destNow = rvDestination(u);
+    if (!destNow){ err.textContent = rc('noDest'); err.style.display = 'block'; return; }
+    if (!(amt > 0) || amt > rvAvailableETH(u.id) + 1e-9){ err.textContent = rc('reqBadAmt'); err.style.display = 'block'; return; }
+    DB.payoutRequests.push({ id: uid('pay'), creatorId: u.id, amountETH: amt, destination: destNow, status:'pending', createdAt: Date.now(), approvedAt:null, paidAt:null, txHash:null });
+    save();
+    DB.users.filter(function(x){ return isAdmin(x) && x.id !== u.id; }).forEach(function(a){ notify(a.id, 'payout', 'Payout request: ' + amt + ' ETH from @' + u.username + ' — review it in Revenue & Payouts.', null); });
+    toast(rc('reqOk')); renderRevenue();
+  };
+  el.querySelectorAll('[data-rv-approve]').forEach(function(b){ b.onclick = function(){
+    var r = DB.payoutRequests.filter(function(x){ return x.id === b.getAttribute('data-rv-approve'); })[0];
+    if (r && r.status === 'pending'){ r.status = 'approved'; r.approvedAt = Date.now(); save(); renderRevenue(); }
+  }; });
+  el.querySelectorAll('[data-rv-paid]').forEach(function(b){ b.onclick = function(){
+    var r = DB.payoutRequests.filter(function(x){ return x.id === b.getAttribute('data-rv-paid'); })[0];
+    if (!r || r.status === 'paid') return;
+    var txIn = $('rvTx-' + r.id); var tx = txIn ? txIn.value.trim() : '';
+    r.status = 'paid'; r.paidAt = Date.now(); if (tx) r.txHash = tx;
+    DB.ledger.push({ id: uid('led'), ts: Date.now(), type:'payout', grossETH: r.amountETH, creatorETH: 0, ownerETH: 0, creatorId: r.creatorId, payerId: u.id, txHash: r.txHash || null, note: 'Creator payout recorded as paid by the owner — the creator\u2019s accumulated 50% share sent by direct wallet transaction to ' + r.destination + '. The RevenueSplitter contract is NOT deployed; this ledger entry records a manual settlement, not an automatic on-chain split.' });
+    save();
+    notify(r.creatorId, 'payout', 'Your payout of ' + r.amountETH + ' ETH was recorded as paid.', null);
+    renderRevenue();
+  }; });
+}
+function rvFillUsd(el){
+  try {
+    fetchEthPrice().then(function(){
+      el.querySelectorAll('.rv-usd').forEach(function(sp){
+        var usd = usdFromEth(parseFloat(sp.getAttribute('data-eth')));
+        if (usd != null) sp.textContent = ' ≈ ' + fmtUSD(usd);
+      });
+    }).catch(function(){});
+  } catch(e){}
+}
+window.renderRevenue = renderRevenue;
+window.rvPoolAggregate = rvPoolAggregate;
+window.rvAvailableETH = rvAvailableETH;
+
+/* ---------- navigation: add the revenue view to go() ---------- */
+var _rvPrevGo = go;
+go = function(view, arg){
+  if (view === 'revenue'){
+    currentView = 'revenue';
+    document.querySelectorAll('.view').forEach(function(s){ s.classList.remove('active'); });
+    var sec = $('view-revenue'); if (sec) sec.classList.add('active');
+    pauseAllVideos();
+    if (typeof setVideoJsonLd === 'function') setVideoJsonLd(null);
+    renderChrome();
+    renderRevenue();
+    window.scrollTo(0, 0);
+    return;
+  }
+  _rvPrevGo(view, arg);
+};
+window.go = go;
+
+/* ---------- chrome: label the revenue sidebar button ---------- */
+var _rvPrevChrome = renderChrome;
+renderChrome = function(){
+  _rvPrevChrome();
+  document.querySelectorAll('.sidebar [data-nav="revenue"]').forEach(function(b){
+    b.innerHTML = REV_ICON + '<span>' + esc(t('revenue')) + '</span>';
+    b.classList.toggle('active', currentView === 'revenue');
+    b.style.display = '';
+  });
+};
+window.renderChrome = renderChrome;
+
+/* ---------- re-render on auth change and language switch ---------- */
+var _rvPrevAuth = afterAuthChange;
+afterAuthChange = function(){ _rvPrevAuth(); if (currentView === 'revenue') renderRevenue(); };
+var _rvLangSel = $('langSelect');
+if (_rvLangSel) _rvLangSel.addEventListener('change', function(){ setTimeout(function(){ if (currentView === 'revenue') renderRevenue(); }, 80); });
+</script>
+
 </body>
 </html>
