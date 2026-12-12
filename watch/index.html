@@ -521,6 +521,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <button class="navitem" data-nav="network"></button>
     <button class="navitem" data-nav="blockchain"></button>
     <button class="navitem" data-nav="nxst"></button>
+    <button class="navitem" data-nav="validator"></button>
     <button class="navitem" data-nav="wallet"></button>
     <button class="navitem" data-nav="crypto"></button>
     <button class="navitem" data-nav="explorer"></button>
@@ -758,7 +759,82 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         </ol>
       </div>
 
+      <div class="panel" style="margin-bottom:22px"><h3 style="margin:0 0 10px;font-size:16px">Run a validator — help the network be born decentralized</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.6;margin:0 0 14px">NexaStream Chain is designed to run on volunteer machines, not big-tech cloud. We are recruiting genesis validators now: with 4 equal validators the chain survives any 1 going offline — including the founder. Approved early-validator incentives, hardware minimums and honest risks are on the dedicated page.</p><button class="btn primary" type="button" data-goto="validator">Run a Validator →</button></div>
+
       <div class="notice" style="margin-bottom:26px"><b>Not financial advice.</b> NXST does not trade yet, has no market price, and may never gain value. This page describes technology in development and its current, verified status only. The official website of the NexaStream Chain is <b>nexastream.org</b> — announcements anywhere else should be treated as unofficial until confirmed here.</div>
+    </section>
+
+    <!-- RUN A VALIDATOR — volunteer validator program (owner-approved 2026-12-12) -->
+    <section class="view" id="view-validator">
+      <h2 class="section-title">Run a Validator <span class="tag">Volunteer program · Recruiting genesis validators</span></h2>
+      <p style="color:var(--muted);font-size:15.5px;line-height:1.65;max-width:880px;margin:0 0 20px">NexaStream Chain (NXST) is designed to run on <b style="color:var(--text)">volunteer machines</b> — no big-tech cloud, no single point of failure, no single person the network depends on. If you have a Linux computer that can stay on 24/7, you can help secure the network from block 1. There is no such thing as free unlimited decentralized compute: every node runs on someone's machine, using their electricity and bandwidth. That is exactly how Bitcoin and Cosmos work — people choose to run nodes. This program is how NexaStream Chain does the same.</p>
+
+      <div class="notice" style="margin-bottom:22px"><b>Honest status — read this first.</b> Mainnet (<code>nexastream-1</code>) has <b>not launched yet</b> — we are recruiting genesis validators now, before launch. NXST starts worth <b>$0</b>, with no listings, pools or liquidity. <b>0 volunteers are confirmed so far.</b> Validator rewards come only from real transaction fees in the future (zero inflation). There is no promised return and no profit guarantee — running a validator today is building a network, not buying an investment.</div>
+
+      <h3 class="section-title" style="font-size:17px">Why volunteers? The 2/3 rule</h3>
+      <p style="color:var(--muted);font-size:15px;line-height:1.65;max-width:880px;margin:0 0 8px">A blockchain is only as decentralized as the machines running it. CometBFT consensus needs <b style="color:var(--text)">more than 2/3 of voting power online</b> to produce blocks (exactly 2/3 is not enough). With equal-stake validators that means: <b style="color:var(--text)">4 validators tolerate 1 offline, 7 tolerate 2, and 10 tolerate 3</b> — including the founder. Recruitment target: <b style="color:var(--text)">3 volunteers minimum</b> (4 total, the chain survives the founder going offline), <b style="color:var(--text)">6 ideal</b> (7 total), <b style="color:var(--text)">9 excellent</b> (10 total). The goal: a network that keeps running even if any single person, machine or company disappears.</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:16px 0 8px">
+        <div class="panel"><h3 style="margin:0 0 10px;font-size:16px">Full node</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.6;margin:0">Sync and store the full chain, serve peers and wallets. No stake, no slashing. The best way to start — every full node means the history exists without depending on anyone.</p></div>
+        <div class="panel"><h3 style="margin:0 0 10px;font-size:16px">Validator</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.6;margin:0">Sign blocks and vote in consensus. You enter the active set if your total stake is among the top 100. Minimum commission 5%, 21-day unbonding, downtime slashing 1%, double-signing 5% plus permanent tombstone.</p></div>
+        <div class="panel"><h3 style="margin:0 0 10px;font-size:16px">Miner</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.6;margin:0">Hybrid proof-of-work distributing the 100,000,000 NXST mining reserve (50 NXST per solution in era 0, 49.5 to the miner after the 1% Founder Reward Fee). Plain SHA-256: GPU/ASIC-friendly, profit depends on future price and your electricity cost. Never mine on free cloud tiers — providers prohibit it.</p></div>
+      </div>
+
+      <h3 class="section-title" style="font-size:17px">Minimum hardware</h3>
+      <div class="panel" style="margin-bottom:8px">
+        <ul style="margin:0;padding-left:22px;color:var(--muted);font-size:14.5px;line-height:1.9">
+          <li><b style="color:var(--text)">Linux</b> x86_64 or ARM64 with systemd (Ubuntu/Debian LTS recommended)</li>
+          <li><b style="color:var(--text)">2 GB RAM minimum, 4 GB comfortable</b> — about 155 MiB at rest measured on an empty network, 1–2 GiB under load</li>
+          <li><b style="color:var(--text)">50 GB+ free disk</b> (100–200 GB SSD recommended; history only grows)</li>
+          <li>Stable connection with TCP port <b style="color:var(--text)">26656</b> reachable from the internet (RPC/API ports stay private)</li>
+          <li><b style="color:var(--text)">24/7 uptime</b> and a synchronized clock (NTP)</li>
+        </ul>
+        <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin:14px 0 0">An old desktop, a mini-PC or a Raspberry Pi-class board with an SSD is enough to start. A phone is fine for learning, not for validating — mobile operating systems kill background processes and phones overheat.</p>
+      </div>
+
+      <h3 class="section-title" style="font-size:17px">Approved early-validator incentives</h3>
+      <div class="panel" style="margin-bottom:8px">
+        <p style="color:var(--muted);font-size:14.5px;line-height:1.65;margin:0 0 12px">Approved by the founder on December 12, 2026, using only the staking fund already allocated in genesis (99,000,000 NXST) — total supply and tokenomics do not change:</p>
+        <ul style="margin:0;padding-left:22px;color:var(--muted);font-size:14.5px;line-height:1.9">
+          <li><b style="color:var(--text)">Genesis cohort (up to 10 volunteers):</b> each confirmed operator receives a <b style="color:var(--text)">100,000 NXST grant</b> from the staking fund at genesis and self-delegates <b style="color:var(--text)">90,000 NXST</b> in their gentx, keeping 10,000 liquid for fees and operations.</li>
+          <li><b style="color:var(--text)">Equal voting power:</b> in this launch variant the founder also self-delegates 90,000 NXST, so every genesis validator starts with equal voting power and the chain keeps producing blocks even with the founder offline.</li>
+          <li><b style="color:var(--text)">Uptime reinforcement:</b> after 30 days of operation with at least 95% uptime (measured by signed blocks, public on-chain data), the staking fund may add a revocable <b style="color:var(--text)">+90,000 NXST delegation</b> to each active genesis validator. The principal stays the staking fund's property and can be withdrawn after prolonged downtime, double-signing or abandonment.</li>
+          <li><b style="color:var(--text)">Post-launch validators (first 20):</b> no grant; after syncing, validating with your own or delegated stake and keeping 30 days at ≥95% uptime, the staking fund may delegate up to 90,000 NXST under the same revocable terms.</li>
+          <li><b style="color:var(--text)">Program cap: 3,700,000 NXST total</b> — 3.74% of the staking fund, 0.37% of total supply. No other allocation is touched.</li>
+          <li>Anti-Sybil: public moniker and identity, declared independent infrastructure (country/provider/hardware), one grant per operator, public cohort list before genesis.</li>
+        </ul>
+      </div>
+
+      <h3 class="section-title" style="font-size:17px">How validator earnings work</h3>
+      <p style="color:var(--muted);font-size:15px;line-height:1.65;max-width:880px;margin:0 0 8px">No inflation. Every network fee is split <b style="color:var(--text)">70% validators/delegators · 20% community pool · 10% burned</b>. The 70% is shared in proportion to stake, and operators also earn their commission (minimum 5%) on delegators' rewards. A transparent <b style="color:var(--text)">1% Founder Reward Fee</b> applies to gross staking rewards — you keep 99%. Staking and delegating do not pay the 1% Founder Transfer Fee. With zero transactions, rewards are zero — that is how the network is born, and anyone promising otherwise is not us.</p>
+
+      <h3 class="section-title" style="font-size:17px">Risks — read before joining</h3>
+      <div class="panel" style="margin-bottom:8px">
+        <ul style="margin:0;padding-left:22px;color:var(--muted);font-size:14.5px;line-height:1.9">
+          <li><b style="color:var(--text)">NXST starts worth $0</b> and may stay worthless forever. Electricity and time are not reimbursed. No profit is guaranteed, ever.</li>
+          <li><b style="color:var(--text)">Downtime slashing:</b> sign less than 50% of a 10,000-block window and you are jailed for 600 seconds and lose 1% of stake (yours and your delegators').</li>
+          <li><b style="color:var(--text)">Double-signing:</b> running two nodes with the same consensus key — even "just to test" — costs 5% plus a permanent tombstone. Never clone your validator key to a second active machine.</li>
+          <li><b style="color:var(--text)">21-day unbonding:</b> delegated stake takes 21 days to become liquid again.</li>
+          <li><b style="color:var(--text)">Uptime is a commitment.</b> If your machine cannot stay on 24/7, run a full node instead of a validator.</li>
+          <li><b style="color:var(--text)">Your keys are yours.</b> A lost mnemonic means lost funds, with no recovery. Nobody from NexaStream will ever ask for your mnemonic, private key, password or money — anyone who does is a scammer.</li>
+          <li><b style="color:var(--text)">No listing promises.</b> No exchange lists a young chain with few validators; DEX liquidity depends on capital that does not exist yet.</li>
+        </ul>
+      </div>
+
+      <h3 class="section-title" style="font-size:17px">How to join</h3>
+      <div class="panel" style="margin-bottom:22px">
+        <ol style="margin:0;padding-left:22px;color:var(--muted);font-size:14.5px;line-height:1.9">
+          <li><b style="color:var(--text)">Apply publicly</b> — open an issue titled "Genesis validator application" in the project's GitHub repository, <a href="https://github.com/Railancosta/nexastream/issues" target="_blank" rel="noopener" style="color:var(--accent)">github.com/Railancosta/nexastream</a>, with your moniker, country, hardware and experience. The genesis cohort is built as a public list; one grant per operator.</li>
+          <li><b style="color:var(--text)">Generate your keys on your own machine</b> and write the mnemonic on paper, offline. Never send it to anyone — only public addresses and your gentx are shared.</li>
+          <li><b style="color:var(--text)">Submit your gentx</b> self-delegating 90,000 NXST; gentxs are checked publicly before genesis.</li>
+          <li><b style="color:var(--text)">Download the <code>nxstd</code> binary and <code>genesis.json</code></b> when published, and verify both SHA-256 hashes — that hash is how you know you are on the same chain as everyone else.</li>
+          <li><b style="color:var(--text)">Initialize your node</b>, point <code>persistent_peers</code> at a published seed, open port 26656, sync, and back up your consensus key offline.</li>
+          <li><b style="color:var(--text)">Launch together</b> at the agreed genesis time. If you miss it, sync afterwards and join as a post-launch validator.</li>
+        </ol>
+        <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin:14px 0 0">Currently confirmed genesis volunteers: <b style="color:var(--text)">0</b>. This counter is updated only when a real operator is confirmed — never inflated.</p>
+      </div>
+
+      <div class="notice" style="margin-bottom:26px"><b>Not financial advice.</b> NXST does not trade yet, has no market price, and may never gain value. This page describes a volunteer program for technology in development and its current, verified status only. The official website of the NexaStream Chain is <b>nexastream.org</b> — announcements anywhere else should be treated as unofficial until confirmed here. <button class="btn small" type="button" data-goto="nxst" style="margin-left:8px">← NexaStream Chain</button></div>
     </section>
 
   </main>
@@ -1010,7 +1086,7 @@ var ICONS = {
   revenue:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="15" r="5.5" opacity=".45"/><path d="M9 6.5v5M7 8h4"/></svg>',
   compat:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="4.8" r="2.1"/><path d="M3.5 9.3c2.8.8 5.6 1.2 8.5 1.2s5.7-.4 8.5-1.2M12 10.8v3.7m0 0l-3.1 6.2M12 14.5l3.1 6.2"/></svg>'
 };
-var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['premium','Premium'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['nxst','NXST Chain'], ['wallet','Wallet'], ['crypto','Crypto'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['oscenter','Global OS Universe'], ['guides','Guides'], ['press','Press & Media Kit'], ['growth','Growth Engine'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['providers','Login providers'], ['profile','Profile'] ];
+var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['premium','Premium'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['nxst','NXST Chain'], ['validator','Run a Validator'], ['wallet','Wallet'], ['crypto','Crypto'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['oscenter','Global OS Universe'], ['guides','Guides'], ['press','Press & Media Kit'], ['growth','Growth Engine'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['providers','Login providers'], ['profile','Profile'] ];
 var currentView = 'home', currentWatchId = null, currentChannelId = null, activeCategory = 'All', searchQuery = '';
 
 function openReportsCount(){ return DB.reports.filter(function(r){ return r.status === 'open'; }).length; }
@@ -1024,8 +1100,8 @@ function renderChrome(){
   document.querySelectorAll('[data-nav]').forEach(function(b){ /* sidebar buttons replaced below */ });
   var sidebarBtns = document.querySelectorAll('.sidebar [data-nav]');
   /* rebuild sidebar nav in place */
-  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', premium:'Premium', revenue:'Revenue & Payouts', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', nxst:'NXST Chain', wallet:'Wallet', crypto:'Crypto prices', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', oscenter:'Global OS Universe', guides:'Guides', press:'Press & Media Kit', growth:'Growth Engine', compat:'Compatibility & Accessibility', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', providers:'Login providers', profile:'Profile' };
-  var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, premium:ICONS.pro, revenue:ICONS.revenue, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, nxst:ICONS.chain, wallet:ICONS.wallet, crypto:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, mainnet:ICONS.mainnet, developers:ICONS.developers, marketplace:ICONS.marketplace, ecosystem:ICONS.ecosystem, creatorplan:ICONS.creatorplan, oscenter:ICONS.oscenter, guides:ICONS.guides, press:ICONS.press, growth:ICONS.growth, compat:ICONS.compat, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, providers:ICONS.lock, profile:ICONS.profile };
+  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', premium:'Premium', revenue:'Revenue & Payouts', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', nxst:'NXST Chain', validator:'Run a Validator', wallet:'Wallet', crypto:'Crypto prices', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', oscenter:'Global OS Universe', guides:'Guides', press:'Press & Media Kit', growth:'Growth Engine', compat:'Compatibility & Accessibility', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', providers:'Login providers', profile:'Profile' };
+  var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, premium:ICONS.pro, revenue:ICONS.revenue, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, nxst:ICONS.chain, validator:ICONS.chain, wallet:ICONS.wallet, crypto:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, mainnet:ICONS.mainnet, developers:ICONS.developers, marketplace:ICONS.marketplace, ecosystem:ICONS.ecosystem, creatorplan:ICONS.creatorplan, oscenter:ICONS.oscenter, guides:ICONS.guides, press:ICONS.press, growth:ICONS.growth, compat:ICONS.compat, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, providers:ICONS.lock, profile:ICONS.profile };
   sidebarBtns.forEach(function(b){
     var k = b.getAttribute('data-nav');
     b.innerHTML = (icons[k]||'') + '<span>' + (labels[k]||'') + '</span>' + (k==='moderation' && openReportsCount() ? '<span class="badge">'+openReportsCount()+'</span>' : '');
@@ -1065,7 +1141,7 @@ function go(view, arg){
   if (view === 'watch') currentWatchId = arg;
   if (view === 'channelpage') currentChannelId = arg;
   document.querySelectorAll('.view').forEach(function(s){ s.classList.remove('active'); });
-  var map = { home:'view-home', shorts:'view-shorts', watch:'view-watch', channelpage:'view-channelpage', subscriptions:'view-subscriptions', channel:'view-channel', upload:'view-upload', profile:'view-profile', moderation:'view-moderation', providers:'view-providers', studio:'view-studio', pro:'view-pro', premium:'view-premium', payouts:'view-payouts', notifications:'view-notifications', live:'view-live', network:'view-network', blockchain:'view-blockchain', nxst:'view-nxst', wallet:'view-wallet', crypto:'view-crypto', explorer:'view-explorer', security:'view-security', mainnet:'view-mainnet', developers:'view-developers', marketplace:'view-marketplace', ecosystem:'view-ecosystem', creatorplan:'view-creatorplan', oscenter:'view-oscenter', guides:'view-guides', press:'view-press', growth:'view-growth' };
+  var map = { home:'view-home', shorts:'view-shorts', watch:'view-watch', channelpage:'view-channelpage', subscriptions:'view-subscriptions', channel:'view-channel', upload:'view-upload', profile:'view-profile', moderation:'view-moderation', providers:'view-providers', studio:'view-studio', pro:'view-pro', premium:'view-premium', payouts:'view-payouts', notifications:'view-notifications', live:'view-live', network:'view-network', blockchain:'view-blockchain', nxst:'view-nxst', validator:'view-validator', wallet:'view-wallet', crypto:'view-crypto', explorer:'view-explorer', security:'view-security', mainnet:'view-mainnet', developers:'view-developers', marketplace:'view-marketplace', ecosystem:'view-ecosystem', creatorplan:'view-creatorplan', oscenter:'view-oscenter', guides:'view-guides', press:'view-press', growth:'view-growth' };
   $(map[view]).classList.add('active');
   pauseAllVideos();
   renderChrome();
@@ -7211,8 +7287,9 @@ if (_rvLangSel) _rvLangSel.addEventListener('change', function(){ setTimeout(fun
 
 <script>
 /* NXST Chain deep link: #nxst opens the NexaStream Chain section */
-(function(){ function nxstRoute(){ if (location.hash === '#nxst' && typeof go === 'function') go('nxst'); }
-window.addEventListener('hashchange', nxstRoute); nxstRoute(); })();
+(function(){ function nxstRoute(){ if (typeof go !== 'function') return; if (location.hash === '#nxst') go('nxst'); else if (location.hash === '#validator') go('validator'); }
+window.addEventListener('hashchange', nxstRoute); nxstRoute();
+document.querySelectorAll('#view-nxst [data-goto], #view-validator [data-goto]').forEach(function(b){ b.addEventListener('click', function(){ var v = b.getAttribute('data-goto'); go(v); try { location.hash = '#' + v; } catch(e){} }); }); })();
 </script>
 </body>
 </html>
