@@ -10,7 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: wss: ws: blob: data:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' blob: https: data:; connect-src 'self' https: wss: ws:; font-src 'self' https: data:; frame-src https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <link rel="icon" href="data:," />
 <title>NexaStream — Watch, Upload &amp; Earn 50/50 in Crypto · nexastream.org</title>
-<meta name="description" content="NexaStream is a global video platform where creators earn 50% of ad and subscription revenue, paid in crypto from day one. Watch videos and Shorts, upload your own, explore the OS Center with 133 operating systems, and get the Android app.">
+<meta name="description" content="NexaStream is a global video platform where creators earn 50% of ad and subscription revenue, paid in crypto from day one. Watch videos and Shorts, upload your own, explore the NexaStream Chain (NXST) blockchain, the OS Center with 133 operating systems, and get the Android app.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0a0a0f">
 <link rel="canonical" href="https://nexastream.org/">
@@ -520,6 +520,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <button class="navitem" data-nav="live"></button>
     <button class="navitem" data-nav="network"></button>
     <button class="navitem" data-nav="blockchain"></button>
+    <button class="navitem" data-nav="nxst"></button>
     <button class="navitem" data-nav="wallet"></button>
     <button class="navitem" data-nav="crypto"></button>
     <button class="navitem" data-nav="explorer"></button>
@@ -711,6 +712,55 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
     <!-- COMPATIBILITY & ACCESSIBILITY — honest limits, tested vs not tested -->
     <section class="view" id="view-compat"><div id="compatContent"></div></section>
+
+    <!-- NEXASTREAM CHAIN (NXST) — native blockchain, PoS, mining, native DEX -->
+    <section class="view" id="view-nxst">
+      <h2 class="section-title">NexaStream Chain (NXST) <span class="tag">Native blockchain · In development</span></h2>
+      <p style="color:var(--muted);font-size:15.5px;line-height:1.65;max-width:880px;margin:0 0 20px">NexaStream is building its own blockchain: the <b style="color:var(--text)">NexaStream Chain</b>, a Cosmos SDK + CometBFT Proof-of-Stake network with IBC interoperability. Its native coin, <b style="color:var(--text)">NXST</b>, is designed to power creator tips, channel subscriptions, NexaStream Premium and network fees across the platform — with a fixed maximum supply of <b style="color:var(--text)">1,000,000,000 NXST</b> and zero inflation.</p>
+
+      <div class="notice" style="margin-bottom:22px"><b>Honest status — read this first.</b> A local multi-validator testnet (4 validators) has been built and proven, including an economic smoke test passed 15/15. The <b>public testnet and mainnet have not launched yet</b>. NXST is <b>not listed on any exchange</b>, there are <b>no live trading pools and no liquidity yet</b>, and the token is <b>not trading anywhere</b>. Nothing on this page is financial advice, a price prediction or an offer to buy or sell anything. Beware of anyone claiming to sell NXST today — there is no official sale.</div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:8px">
+        <div class="panel"><h3 style="margin:0 0 10px;font-size:16px">The chain</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.6;margin:0">Cosmos SDK + CometBFT, Proof of Stake consensus, IBC for interoperability with the Cosmos ecosystem. Native coin <b style="color:var(--text)">NXST</b> (denom <code>unxst</code>), fixed supply of 1 billion, zero inflation — no new coins are minted after genesis. Utility: gas and network fees, creator tips, channel subscriptions and Premium payments.</p></div>
+        <div class="panel"><h3 style="margin:0 0 10px;font-size:16px">Proof of Stake</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.6;margin:0">Validators secure the network with staked NXST; holders can delegate to a validator. Staking rewards come from real network fees — there is no inflationary emission and <b style="color:var(--text)">no promised APY</b>. Every network fee is split transparently: <b style="color:var(--text)">70% validators · 20% treasury-ecosystem · 10% burned</b>, so usage gradually reduces the circulating supply.</p></div>
+        <div class="panel"><h3 style="margin:0 0 10px;font-size:16px">Founder Protocol Fee — 1%</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.6;margin:0">A transparent 1% fee on native-chain value transfers (tips, subscriptions, payments), charged as a sender surcharge: the recipient always receives the full amount. It is hard-capped at 1% in code and can only change by governance up to that cap. Staking, governance, rewards, vesting, faucet and bridge transfers are exempt. The wrapped ERC-20 version carries <b style="color:var(--text)">no transfer tax</b>, keeping exchange and DEX compatibility clean.</p></div>
+        <div class="panel"><h3 style="margin:0 0 10px;font-size:16px">Native permissionless DEX</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.6;margin:0">The chain ships with its own decentralized exchange: a constant-product AMM module where anyone can create a trading pair, add or remove liquidity and swap, with slippage protection and a default 0.30% pool fee paid to liquidity providers. The module is built and unit-tested (13/13 tests); integration into the chain binary and deployment are in progress.</p></div>
+        <div class="panel"><h3 style="margin:0 0 10px;font-size:16px">Mining — hybrid Proof of Work</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.6;margin:0">A Proof-of-Work mining system is in development alongside staking: miners compete to solve cryptographic challenges and earn rewards paid from a reserve funded at genesis <b style="color:var(--text)">inside the fixed 1 billion supply</b> — mining never mints beyond the cap. Difficulty adjusts automatically and rewards halve on a fixed schedule. Consensus security remains Proof of Stake; mining is a work-based distribution mechanism. Parameters are being finalized before mainnet, and mining earnings are never guaranteed — they depend on market price and energy costs.</p></div>
+        <div class="panel"><h3 style="margin:0 0 10px;font-size:16px">How NXST fits NexaStream</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.6;margin:0">The platform economics do not change: creators and the owner split ad and subscription revenue <b style="color:var(--text)">50/50</b>, and Premium stays <b style="color:var(--text)">$2.50/month</b>. NXST adds a native payment rail for tips, subscriptions and Premium on our own chain. For full transparency: the on-chain RevenueSplitter contract is <b style="color:var(--text)">not deployed yet</b>, and we will say so until it is.</p></div>
+      </div>
+
+      <h3 class="section-title" style="font-size:17px">Tokenomics — genesis allocation</h3>
+      <div class="panel" style="margin-bottom:8px">
+        <div style="display:grid;gap:12px;font-size:14.5px">
+          <div><div style="display:flex;justify-content:space-between;gap:12px"><span>Ecosystem &amp; creators</span><b>35%</b></div><div style="height:8px;background:var(--panel2);border-radius:99px;margin-top:5px"><div style="height:8px;width:35%;background:var(--accent);border-radius:99px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;gap:12px"><span>Liquidity (DEX pools)</span><b>20%</b></div><div style="height:8px;background:var(--panel2);border-radius:99px;margin-top:5px"><div style="height:8px;width:20%;background:var(--accent);border-radius:99px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;gap:12px"><span>Treasury</span><b>15%</b></div><div style="height:8px;background:var(--panel2);border-radius:99px;margin-top:5px"><div style="height:8px;width:15%;background:var(--accent);border-radius:99px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;gap:12px"><span>Founder &amp; team — 4-year vesting, 1-year cliff</span><b>15%</b></div><div style="height:8px;background:var(--panel2);border-radius:99px;margin-top:5px"><div style="height:8px;width:15%;background:var(--accent);border-radius:99px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;gap:12px"><span>Validators &amp; staking</span><b>10%</b></div><div style="height:8px;background:var(--panel2);border-radius:99px;margin-top:5px"><div style="height:8px;width:10%;background:var(--accent);border-radius:99px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;gap:12px"><span>Community &amp; testnet</span><b>5%</b></div><div style="height:8px;background:var(--panel2);border-radius:99px;margin-top:5px"><div style="height:8px;width:5%;background:var(--accent);border-radius:99px"></div></div></div>
+        </div>
+        <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin:16px 0 0">Maximum supply is fixed at 1,000,000,000 NXST with zero inflation. The mining reserve is carved from within this allocation at genesis — its exact size and emission parameters are being finalized before mainnet and will be published in the genesis parameters. No holder dividends are paid and no appreciation is promised.</p>
+      </div>
+
+      <h3 class="section-title" style="font-size:17px">Expansion research</h3>
+      <p style="color:var(--muted);font-size:15px;line-height:1.65;max-width:880px;margin:0 0 8px">We have researched and classified <b style="color:var(--text)">4,646 global DEX deployments</b> for the expansion roadmap, including which protocols can deploy on the NexaStream Chain itself and which connect via IBC or bridges. The first external network planned is <b style="color:var(--text)">Base</b> (Uniswap + Aerodrome, NXST/USDC pair) with a wrapped NXST. Research coverage is not a listing: no pool exists until mainnet, a deployed wrapped contract and real liquidity are in place.</p>
+
+      <h3 class="section-title" style="font-size:17px">Roadmap</h3>
+      <div class="panel" style="margin-bottom:22px">
+        <ol style="margin:0;padding-left:22px;color:var(--muted);font-size:14.5px;line-height:1.9">
+          <li><b style="color:var(--text)">Local multi-validator testnet — done.</b> 4 validators, genesis allocations, vesting, 70/20/10 fee split and the 1% Founder Protocol Fee proven on-chain (economic smoke 15/15).</li>
+          <li><b style="color:var(--text)">Public testnet + independent validators.</b> Open validator onboarding, faucet, explorer and wallet support (Keplr/Leap).</li>
+          <li><b style="color:var(--text)">Mainnet genesis.</b> Final parameters published, multisig treasuries, validator set live.</li>
+          <li><b style="color:var(--text)">Native DEX pools.</b> Permissionless pairs on the NexaStream Chain, starting with IBC-connected assets.</li>
+          <li><b style="color:var(--text)">Wrapped NXST on Base.</b> Verified contract, Uniswap + Aerodrome NXST/USDC pools with locked liquidity.</li>
+          <li><b style="color:var(--text)">Aggregator &amp; wallet integrations.</b> Price discovery and metadata across the researched DEX ecosystem.</li>
+          <li><b style="color:var(--text)">CEX applications.</b> Only with real mainnet traction, liquidity and organic volume — acceptance is never guaranteed.</li>
+        </ol>
+      </div>
+
+      <div class="notice" style="margin-bottom:26px"><b>Not financial advice.</b> NXST does not trade yet, has no market price, and may never gain value. This page describes technology in development and its current, verified status only. The official website of the NexaStream Chain is <b>nexastream.org</b> — announcements anywhere else should be treated as unofficial until confirmed here.</div>
+    </section>
+
   </main>
 </div>
 
@@ -960,7 +1010,7 @@ var ICONS = {
   revenue:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="15" r="5.5" opacity=".45"/><path d="M9 6.5v5M7 8h4"/></svg>',
   compat:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="4.8" r="2.1"/><path d="M3.5 9.3c2.8.8 5.6 1.2 8.5 1.2s5.7-.4 8.5-1.2M12 10.8v3.7m0 0l-3.1 6.2M12 14.5l3.1 6.2"/></svg>'
 };
-var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['premium','Premium'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['wallet','Wallet'], ['crypto','Crypto'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['oscenter','OS Center'], ['guides','Guides'], ['press','Press & Media Kit'], ['growth','Growth Engine'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['providers','Login providers'], ['profile','Profile'] ];
+var NAV = [ ['home','Home'], ['shorts','Shorts'], ['upload','Upload'], ['subscriptions','Subscriptions'], ['studio','Studio'], ['pro','Pro'], ['premium','Premium'], ['live','Go Live'], ['network','Network'], ['blockchain','Blockchain'], ['nxst','NXST Chain'], ['wallet','Wallet'], ['crypto','Crypto'], ['explorer','Explorer'], ['security','Security'], ['mainnet','Mainnet'], ['developers','Developers'], ['marketplace','Marketplace'], ['ecosystem','Ecosystem'], ['creatorplan','Creator Plan'], ['oscenter','OS Center'], ['guides','Guides'], ['press','Press & Media Kit'], ['growth','Growth Engine'], ['notifications','Alerts'], ['channel','My Channel'], ['moderation','Moderation'], ['providers','Login providers'], ['profile','Profile'] ];
 var currentView = 'home', currentWatchId = null, currentChannelId = null, activeCategory = 'All', searchQuery = '';
 
 function openReportsCount(){ return DB.reports.filter(function(r){ return r.status === 'open'; }).length; }
@@ -974,8 +1024,8 @@ function renderChrome(){
   document.querySelectorAll('[data-nav]').forEach(function(b){ /* sidebar buttons replaced below */ });
   var sidebarBtns = document.querySelectorAll('.sidebar [data-nav]');
   /* rebuild sidebar nav in place */
-  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', premium:'Premium', revenue:'Revenue & Payouts', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', wallet:'Wallet', crypto:'Crypto prices', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', oscenter:'OS Center', guides:'Guides', press:'Press & Media Kit', growth:'Growth Engine', compat:'Compatibility & Accessibility', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', providers:'Login providers', profile:'Profile' };
-  var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, premium:ICONS.pro, revenue:ICONS.revenue, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, wallet:ICONS.wallet, crypto:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, mainnet:ICONS.mainnet, developers:ICONS.developers, marketplace:ICONS.marketplace, ecosystem:ICONS.ecosystem, creatorplan:ICONS.creatorplan, oscenter:ICONS.oscenter, guides:ICONS.guides, press:ICONS.press, growth:ICONS.growth, compat:ICONS.compat, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, providers:ICONS.lock, profile:ICONS.profile };
+  var labels = { home:'Home', shorts:'Shorts', upload:'Upload', subscriptions:'Subscriptions', studio:'Creator Studio', pro:'NexaStream Pro', premium:'Premium', revenue:'Revenue & Payouts', live:'Go Live', network:'NexaStream Network', blockchain:'Blockchain', nxst:'NXST Chain', wallet:'Wallet', crypto:'Crypto prices', explorer:'Explorer', security:'Security', mainnet:'Mainnet', developers:'Developers', marketplace:'Marketplace', ecosystem:'Ecosystem', creatorplan:'Creator Plan', oscenter:'OS Center', guides:'Guides', press:'Press & Media Kit', growth:'Growth Engine', compat:'Compatibility & Accessibility', notifications:'Notifications', channel:'My Channel', moderation:'Moderation', providers:'Login providers', profile:'Profile' };
+  var icons = { home:ICONS.home, shorts:ICONS.shorts, upload:ICONS.upload, subscriptions:ICONS.subs, studio:ICONS.studio, pro:ICONS.pro, premium:ICONS.pro, revenue:ICONS.revenue, live:ICONS.live, network:ICONS.network, blockchain:ICONS.chain, nxst:ICONS.chain, wallet:ICONS.wallet, crypto:ICONS.wallet, explorer:ICONS.explorer, security:ICONS.lock, mainnet:ICONS.mainnet, developers:ICONS.developers, marketplace:ICONS.marketplace, ecosystem:ICONS.ecosystem, creatorplan:ICONS.creatorplan, oscenter:ICONS.oscenter, guides:ICONS.guides, press:ICONS.press, growth:ICONS.growth, compat:ICONS.compat, notifications:ICONS.bell, channel:ICONS.channel, moderation:ICONS.shield, providers:ICONS.lock, profile:ICONS.profile };
   sidebarBtns.forEach(function(b){
     var k = b.getAttribute('data-nav');
     b.innerHTML = (icons[k]||'') + '<span>' + (labels[k]||'') + '</span>' + (k==='moderation' && openReportsCount() ? '<span class="badge">'+openReportsCount()+'</span>' : '');
@@ -1015,7 +1065,7 @@ function go(view, arg){
   if (view === 'watch') currentWatchId = arg;
   if (view === 'channelpage') currentChannelId = arg;
   document.querySelectorAll('.view').forEach(function(s){ s.classList.remove('active'); });
-  var map = { home:'view-home', shorts:'view-shorts', watch:'view-watch', channelpage:'view-channelpage', subscriptions:'view-subscriptions', channel:'view-channel', upload:'view-upload', profile:'view-profile', moderation:'view-moderation', providers:'view-providers', studio:'view-studio', pro:'view-pro', premium:'view-premium', payouts:'view-payouts', notifications:'view-notifications', live:'view-live', network:'view-network', blockchain:'view-blockchain', wallet:'view-wallet', crypto:'view-crypto', explorer:'view-explorer', security:'view-security', mainnet:'view-mainnet', developers:'view-developers', marketplace:'view-marketplace', ecosystem:'view-ecosystem', creatorplan:'view-creatorplan', oscenter:'view-oscenter', guides:'view-guides', press:'view-press', growth:'view-growth' };
+  var map = { home:'view-home', shorts:'view-shorts', watch:'view-watch', channelpage:'view-channelpage', subscriptions:'view-subscriptions', channel:'view-channel', upload:'view-upload', profile:'view-profile', moderation:'view-moderation', providers:'view-providers', studio:'view-studio', pro:'view-pro', premium:'view-premium', payouts:'view-payouts', notifications:'view-notifications', live:'view-live', network:'view-network', blockchain:'view-blockchain', nxst:'view-nxst', wallet:'view-wallet', crypto:'view-crypto', explorer:'view-explorer', security:'view-security', mainnet:'view-mainnet', developers:'view-developers', marketplace:'view-marketplace', ecosystem:'view-ecosystem', creatorplan:'view-creatorplan', oscenter:'view-oscenter', guides:'view-guides', press:'view-press', growth:'view-growth' };
   $(map[view]).classList.add('active');
   pauseAllVideos();
   renderChrome();
@@ -7081,5 +7131,10 @@ var _rvLangSel = $('langSelect');
 if (_rvLangSel) _rvLangSel.addEventListener('change', function(){ setTimeout(function(){ if (currentView === 'revenue') renderRevenue(); }, 80); });
 </script>
 
+<script>
+/* NXST Chain deep link: #nxst opens the NexaStream Chain section */
+(function(){ function nxstRoute(){ if (location.hash === '#nxst' && typeof go === 'function') go('nxst'); }
+window.addEventListener('hashchange', nxstRoute); nxstRoute(); })();
+</script>
 </body>
 </html>
