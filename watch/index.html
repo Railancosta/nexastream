@@ -1007,6 +1007,21 @@ function fetchBackend(){
     backendState = okAny ? 'ok' : 'error';
     var _vp = new URLSearchParams(location.search).get('v');
     if (_vp && currentView === 'home' && findVideo(_vp)) { go('watch', _vp); return; }
+    if (_vp && currentView === 'home' && _vp.indexOf('bk_') === 0) {
+      fetch(BACKEND + '/v1/videos/' + encodeURIComponent(_vp.slice(3)))
+        .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function(j){
+          var item = j && (j.video || j);
+          if (item && item.videoUrl) {
+            var view = backendView(item, item.kind === 'short' ? 'short' : 'long');
+            if (view.id === _vp && !findVideo(_vp)) { if (view.isShort) backendShorts.push(view); else backendVideos.push(view); }
+            if (currentView === 'home' && findVideo(_vp)) { go('watch', _vp); return; }
+          }
+          if (currentView === 'home') renderHome();
+        })
+        .catch(function(){ if (currentView === 'home') renderHome(); });
+      return;
+    }
     if (currentView === 'home') renderHome();
     if (currentView === 'shorts') renderShorts();
     if (currentView === 'subscriptions') renderSubs();
