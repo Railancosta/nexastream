@@ -627,6 +627,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
           <li><b>Revenue split:</b> the 50/50 creator/owner split is migrating from the never-deployed Ethereum RevenueSplitter contract to a native NexaStream Chain module (built and tested; activates at NXST mainnet — not live yet).</li>
         </ul>
       </div>
+      <div class="panel app-update" id="desktopApp" style="margin-bottom:22px">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">NexaStream Desktop app — Linux &amp; Windows</h2><span class="pro-badge">NEW · DESKTOP</span></div>
+        <p style="margin-top:12px;color:var(--muted);font-size:14.5px;line-height:1.65">Get the free NexaStream desktop app for <b>Linux</b> and <b>Windows</b>: the full live <b>https://nexastream.org/</b> — feed, Shorts, uploads, Creator Studio, wallet and Premium — in a desktop window, always up to date. Like the Android app, it is an Electron shell that loads the live website, not a native rewrite, so it never falls behind the site.</p>
+        <div class="share-row">
+          <a class="btn small primary" href="https://github.com/Railancosta/nexastream/releases/download/desktop-v1.0/NexaStream-Desktop-Linux.AppImage" style="text-decoration:none">Download for Linux (AppImage)</a>
+          <a class="btn small primary" href="https://github.com/Railancosta/nexastream/releases/download/desktop-v1.0/NexaStream-Desktop-Windows.zip" style="text-decoration:none">Download for Windows (ZIP)</a>
+          <a class="btn small" href="https://github.com/Railancosta/nexastream/releases/tag/desktop-v1.0" target="_blank" rel="noopener" style="text-decoration:none">Release notes &amp; checksums</a>
+        </div>
+        <h3>App details</h3>
+        <ul>
+          <li><b>Linux:</b> NexaStream-Desktop-Linux.AppImage · 108,162,867 bytes (about 103 MB) · make it executable (<b>chmod +x</b>) and run it. Smoke-tested: loads the real site.</li>
+          <li><b>Windows:</b> NexaStream-Desktop-Windows.zip · 115,276,606 bytes (about 110 MB) · unzip and run <b>NexaStream.exe</b>. Not yet tested on a real Windows machine.</li>
+          <li><b>Unsigned builds:</b> there is no paid code-signing certificate yet, so Windows SmartScreen will warn on first run — choose <b>More info &gt; Run anyway</b> only if you downloaded it from this official page or the official GitHub release.</li>
+          <li><b>macOS:</b> no build yet — it requires a Mac, an Apple Developer account, signing and notarization.</li>
+        </ul>
+        <div class="hash-box">SHA-256 Linux: a6656bdf8736c1d80bee9a55c1fdc6d3df4759340c349a263a399a606feda019<br>SHA-256 Windows: 19689d9afd11c45c9947041dfb6bf711d14d5694d669671b29f59b8cb9c5487c</div>
+      </div>
       <div id="homeContent"></div>
     </section>
 
@@ -5074,34 +5091,34 @@ function osLicLabel(l){ return l==='oss' ? ost('licOss') : l==='free' ? ost('lic
 
 /* ---------- Apple section — verified facts, researched Dec 7–8, 2026 from Apple's security releases ---------- */
 var OS_APPLE = [
- { id:'ios', name:'iOS', dev:'Apple', cats:['apple','mobile'], devices:['Smartphone'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-08', latest:'27.2.1', released:'Nov 9, 2026', url:'https://www.apple.com/ios/', dl:'https://support.apple.com/en-us/HT204204', kind:'Operating system', featured:true,
-   compat:'iPhone 11, iPhone SE (2nd generation) and newer. Older branch still patched the same day: iOS 26.7.3. Note: iOS 27.3 was at release-candidate stage on Dec 7, 2026 — it is not a public release.',
+ { id:'ios', name:'iOS', dev:'Apple', cats:['apple','mobile'], devices:['Smartphone'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-14', latest:'27.3', released:'Dec 14, 2026', url:'https://www.apple.com/ios/', dl:'https://support.apple.com/en-us/HT204204', kind:'Operating system', featured:true,
+   compat:'iPhone 11, iPhone SE (2nd generation) and newer. Older branch still patched the same day: iOS 26.7.3. iOS 27.3 (build 24C69) was released publicly on Dec 14, 2026, with a redesigned Health app and expanded Siri AI.',
    install:'On the iPhone: Settings > General > Software Update. Recovery or restore: Finder on a Mac, or the Apple Devices app on Windows.',
-   note:'Apple signing: after you install an iOS update you cannot downgrade to the previous version. No IPSW or firmware files are offered here — updates come only from Apple.' },
- { id:'ipados', name:'iPadOS', dev:'Apple', cats:['apple','mobile'], devices:['Tablet'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-08', latest:'27.2.1', released:'Nov 9, 2026', url:'https://www.apple.com/ipados/', dl:'https://support.apple.com/en-us/HT204204', kind:'Operating system', featured:false,
+   note:'Build 24C69, released publicly Dec 14, 2026. Apple signing: after you install an iOS update you cannot downgrade to the previous version. No IPSW or firmware files are offered here — updates come only from Apple.' },
+ { id:'ipados', name:'iPadOS', dev:'Apple', cats:['apple','mobile'], devices:['Tablet'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-14', latest:'27.3', released:'Dec 14, 2026', url:'https://www.apple.com/ipados/', dl:'https://support.apple.com/en-us/HT204204', kind:'Operating system', featured:false,
    compat:'iPad mini (6th generation / A17 Pro), iPad (10th generation / A16), iPad Air (4th and 5th generation, M2, M3, M4), iPad Pro 11-inch (2nd generation and later), iPad Pro 12.9-inch (4th generation and later), and iPad (9th generation). Older branch still patched the same day: iPadOS 26.7.3.',
    install:'On the iPad: Settings > General > Software Update. Recovery or restore: Finder on a Mac, or the Apple Devices app on Windows.',
-   note:'Apple signing: after you install an iPadOS update you cannot downgrade to the previous version. No IPSW or firmware files are offered here.' },
- { id:'macos', name:'macOS 27 “Golden Gate”', dev:'Apple', cats:['apple','desktop'], devices:['Desktop','Laptop'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-08', latest:'27.2.1', released:'Nov 9, 2026', url:'https://www.apple.com/macos/', dl:'https://support.apple.com/en-us/HT201541', kind:'Operating system', featured:true,
-   compat:'macOS 27 requires a Mac with Apple silicon. Intel Macs staying on Tahoe receive macOS Tahoe 26.7.3; macOS Sequoia 15.8.3 was also released on Nov 9, 2026 for its branch.',
+   note:'Build 24C69, released publicly Dec 14, 2026. Apple signing: after you install an iPadOS update you cannot downgrade to the previous version. No IPSW or firmware files are offered here.' },
+ { id:'macos', name:'macOS 27 “Golden Gate”', dev:'Apple', cats:['apple','desktop'], devices:['Desktop','Laptop'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-14', latest:'27.3', released:'Dec 14, 2026', url:'https://www.apple.com/macos/', dl:'https://support.apple.com/en-us/HT201541', kind:'Operating system', featured:true,
+   compat:'macOS 27 requires a Mac with Apple silicon. Intel Macs staying on Tahoe receive macOS Tahoe 26.7.3; macOS Golden Gate 27.3 (build 26C62) was released publicly on Dec 14, 2026, including vertical tabs in Safari.',
    install:'On the Mac: System Settings > General > Software Update. Recovery uses macOS Recovery or a Finder restore, per Apple Support.',
-   note:'NexaStream never redistributes macOS installers — macOS is obtained only from Apple through Software Update or the App Store, per Apple\u2019s licensing.' },
- { id:'watchos', name:'watchOS', dev:'Apple', cats:['apple'], devices:['Wearable'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-08', latest:'27.2.1', released:'Nov 9, 2026', url:'https://www.apple.com/watchos/', dl:'https://support.apple.com/watch', kind:'Operating system', featured:false,
+   note:'Build 26C62, released publicly Dec 14, 2026. NexaStream never redistributes macOS installers — macOS is obtained only from Apple through Software Update or the App Store, per Apple\u2019s licensing.' },
+ { id:'watchos', name:'watchOS', dev:'Apple', cats:['apple'], devices:['Wearable'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-14', latest:'27.3', released:'Dec 14, 2026', url:'https://www.apple.com/watchos/', dl:'https://support.apple.com/watch', kind:'Operating system', featured:false,
    compat:'Apple Watch models supported by watchOS 27 — check the official Apple page for your model.',
    install:'Watch app on the paired iPhone, or Settings > General > Software Update on the Apple Watch itself.',
-   note:'Apple signing: after you install a watchOS update you cannot downgrade to the previous version.' },
- { id:'tvos', name:'tvOS', dev:'Apple', cats:['apple'], devices:['TV'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-08', latest:'27.2.1', released:'Nov 9, 2026', url:'https://www.apple.com/tv/', dl:'https://support.apple.com/appletv', kind:'Operating system', featured:false,
+   note:'Build 24S310, released publicly Dec 14, 2026. Apple signing: after you install a watchOS update you cannot downgrade to the previous version.' },
+ { id:'tvos', name:'tvOS', dev:'Apple', cats:['apple'], devices:['TV'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-14', latest:'27.3', released:'Dec 14, 2026', url:'https://www.apple.com/tv/', dl:'https://support.apple.com/appletv', kind:'Operating system', featured:false,
    compat:'Apple TV models supported by tvOS 27 — check the official Apple page for your model.',
    install:'On Apple TV: Settings > System > Software Updates > Update Software.',
-   note:'Apple signing: after you install a tvOS update you cannot downgrade to the previous version.' },
- { id:'visionos', name:'visionOS', dev:'Apple', cats:['apple'], devices:['Wearable'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-08', latest:'27.2.1', released:'Nov 9, 2026', url:'https://www.apple.com/apple-vision-pro/', dl:'https://support.apple.com/apple-vision-pro', kind:'Operating system', featured:false,
+   note:'Build 24K312, released publicly Dec 14, 2026. Apple signing: after you install a tvOS update you cannot downgrade to the previous version.' },
+ { id:'visionos', name:'visionOS', dev:'Apple', cats:['apple'], devices:['Wearable'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-14', latest:'27.3', released:'Dec 14, 2026', url:'https://www.apple.com/apple-vision-pro/', dl:'https://support.apple.com/apple-vision-pro', kind:'Operating system', featured:false,
    compat:'Apple Vision Pro.',
    install:'On Apple Vision Pro: Settings > General > Software Update.',
-   note:'Apple signing: after you install a visionOS update you cannot downgrade to the previous version.' },
- { id:'homepod', name:'HomePod software (audioOS)', dev:'Apple', cats:['apple'], devices:['Smart speaker'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-08', latest:'27.2.1', released:'Nov 18, 2026', url:'https://www.apple.com/homepod/', dl:'https://support.apple.com/homepod', kind:'Operating system', featured:false,
+   note:'Build 24N311, released publicly Dec 14, 2026. Apple signing: after you install a visionOS update you cannot downgrade to the previous version.' },
+ { id:'homepod', name:'HomePod software (audioOS)', dev:'Apple', cats:['apple'], devices:['Smart speaker'], lic:'commercial', arch:['ARM64'], status:'active', vstatus:'verified', verDate:'2026-12-14', latest:'27.3', released:'Dec 14, 2026', url:'https://www.apple.com/homepod/', dl:'https://support.apple.com/homepod', kind:'Operating system', featured:false,
    compat:'HomePod and HomePod mini.',
    install:'Home app on iPhone, iPad or Mac: Home Settings > Software Update.',
-   note:'HomePod software is based on tvOS (often called audioOS) and updates only through Apple\u2019s Home app.' }
+   note:'Build 24K312, released publicly Dec 14, 2026. HomePod software is based on tvOS (often called audioOS) and updates only through Apple\u2019s Home app.' }
 ];
 /* ---------- Core catalog rows: [id, name, developer, categories, devices, license, architectures, status, official site, official download page, classification, note, extra] ---------- */
 function _ose(a){ var o = { id:a[0], name:a[1], dev:a[2], cats:a[3].split(','), devices:a[4].split(','), lic:a[5], arch:a[6].split(','), status:a[7], url:a[8], dl:a[9]||a[8], kind:a[10]||'Operating system', note:a[11]||'', vstatus:'unverified', verDate:null, latest:null, released:null, featured:false }; if (a[12]) { for (var k in a[12]) o[k] = a[12][k]; } if (o.status === 'discontinued') o.vstatus = 'discontinued'; return o; }
