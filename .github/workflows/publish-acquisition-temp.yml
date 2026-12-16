@@ -1,0 +1,30 @@
+name: publish-acquisition-temp
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decompress verify and copy
+        run: |
+          set -euo pipefail
+          gzip -dc .tmp-publish/index.html.gz > /tmp/index.html
+          echo "be5262fda15860ecc007eac7a6c55e33613040469a9ca1f5b1db937fe236d441  /tmp/index.html" | sha256sum -c -
+          test "$(stat -c%s /tmp/index.html)" = "806947"
+          cp /tmp/index.html index.html
+          mkdir -p watch
+          cp /tmp/index.html watch/index.html
+          sha256sum index.html watch/index.html
+          wc -c index.html watch/index.html
+          cmp index.html watch/index.html
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html watch/index.html
+          git diff --cached --stat
+          git commit -m 'Publish acquisition notice to nexastream.org'
+          git push
