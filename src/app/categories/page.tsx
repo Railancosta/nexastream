@@ -19,18 +19,7 @@ const FALLBACK_CATS: Cat[] = [
   { name: 'web3', count: 0, label: 'Web3', icon: '🔗' },
 ]
 
-const DEMO_VIDEOS: Video[] = [
-  { id: 'v1', title: 'Bitcoin ETF: O que muda em 2026', channel_name: 'CryptoCreator', views: 45230, likes: 3200, duration: 720, is_short: 0, category: 'crypto', created_at: '2026-08-20' },
-  { id: 'v2', title: 'iPhone 18 Pro Review', channel_name: 'TechReviewer', views: 32100, likes: 2100, duration: 540, is_short: 0, category: 'tech', created_at: '2026-08-19' },
-  { id: 'v3', title: 'Next.js 16 + Cloudflare Workers', channel_name: 'CodeMaster', views: 28500, likes: 4500, duration: 1200, is_short: 0, category: 'code', created_at: '2026-08-18' },
-  { id: 'v4', title: 'Earn 20% APY com DeFi', channel_name: 'DeFiEducator', views: 19800, likes: 1800, duration: 480, is_short: 0, category: 'finance', created_at: '2026-08-17' },
-  { id: 'v5', title: 'WebTorrent P2P para Iniciantes', channel_name: 'P2PBuilder', views: 15600, likes: 2400, duration: 360, is_short: 0, category: 'tech', created_at: '2026-08-16' },
-  { id: 'v6', title: 'Solana vs Ethereum 2026', channel_name: 'CryptoCreator', views: 52000, likes: 4100, duration: 600, is_short: 0, category: 'crypto', created_at: '2026-08-15' },
-  { id: 'v7', title: 'Rust para Backend', channel_name: 'CodeMaster', views: 21000, likes: 3600, duration: 900, is_short: 0, category: 'code', created_at: '2026-08-14' },
-  { id: 'v8', title: 'MacBook Pro M5 Unboxing', channel_name: 'TechReviewer', views: 67000, likes: 5200, duration: 300, is_short: 1, category: 'tech', created_at: '2026-08-13' },
-  { id: 'v9', title: 'Tokenização de Ativos Reais', channel_name: 'DeFiEducator', views: 13400, likes: 1100, duration: 420, is_short: 0, category: 'finance', created_at: '2026-08-12' },
-  { id: 'v10', title: 'NexaStream: Como Funciona', channel_name: 'P2PBuilder', views: 8900, likes: 1500, duration: 240, is_short: 1, category: 'tech', created_at: '2026-08-11' },
-]
+// No demo/mock videos: on API failure the list stays empty.
 
 export default function CategoriesPage() {
   const { lang, t } = useI18n()
@@ -50,7 +39,7 @@ export default function CategoriesPage() {
       setAll(v.videos || [])
     } catch {
       setCats(FALLBACK_CATS)
-      setAll(DEMO_VIDEOS)
+      setAll([])
     } finally {
       setLoading(false)
     }

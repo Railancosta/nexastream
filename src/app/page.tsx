@@ -111,18 +111,7 @@ export default function Home() {
     { key: 'videos', label: t('videos') },
   ]
 
-  const DEMO_VIDEOS: Video[] = [
-    { id: 'v1', title: 'Bitcoin ETF: O que muda em 2026', description: 'Análise completa dos ETFs', channel_name: 'CryptoCreator', views: 45230, likes: 3200, duration: 720, is_short: 0, created_at: '2026-08-20', category: 'crypto' },
-    { id: 'v2', title: 'iPhone 18 Pro Review', description: 'Review completo', channel_name: 'TechReviewer', views: 32100, likes: 2100, duration: 540, is_short: 0, created_at: '2026-08-19', category: 'tech' },
-    { id: 'v3', title: 'Next.js 16 + Cloudflare Workers', description: 'Deploy fullstack', channel_name: 'CodeMaster', views: 28500, likes: 4500, duration: 1200, is_short: 0, created_at: '2026-08-18', category: 'code' },
-    { id: 'v4', title: 'Earn 20% APY com DeFi', description: 'Yield farming seguro', channel_name: 'DeFiEducator', views: 19800, likes: 1800, duration: 480, is_short: 0, created_at: '2026-08-17', category: 'finance' },
-    { id: 'v5', title: 'WebTorrent P2P para Iniciantes', description: 'Rede descentralizada', channel_name: 'P2PBuilder', views: 15600, likes: 2400, duration: 360, is_short: 0, created_at: '2026-08-16', category: 'tech' },
-    { id: 'v6', title: 'Solana vs Ethereum 2026', description: 'Comparativo L1s', channel_name: 'CryptoCreator', views: 52000, likes: 4100, duration: 600, is_short: 0, created_at: '2026-08-15', category: 'crypto' },
-    { id: 'v7', title: 'Rust para Backend', description: 'Guia definitivo', channel_name: 'CodeMaster', views: 21000, likes: 3600, duration: 900, is_short: 0, created_at: '2026-08-14', category: 'code' },
-    { id: 'v8', title: 'MacBook Pro M5 Unboxing', description: 'Primeiras impressões', channel_name: 'TechReviewer', views: 67000, likes: 5200, duration: 300, is_short: 1, created_at: '2026-08-13', category: 'tech' },
-    { id: 'v9', title: 'Tokenização de Ativos Reais', description: 'RWAs em finanças', channel_name: 'DeFiEducator', views: 13400, likes: 1100, duration: 420, is_short: 0, created_at: '2026-08-12', category: 'finance' },
-    { id: 'v10', title: 'NexaStream: Como Funciona', description: 'Visão geral', channel_name: 'P2PBuilder', views: 8900, likes: 1500, duration: 240, is_short: 1, created_at: '2026-08-11', category: 'tech' },
-  ]
+  // No demo/mock videos: on API failure show the real error state.
 
   const load = useCallback(async (tb: string, lg: string, ct: string) => {
     setLoading(true); setError(false)
@@ -151,11 +140,8 @@ export default function Home() {
       setShorts(ss); setVideos(vs)
       setAlgo(d.algorithm || '')
     } catch {
-      let list = DEMO_VIDEOS
-      if (ct) list = DEMO_VIDEOS.filter((v) => v.category === ct)
-      if (!list.length) list = DEMO_VIDEOS
-      setShorts(list.filter(v => v.is_short)); setVideos(list.filter(v => !v.is_short))
-      setError(false)
+      setShorts([]); setVideos([])
+      setError(true)
     } finally {
       setLoading(false)
     }
