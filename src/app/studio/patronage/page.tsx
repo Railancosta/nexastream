@@ -86,6 +86,7 @@ export default function PatronagePage() {
   }, [user]);
 
   async function loadData() {
+    if (!user) return;
     try {
       setLoading(true);
       
@@ -214,6 +215,7 @@ export default function PatronagePage() {
   }
 
   async function handleDeleteTier(tierId: string) {
+    if (!user) return;
     if (!confirm('Are you sure you want to delete this tier? This cannot be undone.')) return;
 
     try {
