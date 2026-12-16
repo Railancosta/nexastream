@@ -1,0 +1,34 @@
+name: temp-replace-index
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Replace index.html from temp-new and copy to watch/index.html
+        run: |
+          set -euo pipefail
+          test -f temp-new/index.html.gz
+          gzip -dc temp-new/index.html.gz > index.html.new
+          size=$(stat -c%s index.html.new)
+          echo "Uncompressed size: $size"
+          test "$size" = "803252"
+          mv index.html.new index.html
+          mkdir -p watch
+          cp index.html watch/index.html
+          cmp index.html watch/index.html
+          rm -rf temp-new
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- index.html watch/index.html temp-new
+          git status --short
+          git commit -m "Publish NexaStream Desktop panel + OS Center Apple 27.3"
+          git push origin HEAD:main
