@@ -4,7 +4,8 @@ compatibility_date = "2024-01-01"
 
 [vars]
 FRONTEND_URL = "https://nexastream.org"
-JWT_SECRET = "nexastream-jwt-secret-2026-production-change-me"
+# JWT_SECRET must NEVER be committed. Set it with: wrangler secret put JWT_SECRET
+# (the previous committed value is compromised and must be rotated)
 
 [[d1_databases]]
 binding = "DB"

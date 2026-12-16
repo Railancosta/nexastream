@@ -1,0 +1,15 @@
+title = "NexaStream gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures and variable names, not real credentials"
+paths = [
+  '''services/auth/test\.js''',
+  '''scripts/wallet-test\.mjs''',
+]
+regexes = [
+  '''r2_key''',
+  '''thumbnail_r2_key''',
+]
