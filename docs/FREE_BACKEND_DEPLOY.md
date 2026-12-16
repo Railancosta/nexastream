@@ -98,12 +98,13 @@ wrangler d1 execute nexastream-db --remote --file=./seed.sql
 ```bash
 cd workers/api
 
-# Gerar secret aleatório
-JWT_SECRET=$(openssl rand -hex 32)
+# Gerar e gravar o JWT secret como secret criptografado do Worker.
+# NUNCA coloque o valor no wrangler.toml nem em qualquer arquivo do git
+# (um valor commitado antes está comprometido e deve ser rotacionado).
+openssl rand -hex 32 | wrangler secret put JWT_SECRET
 
-# Atualizar wrangler.toml com:
+# Atualizar wrangler.toml apenas com config NÃO-secreta:
 # - database_id do D1
-# - JWT_SECRET
 
 # Deploy
 wrangler deploy
@@ -127,7 +128,7 @@ No Dashboard → Workers → nexastream-api → Settings → Variables:
 
 | Variável | Valor |
 |----------|-------|
-| `JWT_SECRET` | *(seu secret)* |
+| `JWT_SECRET` | *(secret criptografado — definir com `wrangler secret put JWT_SECRET`, nunca como variável em texto puro)* |
 | `DB` | *(binding do D1)* |
 | `R2` | *(binding do R2)* |
 

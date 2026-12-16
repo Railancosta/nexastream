@@ -1,0 +1,18 @@
+{
+  "name": "NexaStream",
+  "short_name": "NexaStream",
+  "description": "NexaStream — global Web3 video platform. Creators keep 50/50 in crypto.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#030712",
+  "theme_color": "#6366f1",
+  "icons": [
+    {
+      "src": "/public/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

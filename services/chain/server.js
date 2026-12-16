@@ -84,9 +84,36 @@ function json(res, code, obj) {
   res.writeHead(code, {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Service-Token',
+    'Cache-Control': 'private, no-store',
   });
   res.end(JSON.stringify(obj));
+}
+
+
+// SECURITY (audit batch 1, 2026-12-16): money-moving endpoints in this
+// service had NO authentication at all — anyone who could reach the port
+// could mint balances and request payouts. Fail-closed guard: callers must
+// send header `x-service-token` matching env SERVICE_TOKEN; if the env var
+// is unset the endpoint answers 503 and moves nothing. This is a stopgap,
+// NOT full identity auth (per-user JWT + ownership checks are audit batch 2).
+function serviceAuthorized(req) {
+  const expected = process.env.SERVICE_TOKEN || '';
+  if (!expected) return false;
+  const got = Buffer.from(String(req.headers['x-service-token'] || ''));
+  const want = Buffer.from(expected);
+  return got.length === want.length && crypto.timingSafeEqual(got, want);
+}
+function requireServiceToken(req, res) {
+  if (!process.env.SERVICE_TOKEN) {
+    json(res, 503, { error: 'SERVICE_TOKEN nao configurado; endpoint financeiro desativado' });
+    return false;
+  }
+  if (!serviceAuthorized(req)) {
+    json(res, 401, { error: 'x-service-token invalido ou ausente' });
+    return false;
+  }
+  return true;
 }
 
 function readBody(req) {
@@ -117,7 +144,7 @@ function makeTx(from, to, amount, priv, nonce) {
 
 function submitTx(body) {
   const { from, to, amount, privateKey } = body;
-  if (!from || !to || !amount || amount <= 0) return { error: 'campos invalidos' };
+  if (!from || !to || typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) return { error: 'campos invalidos' };
   if (from === to) return { error: 'from e to sao iguais' };
 
   const w = db.prepare('SELECT * FROM wallets WHERE address=?').get(from);
@@ -210,13 +237,18 @@ function mine(miner) {
   }
 
   const totalFees = fees.reduce((a, b) => a + b, 0);
+  let paidReward = 0;
 
   // Block reward from treasury
   const tr = db.prepare('SELECT * FROM wallets WHERE address=?').get(TREASURY_ADDR);
   if (tr) {
-    const rw = makeTx(TREASURY_ADDR, miner, reward, tr.privkey, 1000000 + last.idx);
-    db.prepare('UPDATE balances SET amount=amount-? WHERE address=?').run(reward, TREASURY_ADDR);
-    db.prepare('UPDATE balances SET amount=amount+? WHERE address=?').run(reward + totalFees, miner);
+    // SECURITY (audit B-C2): reward is only paid if the treasury actually
+    // holds it — conditional debit, never a negative treasury / minted supply.
+    const debit = db.prepare('UPDATE balances SET amount=amount-? WHERE address=? AND amount>=?')
+      .run(reward, TREASURY_ADDR, reward);
+    paidReward = Number(debit.changes) === 1 ? reward : 0;
+    const rw = makeTx(TREASURY_ADDR, miner, paidReward, tr.privkey, 1000000 + last.idx);
+    db.prepare('UPDATE balances SET amount=amount+? WHERE address=?').run(paidReward + totalFees, miner);
     db.prepare('INSERT OR IGNORE INTO usedtx VALUES (?)').run(rw.id);
     txs.push({ ...JSON.parse(rw.payload), sig: rw.sig, type: 'reward', fees: totalFees });
   }
@@ -235,22 +267,37 @@ function mine(miner) {
 
   return {
     block: base.idx, hash, txs: txs.length, nonce, difficulty,
-    reward, fees: Math.round(totalFees * 1e8) / 1e8, rewardWithFees: Math.round((reward + totalFees) * 1e8) / 1e8
+    reward: paidReward, fees: Math.round(totalFees * 1e8) / 1e8, rewardWithFees: Math.round((paidReward + totalFees) * 1e8) / 1e8
   };
 }
 
 // --- Staking ---
 function stake(address, amount, privkey, delegator, until) {
+  // SECURITY (audit B-C2): negative amount used to MINT balance
+  // (amount = amount - (-x)) and then crash the process on the stakes insert.
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+    return { error: 'amount deve ser um numero finito maior que zero' };
+  }
   const w = db.prepare('SELECT pubkey FROM wallets WHERE address=?').get(address);
   if (!w) return { error: 'carteira nao existe' };
   if (!verify(w.privkey || '', '', '')) { /* skip */ }
 
-  const bal = db.prepare('SELECT amount FROM balances WHERE address=?').get(address);
-  if (!bal || bal.amount < amount) return { error: 'saldo insuficiente para stake' };
-
-  db.prepare('UPDATE balances SET amount=amount-? WHERE address=?').run(amount, address);
-  db.prepare("INSERT OR REPLACE INTO stakes VALUES (?,?,?,?,?)")
-    .run(address, amount, delegator || address, until || Date.now() + 30 * 86400000, 0);
+  // Atomic conditional debit + stake record in one transaction.
+  db.exec('BEGIN');
+  try {
+    const debit = db.prepare('UPDATE balances SET amount=amount-? WHERE address=? AND amount>=?')
+      .run(amount, address, amount);
+    if (Number(debit.changes) !== 1) {
+      db.exec('ROLLBACK');
+      return { error: 'saldo insuficiente para stake' };
+    }
+    db.prepare("INSERT OR REPLACE INTO stakes VALUES (?,?,?,?)")
+      .run(address, amount, delegator || address, until || Date.now() + 30 * 86400000);
+    db.exec('COMMIT');
+  } catch (e) {
+    try { db.exec('ROLLBACK'); } catch {}
+    throw e;
+  }
 
   return { staked: amount, address, until: until || Date.now() + 30 * 86400000 };
 }
@@ -302,16 +349,29 @@ function verifyChain() {
 
 // --- API Routes ---
 const server = http.createServer(async (req, res) => {
+  try {
   const p = new URL(req.url, 'http://localhost').pathname;
   if (req.method === 'OPTIONS') return json(res, 204, {});
-  const body = req.method === 'POST' ? JSON.parse(await readBody(req) || '{}') : {};
+  let body = {};
+  if (req.method === 'POST') {
+    try { body = JSON.parse(await readBody(req) || '{}'); }
+    catch { return json(res, 400, { error: 'JSON invalido' }); }
+  }
+  // SECURITY (audit B-C2): faucet/mine/stake move treasury funds and had no
+  // auth at all. Fail-closed service-token guard (batch 2 = identity auth).
+  if (['/api/chain/faucet', '/api/chain/mine', '/api/chain/stake'].includes(p)
+      && !requireServiceToken(req, res)) return;
 
   // --- Wallet ---
   if (p === '/api/chain/wallet' && req.method === 'POST') return json(res, 200, newWallet());
 
   // --- Faucet (mainnet: limited, testnet: generous) ---
   if (p === '/api/chain/faucet' && req.method === 'POST') {
-    const amount = Math.min(body.amount || 100, 1000); // max 1000 NST per faucet call
+    const reqAmount = body.amount === undefined ? 100 : body.amount;
+    if (typeof reqAmount !== 'number' || !Number.isFinite(reqAmount) || reqAmount <= 0) {
+      return json(res, 400, { error: 'amount deve ser um numero finito maior que zero' });
+    }
+    const amount = Math.min(reqAmount, 1000); // max 1000 NST per faucet call
     const tr = db.prepare('SELECT * FROM wallets WHERE address=?').get(TREASURY_ADDR);
     return json(res, 200, submitTx({ from: TREASURY_ADDR, to: body.to, amount, privateKey: tr.privkey }));
   }
@@ -399,6 +459,9 @@ const server = http.createServer(async (req, res) => {
   }
 
   json(res, 404, { error: 'rota nao encontrada' });
+  } catch (e) {
+    try { json(res, 500, { error: 'erro interno' }); } catch {}
+  }
 });
 
 server.listen(process.env.PORT || 3008, () => {

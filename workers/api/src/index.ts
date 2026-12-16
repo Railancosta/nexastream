@@ -26,6 +26,9 @@ export interface Env {
 }
 
 // ──────── UTILS ────────────────────────────────────────────────────────────────
+// SECURITY (audit NXSEC-010): responses are private/no-store by default —
+// auth tokens, balances and per-user state must never sit in a shared cache.
+// Only explicitly public listings opt into shared caching via jsonPublic().
 function json(data: any, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -34,9 +37,15 @@ function json(data: any, status = 200) {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type,Authorization',
-      'Cache-Control': 'public, max-age=60, s-maxage=60',
+      'Cache-Control': 'private, no-store',
     },
   });
+}
+
+function jsonPublic(data: any, status = 200) {
+  const res = json(data, status);
+  res.headers.set('Cache-Control', 'public, max-age=60, s-maxage=60');
+  return res;
 }
 
 function cors() {
@@ -133,7 +142,8 @@ const VIDEO_MIME = new Set([
   'video/x-matroska', 'video/avi', 'video/x-msvideo', 'video/mpeg',
   'video/3gpp', 'video/x-ms-wmv', 'video/x-flv',
 ]);
-const IMAGE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const IMAGE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']);
+const MAX_THUMB_BYTES = 10 * 1024 * 1024; // 10 MiB thumbnail cap (audit NXSEC-003)
 
 function sanitizeKeyPart(name: string): string {
   return (name || 'file')
@@ -333,7 +343,7 @@ async function route(method: string, path: string, request: Request, env: Env): 
 
   // ──────── HEALTH ────────
   if (path === '/api/health') {
-    return json({ status: 'ok', service: 'nexastream-api', version: '3.0.0', timestamp: Date.now() });
+    return jsonPublic({ status: 'ok', service: 'nexastream-api', version: '3.0.0', timestamp: Date.now() });
   }
 
   return json({ error: 'Not found', path }, 404);
@@ -368,7 +378,7 @@ async function getCategories(env: Env): Promise<Response> {
     label: CATEGORY_META[r.category]?.label || r.category,
     icon: CATEGORY_META[r.category]?.icon || '🎬',
   }));
-  return json({ categories });
+  return jsonPublic({ categories });
 }
 
 // ──────── AUTH HANDLERS ───────────────────────────────────────────────────────
@@ -457,7 +467,7 @@ async function listVideos(request: Request, env: Env): Promise<Response> {
   const countStmt = params.length ? env.DB.prepare(countQuery).bind(...params) : env.DB.prepare(countQuery);
   const { total } = (await countStmt.first()) as any;
 
-  return json({ videos: results, total, page, limit });
+  return jsonPublic({ videos: results, total, page, limit });
 }
 
 async function getVideo(id: string, request: Request, env: Env): Promise<Response> {
@@ -494,7 +504,7 @@ async function relatedVideos(id: string, request: Request, env: Env): Promise<Re
   const url = new URL(request.url);
   const limit = Math.min(parseInt(url.searchParams.get('limit') || '10'), 20);
   const video = await env.DB.prepare('SELECT category FROM videos WHERE id = ?').bind(id).first() as any;
-  if (!video) return json({ videos: [] });
+  if (!video) return jsonPublic({ videos: [] });
 
   const { results } = await env.DB.prepare(
     'SELECT v.*, u.username as creator_name FROM videos v LEFT JOIN users u ON v.user_id = u.id WHERE v.id != ? AND v.category = ? ORDER BY (v.likes * 3 + v.views) DESC LIMIT ?'
@@ -508,10 +518,10 @@ async function relatedVideos(id: string, request: Request, env: Env): Promise<Re
     const { results: extra } = await env.DB.prepare(
       `SELECT v.*, u.username as creator_name FROM videos v LEFT JOIN users u ON v.user_id = u.id WHERE v.id != ? AND v.id NOT IN (${placeholders}) ORDER BY v.views DESC LIMIT ?`
     ).bind(id, ...ids, need).all();
-    return json({ videos: [...results, ...extra] });
+    return jsonPublic({ videos: [...results, ...extra] });
   }
 
-  return json({ videos: results });
+  return jsonPublic({ videos: results });
 }
 
 async function uploadVideo(request: Request, env: Env): Promise<Response> {
@@ -605,7 +615,7 @@ async function getFeed(request: Request, env: Env): Promise<Response> {
   const videos = results as any[];
   const shorts = videos.filter((v) => v.is_short === 1);
   const longs = videos.filter((v) => v.is_short === 0);
-  return json({ videos, shorts, videosList: longs, tab, algorithm: 'engagement' });
+  return jsonPublic({ videos, shorts, videosList: longs, tab, algorithm: 'engagement' });
 }
 
 // ──────── SEARCH ───────────────────────────────────────────────────────────────
@@ -642,7 +652,7 @@ async function search(request: Request, env: Env): Promise<Response> {
     ? await env.DB.prepare(query).bind(...params).all()
     : await env.DB.prepare(query).all();
 
-  return json({ videos: results, query: q });
+  return jsonPublic({ videos: results, query: q });
 }
 
 // ──────── WATCHLIST ────────────────────────────────────────────────────────────
@@ -730,10 +740,15 @@ async function withdraw(request: Request, env: Env): Promise<Response> {
   if (!payload) return json({ error: 'Autenticação necessária' }, 401);
 
   const { amount, currency, wallet_address, memo } = (await request.json()) as any;
-  if (!amount || !currency || !wallet_address) return json({ error: 'Campos obrigatórios: amount, currency, wallet_address' }, 400);
-
-  const user = await env.DB.prepare('SELECT nst_balance FROM users WHERE id = ?').bind(payload.sub).first() as any;
-  if ((user?.nst_balance || 0) < amount) return json({ error: 'Saldo insuficiente' }, 400);
+  if (!currency || !wallet_address) return json({ error: 'Campos obrigatórios: amount, currency, wallet_address' }, 400);
+  // SECURITY (audit NXSEC C3): a negative amount used to MINT balance
+  // (nst_balance - (-x)). Require a finite positive number, string fields.
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+    return json({ error: 'amount deve ser um número finito maior que zero' }, 400);
+  }
+  if (typeof currency !== 'string' || typeof wallet_address !== 'string') {
+    return json({ error: 'currency e wallet_address devem ser strings' }, 400);
+  }
 
   // Memo/Tag validation for exchanges (XRP, XLM, EOS, TON, ATOM)
   const MEMO_CURRENCIES = ['XRP', 'XLM', 'EOS', 'TON', 'ATOM', 'SEI', 'INJ'];
@@ -741,8 +756,12 @@ async function withdraw(request: Request, env: Env): Promise<Response> {
     return json({ error: `Moeda ${currency} requer Memo/Tag para exchange. Preencha o campo memo.` }, 400);
   }
 
-  // Deduct balance and create transaction
-  await env.DB.prepare('UPDATE users SET nst_balance = nst_balance - ? WHERE id = ?').bind(amount, payload.sub).run();
+  // Atomic conditional debit: the balance check and the deduction are one
+  // statement, so concurrent withdrawals cannot overdraw (audit NXSEC C3).
+  const debit = await env.DB.prepare(
+    'UPDATE users SET nst_balance = nst_balance - ? WHERE id = ? AND nst_balance >= ?'
+  ).bind(amount, payload.sub, amount).run();
+  if (!debit.meta || debit.meta.changes !== 1) return json({ error: 'Saldo insuficiente' }, 400);
   const txId = generateId();
   await env.DB.prepare('INSERT INTO transactions (id, user_id, type, amount, description, created_at) VALUES (?, ?, "withdrawal", ?, ?, datetime("now"))').bind(txId, payload.sub, -amount, `Saque ${amount} NST → ${currency} (${wallet_address})`).run();
 
@@ -810,13 +829,13 @@ async function getPeers(request: Request, env: Env): Promise<Response> {
   if (!videoId) return json({ error: 'video_id obrigatório' }, 400);
 
   const { results } = await env.DB.prepare('SELECT user_id, bytes_uploaded, last_seen FROM peers WHERE video_id = ? AND last_seen > datetime("now", "-5 minutes") ORDER BY bytes_uploaded DESC LIMIT 50').bind(videoId).all();
-  return json({ peers: results, count: results.length });
+  return jsonPublic({ peers: results, count: results.length });
 }
 
 // ──────── COMMENTS ─────────────────────────────────────────────────────────────
 async function getComments(videoId: string, env: Env): Promise<Response> {
   const { results } = await env.DB.prepare('SELECT c.*, u.username FROM comments c LEFT JOIN users u ON c.user_id = u.id WHERE c.video_id = ? ORDER BY c.created_at DESC LIMIT 50').bind(videoId).all();
-  return json({ comments: results });
+  return jsonPublic({ comments: results });
 }
 
 async function addComment(videoId: string, request: Request, env: Env): Promise<Response> {
@@ -874,7 +893,8 @@ async function presignUpload(request: Request, env: Env): Promise<Response> {
 
     // Thumbnail (optional) — same flow
     let thumbKey = '';
-    if (body.thumbnail_name && body.thumbnail_mime && IMAGE_MIME.has(String(body.thumbnail_mime).toLowerCase())) {
+    if (body.thumbnail_name && body.thumbnail_mime && IMAGE_MIME.has(String(body.thumbnail_mime).toLowerCase())
+        && Number(body.thumbnail_size || 0) <= MAX_THUMB_BYTES) {
       const tExt = String(body.thumbnail_mime).split('/')[1]?.split('+')[0] || 'jpg';
       thumbKey = `uploads/${payload.sub}/${stamp}-${sanitizeKeyPart(body.thumbnail_name || 'thumb')}.${tExt}`;
       result.thumbnail = { r2_key: thumbKey, size: Number(body.thumbnail_size || 0), mime_type: body.thumbnail_mime };
@@ -922,18 +942,34 @@ async function proxyUpload(request: Request, env: Env): Promise<Response> {
     if (!pending) return json({ error: 'Upload não encontrado' }, 404);
     if (pending.status === 'completed') return json({ error: 'Upload já concluído' }, 409);
 
-    const r2Key = part === 'thumb' ? (url.searchParams.get('r2_key') || '') : pending.r2_key;
-    if (!r2Key) return json({ error: 'r2_key é obrigatório' }, 400);
-
+    // SECURITY (audit NXSEC-003): the thumbnail key used to be fully
+    // client-chosen, letting any authenticated user overwrite ANY object in
+    // the bucket with arbitrary bytes/content-type (stored XSS/defacement).
+    // Thumbnails may only be written under the caller's own upload prefix,
+    // with an image content-type from the whitelist and a hard size cap.
+    let r2Key = pending.r2_key;
+    let contentType = pending.mime_type || 'video/mp4';
     const length = Number(request.headers.get('Content-Length') || 0);
     const maxSize = maxUploadBytes(env);
-    if (part === 'video' && pending.size > maxSize) {
-      return json({ error: `Arquivo excede o limite de ${Math.floor(maxSize / (1024 * 1024))} MB` }, 413);
+    if (part === 'thumb') {
+      r2Key = url.searchParams.get('r2_key') || '';
+      const ownPrefix = `uploads/${payload.sub}/`;
+      if (!r2Key.startsWith(ownPrefix) || r2Key.includes('..') || r2Key === pending.r2_key) {
+        return json({ error: 'r2_key de thumbnail inválido' }, 400);
+      }
+      contentType = (url.searchParams.get('mime') || 'image/jpeg').toLowerCase();
+      if (!IMAGE_MIME.has(contentType)) {
+        return json({ error: `Formato de thumbnail não suportado: ${contentType}` }, 415);
+      }
+      if (!length || length > MAX_THUMB_BYTES) {
+        return json({ error: 'Thumbnail excede o limite de 10 MB' }, 413);
+      }
+    } else {
+      if (!VIDEO_MIME.has(String(contentType).toLowerCase())) contentType = 'video/mp4';
+      if (pending.size > maxSize || length > maxSize) {
+        return json({ error: `Arquivo excede o limite de ${Math.floor(maxSize / (1024 * 1024))} MB` }, 413);
+      }
     }
-
-    const contentType = part === 'thumb'
-      ? (url.searchParams.get('mime') || 'image/jpeg')
-      : (pending.mime_type || 'video/mp4');
 
     await env.BUCKET.put(r2Key, request.body, {
       httpMetadata: { contentType },
@@ -978,7 +1014,10 @@ async function completeUpload(request: Request, env: Env): Promise<Response> {
       await completeMultipartUpload(cfg, pending.r2_key, String(body.upload_id_s3), parts);
     }
 
-    const thumbKey = String(body.thumbnail_r2_key || pending.thumb_r2_key || '');
+    // Only accept a thumbnail key under the caller's own upload prefix
+    // (audit NXSEC-003); anything else is dropped, never registered.
+    let thumbKey = String(body.thumbnail_r2_key || pending.thumb_r2_key || '');
+    if (thumbKey && (!thumbKey.startsWith(`uploads/${payload.sub}/`) || thumbKey.includes('..'))) thumbKey = '';
     const video = await registerUploadedVideo(env, {
       title: body.title || 'Sem título',
       description: body.description || '',
@@ -1100,6 +1139,11 @@ async function streamR2Object(key: string, request: Request, env: Env, kind: 'vi
 
     const contentType = object.httpMetadata?.contentType || (kind === 'image' ? 'image/jpeg' : 'video/mp4');
     headers.set('Content-Type', contentType);
+    // SECURITY (audit NXSEC-003): never let the browser sniff an uploaded
+    // object into HTML/JS; non-media types download instead of rendering.
+    headers.set('X-Content-Type-Options', 'nosniff');
+    const inlineOk = VIDEO_MIME.has(contentType.toLowerCase()) || IMAGE_MIME.has(contentType.toLowerCase());
+    headers.set('Content-Disposition', inlineOk ? 'inline' : 'attachment');
 
     if (object.range) {
       const range = object.range as R2Range;

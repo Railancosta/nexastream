@@ -58,9 +58,37 @@ function json(res, code, obj) {
   res.writeHead(code, {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Service-Token',
+    // Financial data must never sit in a shared cache (audit NXSEC-010).
+    'Cache-Control': 'private, no-store',
   });
   res.end(JSON.stringify(obj));
+}
+
+
+// SECURITY (audit batch 1, 2026-12-16): money-moving endpoints in this
+// service had NO authentication at all — anyone who could reach the port
+// could mint balances and request payouts. Fail-closed guard: callers must
+// send header `x-service-token` matching env SERVICE_TOKEN; if the env var
+// is unset the endpoint answers 503 and moves nothing. This is a stopgap,
+// NOT full identity auth (per-user JWT + ownership checks are audit batch 2).
+function serviceAuthorized(req) {
+  const expected = process.env.SERVICE_TOKEN || '';
+  if (!expected) return false;
+  const got = Buffer.from(String(req.headers['x-service-token'] || ''));
+  const want = Buffer.from(expected);
+  return got.length === want.length && crypto.timingSafeEqual(got, want);
+}
+function requireServiceToken(req, res) {
+  if (!process.env.SERVICE_TOKEN) {
+    json(res, 503, { error: 'SERVICE_TOKEN nao configurado; endpoint financeiro desativado' });
+    return false;
+  }
+  if (!serviceAuthorized(req)) {
+    json(res, 401, { error: 'x-service-token invalido ou ausente' });
+    return false;
+  }
+  return true;
 }
 
 function readBody(req) {
@@ -81,8 +109,8 @@ function log(action, target, note) {
 function ingestEvent(body) {
   const { eventType, videoId, creator, viewer, amountUsd, currency, source, metadata, fraudScore } = body;
 
-  if (!eventType || !creator || !(amountUsd > 0)) {
-    return { error: 'eventType, creator, amountUsd obrigatorios' };
+  if (!eventType || !creator || typeof amountUsd !== 'number' || !Number.isFinite(amountUsd) || amountUsd <= 0) {
+    return { error: 'eventType, creator e amountUsd (numero finito > 0) obrigatorios' };
   }
 
   const id = crypto.randomUUID();
@@ -98,7 +126,7 @@ function ingestEvent(body) {
 
   // Idempotency: check for duplicate event
   const existing = db.prepare('SELECT id FROM revenue_events WHERE video_id=? AND viewer=? AND event_type=? AND created_at > ?')
-    .get(videoId, viewer, eventType, Date.now() - 3600000); // 1h dedup window
+    .get(videoId || '', viewer || '', eventType, Date.now() - 3600000); // 1h dedup window
   if (existing) {
     return { id: existing.id, status: 'duplicate', reason: 'event already processed in last hour' };
   }
@@ -153,13 +181,8 @@ function processBatch() {
 function requestPayout(body) {
   const { creator, amountNst, destAddress, destNetwork, destAsset } = body;
 
-  if (!creator || !amountNst || amountNst <= 0 || !destAddress || !destNetwork) {
-    return { error: 'campos obrigatorios: creator, amountNst, destAddress, destNetwork' };
-  }
-
-  const balance = db.prepare('SELECT * FROM creator_balances WHERE creator=?').get(creator);
-  if (!balance || balance.usd_balance < amountNst) {
-    return { error: 'saldo insuficiente', available: balance ? balance.usd_balance : 0 };
+  if (!creator || typeof amountNst !== 'number' || !Number.isFinite(amountNst) || amountNst <= 0 || !destAddress || !destNetwork) {
+    return { error: 'campos obrigatorios: creator, amountNst (numero finito > 0), destAddress, destNetwork' };
   }
 
   // Daily limit check
@@ -180,13 +203,26 @@ function requestPayout(body) {
   const timelockUntil = amountNst >= HIGH_VALUE_THRESHOLD ? Date.now() + TIMELOCK_HOURS * 3600000 : null;
 
   const id = crypto.randomUUID();
-  db.prepare('INSERT INTO payouts VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-    .run(id, creator, amountNst, amountNst, destAddress, destNetwork, destAsset || destNetwork,
-      'pending', null, timelockUntil, Date.now());
-
-  // Deduct from balance
-  db.prepare('UPDATE creator_balances SET usd_balance = usd_balance - ?, updated_at = ? WHERE creator = ?')
-    .run(amountNst, Date.now(), creator);
+  // Atomic conditional debit + payout record in one transaction: concurrent
+  // payouts cannot overdraw, and a failed insert never eats the balance.
+  db.exec('BEGIN');
+  try {
+    const debit = db.prepare(
+      'UPDATE creator_balances SET usd_balance = usd_balance - ?, updated_at = ? WHERE creator = ? AND usd_balance >= ?'
+    ).run(amountNst, Date.now(), creator, amountNst);
+    if (Number(debit.changes) !== 1) {
+      db.exec('ROLLBACK');
+      const bal = db.prepare('SELECT usd_balance FROM creator_balances WHERE creator=?').get(creator);
+      return { error: 'saldo insuficiente', available: bal ? bal.usd_balance : 0 };
+    }
+    db.prepare('INSERT INTO payouts VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+      .run(id, creator, amountNst, amountNst, destAddress, destNetwork, destAsset || destNetwork,
+        'pending', null, timelockUntil, Date.now());
+    db.exec('COMMIT');
+  } catch (e) {
+    try { db.exec('ROLLBACK'); } catch {}
+    throw e;
+  }
 
   log('payout_request', id, `creator=${creator} amount=$${amountNst} dest=${destNetwork}:${destAddress.slice(0, 12)}...`);
 
@@ -200,6 +236,9 @@ function requestPayout(body) {
 
 // --- Address Validation ---
 function validateAddress(address, network) {
+  if (typeof address !== 'string' || typeof network !== 'string') {
+    return { valid: false, reason: 'address e network devem ser strings' };
+  }
   const patterns = {
     BTC: /^(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,62}$/,
     ETH: /^0x[0-9a-fA-F]{40}$/,
@@ -229,10 +268,19 @@ function validateAddress(address, network) {
 
 // --- API Routes ---
 const server = http.createServer(async (req, res) => {
+  try {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   if (req.method === 'OPTIONS') return json(res, 204, {});
-  const body = req.method === 'POST' ? JSON.parse(await readBody(req) || '{}') : {};
+  let body = {};
+  if (req.method === 'POST') {
+    try { body = JSON.parse(await readBody(req) || '{}'); }
+    catch { return json(res, 400, { error: 'JSON invalido' }); }
+  }
+  // All financial reads/writes require the service token (fail-closed).
+  // Public: /api/health, /api/ledger/networks, /api/ledger/validate-address.
+  const isPublic = p === '/api/health' || p === '/api/ledger/networks' || p === '/api/ledger/validate-address';
+  if (!isPublic && !requireServiceToken(req, res)) return;
 
   // Revenue Events
   if (p === '/api/ledger/event' && req.method === 'POST') {
@@ -331,6 +379,10 @@ const server = http.createServer(async (req, res) => {
   }
 
   json(res, 404, { error: 'rota nao encontrada' });
+  } catch (e) {
+    // Never let one malformed request kill the ledger process (NXSEC-012).
+    try { json(res, 500, { error: 'erro interno' }); } catch {}
+  }
 });
 
 // Auto-process pending events every 30s
