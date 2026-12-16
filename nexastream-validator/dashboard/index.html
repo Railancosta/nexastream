@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexaStream Chain — Dashboard do nó (somente leitura)</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b0f17;color:#e6edf3;margin:0;padding:16px}
+.card{background:#131a26;border:1px solid #26314a;border-radius:12px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.big{font-size:28px;font-weight:700}.muted{color:#8b98b8}.warn{color:#ffb454}.ok{color:#3fb96f}.bad{color:#ff6b6b}
+input{background:#0b0f17;color:#e6edf3;border:1px solid #26314a;border-radius:8px;padding:8px;width:100%}
+button{background:#2456c8;color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #26314a;text-align:left}
+</style></head><body>
+<h1>NexaStream Chain — dashboard do nó</h1>
+<p class="warn"><strong>Mainnet NÃO lançada.</strong> 0 voluntários confirmados, NXST = US$ 0,
+sem APY nem recompensa prometida. Este dashboard é <strong>somente leitura</strong>:
+nenhuma chave, nenhuma assinatura, nenhum número inventado — se o nó não responde,
+ele mostra “offline”, não dados falsos.</p>
+<div class="card">
+<label>RPC CometBFT <input id="rpc" value="http://127.0.0.1:26657"></label>
+<label>REST Cosmos <input id="rest" value="http://127.0.0.1:1317"></label>
+<p><button id="go">Consultar agora</button> <span class="muted">atualiza a cada 10s</span></p>
+<p class="muted">Segurança: mantenha 26657/1317/9090 só em localhost ou atrás de
+autenticação/reverse-proxy. Nunca exponha endpoint administrativo à internet.</p>
+</div>
+<div class="card"><div id="state" class="big bad">Nó offline / mainnet não lançada</div>
+<div id="detail" class="muted">Aguardando consulta…</div></div>
+<div class="grid">
+<div class="card"><div class="muted">Altura do bloco</div><div class="big" id="height">—</div></div>
+<div class="card"><div class="muted">Sincronizando?</div><div class="big" id="sync">—</div></div>
+<div class="card"><div class="muted">Peers</div><div class="big" id="peers">—</div></div>
+<div class="card"><div class="muted">Chain-id reportado pelo nó</div><div class="big" id="chain">—</div></div>
+<div class="card"><div class="muted">Validadores (conjunto)</div><div class="big" id="vals">—</div></div>
+<div class="card"><div class="muted">Poder de voto total</div><div class="big" id="power">—</div></div>
+</div>
+<div class="card"><h2>Conjunto de validadores</h2><div id="vtable" class="muted">Sem dados (nó offline).</div></div>
+<script>
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function getJSON(url){return fetch(url).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})}
+function offline(msg){
+  $("state").textContent="Nó offline / mainnet não lançada";$("state").className="big bad";
+  $("detail").textContent=msg+" — nenhum número exibido é inventado.";
+  ["height","sync","peers","chain","vals","power"].forEach(function(i){$(i).textContent="—"});
+  $("vtable").textContent="Sem dados (nó offline).";
+}
+function refresh(){
+  var rpc=$("rpc").value.replace(/\/+$/,""), rest=$("rest").value.replace(/\/+$/,"");
+  getJSON(rpc+"/status").then(function(s){
+    var r=s.result||s, si=r.sync_info||{}, ni=r.node_info||{};
+    var chain=ni.network||"desconhecido";
+    var label=/bootstrap|testnet|local/i.test(chain)?"Rede de ensaio/bootstrap — NÃO é a mainnet oficial":"chain-id: "+chain;
+    $("state").textContent="Nó respondendo";$("state").className="big ok";
+    $("detail").textContent=label+" · moniker: "+(ni.moniker||"—");
+    $("height").textContent=si.latest_block_height||"—";
+    $("sync").textContent=si.catching_up?"sim":"não";
+    $("chain").textContent=chain;
+    return Promise.all([
+      getJSON(rpc+"/net_info").then(function(n){$("peers").textContent=(n.result||n).n_peers}).catch(function(){$("peers").textContent="—"}),
+      getJSON(rpc+"/validators").then(function(v){
+        var list=((v.result||v).validators)||[];var total=0;
+        var rows=list.map(function(x){total+=parseInt(x.voting_power||"0",10);
+          return "<tr><td>"+esc(x.address)+"</td><td>"+esc(x.voting_power)+"</td></tr>"}).join("");
+        $("vals").textContent=list.length;$("power").textContent=total;
+        $("vtable").innerHTML=list.length?"<table><tr><th>Endereço de consenso</th><th>Poder de voto</th></tr>"+rows+"</table>":"Conjunto vazio reportado pelo nó.";
+      }).catch(function(){$("vals").textContent="—";$("power").textContent="—"}),
+      getJSON(rest+"/cosmos/staking/v1beta1/validators").catch(function(){return null})
+    ]);
+  }).catch(function(e){offline("RPC inacessível ("+e.message+") em "+rpc)});
+}
+$("go").addEventListener("click",refresh);refresh();setInterval(refresh,10000);
+</script></body></html>
