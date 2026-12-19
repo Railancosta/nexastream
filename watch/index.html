@@ -1904,7 +1904,15 @@ window.go = go; window.openAuth = openAuth; window.retryBackend = retryBackend;
 /* ================= NexaStream Phase 2 — Creator platform ================= */
 'use strict';
 var OWNER_WALLET = '0xa453B71A216a8A6608e79247B162df47B2770899';
-var EXO = { site:1122964, preroll:6120014, midroll:6120016, shorts:6120018, banner:6120020, native:6120022 };
+var EXO = { site:1122964, instream:6120008, preroll:6120014, midroll:6120016, shorts:6120018, banner:6120020, native:6120022 };
+/* Creator attribution: every ExoClick call carries subid=creator_<id> (the
+   publisher sub ID ExoClick exposes to advertisers as {sub}), so settled
+   revenue can be broken down per creator/channel for the 50/50 split.
+   Sanitized to [A-Za-z0-9_-], max 72 chars; no personal data. */
+function exoSubId(video){
+  var raw = (video && (video.ownerId || video.channelId || video.channelName)) || 'platform';
+  return 'creator_' + String(raw).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,64);
+}
 
 /* ---------- i18n (EN / PT / ES) ---------- */
 var I18N = {
@@ -2310,8 +2318,8 @@ function renderNotifications(){
    An impression is logged ONLY when an ad actually starts playing/showing,
    never on a bare request. House promos log no revenue. */
 var EXO_VAST_URLS = [
-  function(z){ return 'https://s.magsrv.com/v1/vast.php?idzone=' + z; },
-  function(z){ return 'https://s.exoclick.com/tag_gen.php?goal=vast&zone_id=' + z; }
+  function(z, sub){ return 'https://s.magsrv.com/v1/vast.php?idzone=' + z + '&subid=' + encodeURIComponent(sub); },
+  function(z, sub){ return 'https://s.exoclick.com/tag_gen.php?goal=vast&zone_id=' + z + '&subid=' + encodeURIComponent(sub); }
 ];
 function parseVastXml(xml){
   var doc = new DOMParser().parseFromString(xml, 'text/xml');
@@ -2342,17 +2350,17 @@ function fetchVastUrl(url, depth){
     return ad.media ? ad : null;
   }).catch(function(){ if (timer) clearTimeout(timer); return null; });
 }
-function fetchVast(zoneId){
+function fetchVast(zoneId, subId){
   /* primary endpoint first; on no fill or failure, the secondary endpoint for the same zone */
-  return fetchVastUrl(EXO_VAST_URLS[0](zoneId), 0).then(function(ad){
+  return fetchVastUrl(EXO_VAST_URLS[0](zoneId, subId), 0).then(function(ad){
     if (ad){ ad.endpoint = 'primary'; return ad; }
-    return fetchVastUrl(EXO_VAST_URLS[1](zoneId), 0).then(function(ad2){ if (ad2) ad2.endpoint = 'secondary'; return ad2; });
+    return fetchVastUrl(EXO_VAST_URLS[1](zoneId, subId), 0).then(function(ad2){ if (ad2) ad2.endpoint = 'secondary'; return ad2; });
   });
 }
 function logAdImpression(video, zoneId){
   DB.events.push({ type:'ad', videoId:video.id, userId:me()?me().id:null, ts:Date.now(), seconds:0 });
   if (video.source==='local' && video.ownerId){
-    DB.ledger.push({ id:uid('led'), ts:Date.now(), type:'ad_impression', grossETH:0, creatorETH:0, ownerETH:0, creatorId:video.ownerId, payerId:null, txHash:null, note:'Ad impression — an ad actually played. Revenue is settled by the ad network\u2019s own report and shows $0.00 here until then — no amount is invented. Split when settled: creator 50% / owner 50%.' });
+    DB.ledger.push({ id:uid('led'), ts:Date.now(), type:'ad_impression', grossETH:0, creatorETH:0, ownerETH:0, creatorId:video.ownerId, payerId:null, txHash:null, note:'Ad impression (ExoClick zone ' + zoneId + ', subid=' + exoSubId(video) + ') — an ad actually played. Revenue is settled by the ad network\u2019s own report and shows $0.00 here until then — no amount is invented. Split when settled: creator 50% / owner 50%.' });
   }
   save();
 }
@@ -2484,10 +2492,18 @@ function runAdBreak(o){
     tryPlay();
   }
   /* step 1: ExoClick VAST (primary, then secondary endpoint) */
-  fetchVast(o.zoneId).then(function(ad){
+  var subId = exoSubId(o.video);
+  fetchVast(o.zoneId, subId).then(function(ad){
     if (finished || dead()){ finished = true; return; }
-    if (!ad || !ad.media){ marketStep(); return; }
-    playExoMedia(ad, marketStep);
+    if (ad && ad.media){ playExoMedia(ad, marketStep); return; }
+    /* no fill on the placement zone: try the in-stream VAST zone 6120008 once,
+       same creator subid, before the Marketplace/house fallback chain */
+    if (o.zoneId === EXO.instream){ marketStep(); return; }
+    return fetchVast(EXO.instream, subId).then(function(ad2){
+      if (finished || dead()){ finished = true; return; }
+      if (!ad2 || !ad2.media){ marketStep(); return; }
+      playExoMedia(ad2, marketStep);
+    });
   }).catch(function(){ if (!finished) marketStep(); });
 }
 
@@ -2504,9 +2520,13 @@ renderWatch = function(id){
     slots.innerHTML = '<div class="adslot" id="adBanner"></div><div class="adslot" id="adNative"></div>';
     descBox.parentElement.insertBefore(slots, descBox.nextSibling);
     try {
+      var subId = exoSubId(v);
       var s = document.createElement('script'); s.async = true; s.src = 'https://a.magsrv.com/ad-provider.js';
-      var ins = document.createElement('ins'); ins.className = 'eas6a97888e2'; ins.setAttribute('data-zoneid', String(EXO.banner));
-      $('adBanner').appendChild(ins); document.body.appendChild(s);
+      var ins = document.createElement('ins'); ins.className = 'eas6a97888e2'; ins.setAttribute('data-zoneid', String(EXO.banner)); ins.setAttribute('data-subid', subId);
+      $('adBanner').appendChild(ins);
+      var insN = document.createElement('ins'); insN.className = 'eas6a97888e2'; insN.setAttribute('data-zoneid', String(EXO.native)); insN.setAttribute('data-subid', subId);
+      $('adNative').appendChild(insN);
+      document.body.appendChild(s);
     } catch(e){}
   }
   /* tip button */
