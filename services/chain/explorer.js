@@ -1,5 +1,7 @@
 // ---------------------------------------------------------------------------
-// NexaStream Explorer + Creator Economy — MAINNET
+// NexaStream Explorer + Creator Economy — LOCAL EXPERIMENT ONLY (mainnet not launched, not audited)
+// Official NexaStream Chain (NXST, Cosmos SDK) is NOT launched: no mainnet, no listing/liquidity, value US$ 0,
+// planned max supply 1 billion. NST rewards below are local-experiment points with no value.
 // Port 3009 | Zero npm deps (node:http + node:crypto + node:sqlite)
 //
 // Features:
@@ -7,7 +9,7 @@
 //   - Transaction lookup by ID
 //   - Address balance + history
 //   - Creator wallet binding
-//   - Creator rewards (1 NST per viewer/video, anti-fraud)
+//   - Creator rewards (1 experimental NST per viewer/video, anti-fraud; no monetary value)
 //   - Chain statistics
 // ---------------------------------------------------------------------------
 
@@ -31,7 +33,13 @@ exp.exec(`
   );
 `);
 
-const REWARD = 1;
+const HONEST_STATUS = {
+  status: 'NOT_LAUNCHED', network: 'local-experimental',
+  community_audited: false, mainnet_launched: false, value_usd: 0,
+  official_chain: 'NXST (Cosmos SDK) not launched; planned max supply 1000000000; no listing or liquidity; value US$ 0',
+  legacy_experiment: 'NST is an old local experiment only, with no value and no real asset'
+};
+const REWARD = 1; // experimental NST, value US$ 0
 const REWARD_CAP = 100;
 
 function json(res, code, obj) {
@@ -69,7 +77,7 @@ const server = http.createServer(async (req, res) => {
     const limit = parseInt(url.searchParams.get('limit') || '20');
     const blocks = chain.prepare('SELECT idx, hash, prev, miner, ts, nonce, difficulty, txs FROM blocks ORDER BY idx DESC LIMIT ?').all(limit);
     return json(res, 200, {
-      network: 'mainnet',
+      ...HONEST_STATUS,
       height: blocks.length ? blocks[0].idx : 0,
       blocks: blocks.map(b => ({ ...b, txs: JSON.parse(b.txs), txCount: JSON.parse(b.txs).length }))
     });
@@ -83,14 +91,14 @@ const server = http.createServer(async (req, res) => {
     const txs = JSON.parse(b.txs);
     // Enrich txs with from/to balance info
     const enriched = txs.map(tx => {
-      if (tx.type === 'genesis') return { ...tx, fromLabel: 'GENESIS' };
+      if (tx.type === 'genesis' || tx.type === 'local-experimental-genesis') return { ...tx, fromLabel: 'LOCAL EXPERIMENTAL GENESIS (mainnet not launched)' };
       const fromBal = chain.prepare('SELECT amount FROM balances WHERE address=?').get(tx.from);
       const toBal = chain.prepare('SELECT amount FROM balances WHERE address=?').get(tx.to);
       return {
         ...tx, fromBalance: fromBal ? fromBal.amount : 0, toBalance: toBal ? toBal.amount : 0
       };
     });
-    return json(res, 200, { block: { ...b, txs: enriched } });
+    return json(res, 200, { ...HONEST_STATUS, block: { ...b, txs: enriched } });
   }
 
   // --- Transaction Lookup ---
@@ -122,6 +130,7 @@ const server = http.createServer(async (req, res) => {
     const wallet = chain.prepare('SELECT created_at FROM wallets WHERE address=?').get(addr);
     const stake = chain.prepare('SELECT * FROM stakes WHERE address=? AND amount > 0').get(addr);
     return json(res, 200, {
+      ...HONEST_STATUS, balanceKind: 'legacy-local-experiment-only', isRealAsset: false,
       address: addr,
       balance: bal ? bal.amount : 0,
       exists: !!wallet,
@@ -135,6 +144,7 @@ const server = http.createServer(async (req, res) => {
   if (p === '/api/explorer/balances') {
     const limit = parseInt(url.searchParams.get('limit') || '50');
     return json(res, 200, {
+      ...HONEST_STATUS, balanceKind: 'legacy-local-experiment-only', isRealAsset: false,
       balances: chain.prepare('SELECT * FROM balances WHERE amount > 0 ORDER BY amount DESC LIMIT ?').all(limit)
     });
   }
@@ -180,7 +190,7 @@ const server = http.createServer(async (req, res) => {
 
     // Find creator's NST wallet
     const bind = exp.prepare('SELECT address FROM binds WHERE username=?').get(video.name);
-    if (!bind) return json(res, 404, { error: 'criador ainda nao vinculou carteira NST' });
+    if (!bind) return json(res, 404, { error: 'criador ainda nao vinculou carteira NST experimental (sem valor)' });
 
     // Execute reward transaction
     const tAddr = treasury();
@@ -200,7 +210,8 @@ const server = http.createServer(async (req, res) => {
       .run(videoId, viewerId);
 
     return json(res, 200, {
-      reward: REWARD, to: bind.address, txId: d.txId,
+      ...HONEST_STATUS,
+      reward: REWARD, rewardKind: 'legacy-local-experiment-only', isRealAsset: false, to: bind.address, txId: d.txId,
       status: 'mempool (aguardando mineracao)',
       anti_fraud: { limit_per_viewer: 1, cap_per_video: REWARD_CAP, viewer_count: count + 1 }
     });
@@ -232,7 +243,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     return json(res, 200, {
-      network: 'mainnet', height, totalWallets: wallets, activeAddresses: balances,
+      ...HONEST_STATUS, height, totalWallets: wallets, activeAddresses: balances,
       mempoolSize: mempool, avgBlockTimeMs: Math.round(avgBlockTime),
       rewards: { count: totalRewards.c || 0, totalNST: totalRewards.s || 0 },
       bindings, consensus: 'PoW-secp256k1'
@@ -241,12 +252,12 @@ const server = http.createServer(async (req, res) => {
 
   if (p === '/api/health') {
     const height = chain.prepare('SELECT MAX(idx) h FROM blocks').get().h || 0;
-    return json(res, 200, { ok: true, service: 'explorer', network: 'mainnet', height });
+    return json(res, 200, { ok: true, service: 'explorer', ...HONEST_STATUS, height });
   }
 
   json(res, 404, { error: 'rota nao encontrada' });
 });
 
 server.listen(process.env.PORT || 3009, () => {
-  console.log('Explorer + Creator Economy MAINNET: http://localhost:' + (process.env.PORT || 3009));
+  console.log('Explorer + Creator Economy local-experimental (mainnet not launched): http://localhost:' + (process.env.PORT || 3009));
 });

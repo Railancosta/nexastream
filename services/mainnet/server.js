@@ -1,11 +1,15 @@
+// NexaStream launch-gate service — DISABLED / NOT LAUNCHED.
+// Honest official state: NexaStream Chain (NXST, Cosmos SDK) is NOT launched.
+// There is no mainnet, no listing, no liquidity, and NXST value is US$ 0;
+// planned max supply is 1 billion. NST was an old local experiment with no value.
+// This service can no longer activate anything: every mutating/genesis route
+// answers 410 Gone with status NOT_LAUNCHED. Historical gate rows are kept
+// read-only for the record; they are unverified and prove no audit or launch.
 const http = require('node:http');
-const crypto = require('node:crypto');
-const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 
 const ROOT = path.resolve(__dirname, '../..');
-const FLAG = path.join(ROOT, 'run', 'mainnet.flag');
 const db = new DatabaseSync(path.join(ROOT, 'database', 'mainnet.db'));
 db.exec(`CREATE TABLE IF NOT EXISTS gates(id TEXT PRIMARY KEY, name TEXT, required INTEGER DEFAULT 1, passed INTEGER DEFAULT 0, evidence TEXT, ts INTEGER);
 CREATE TABLE IF NOT EXISTS attestations(id TEXT PRIMARY KEY, gate TEXT, attester TEXT, role TEXT, ts INTEGER, UNIQUE(gate, attester));
@@ -25,58 +29,48 @@ const GATES = [
 ];
 for (const [id, name] of GATES) db.prepare('INSERT OR IGNORE INTO gates (id,name) VALUES (?,?)').run(id, name);
 
-const GENESIS = { token: 'NST', maxSupply: 55000000, chain: 'nexastream-mainnet-1',
-  allocations: [ {name:'creator_rewards',pct:40},{name:'infrastructure_validators',pct:25},{name:'treasury_dao',pct:20},{name:'ecosystem_grants',pct:10},{name:'team_locked',pct:5} ] };
-GENESIS.hash = crypto.createHash('sha256').update(JSON.stringify(GENESIS)).digest('hex');
+const HONEST_STATUS = {
+  status: 'NOT_LAUNCHED', network: 'local-experimental',
+  community_audited: false, mainnet_launched: false, value_usd: 0,
+  official_chain: 'NXST (Cosmos SDK) not launched; planned max supply 1000000000; no listing or liquidity; value US$ 0',
+  legacy_experiment: 'NST is an old local experiment only, with no value and no real asset',
+  message: 'Mainnet not launched. Activation is disabled; no genesis exists for a launched network.'
+};
 
-const TIMELOCK_H = 48, AUDIT_QUORUM = 2;
-const mode = () => fs.existsSync(FLAG) ? 'mainnet' : 'testnet';
-function log(type, detail) { db.prepare('INSERT INTO events VALUES (?,?,?,?)').run(crypto.randomUUID(), type, detail, Date.now()); }
 function json(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' }); res.end(JSON.stringify(obj)); }
-function readBody(req) { return new Promise((res, rej) => { const c = []; let n = 0; req.on('data', d => { n += d.length; if (n > 1e6) req.destroy(); else c.push(d); }); req.on('end', () => res(Buffer.concat(c).toString())); req.on('error', rej); }); }
 
 function status() {
+  // Historical rows only: 'passed' flags from the old experiment are unverified
+  // and must never be read as an audit, a genesis, or launch readiness.
   const gates = db.prepare('SELECT * FROM gates').all();
   const missing = gates.filter(g => g.required && !g.passed).map(g => g.id);
-  const lastGate = db.prepare('SELECT MAX(ts) m FROM gates WHERE passed=1').get().m || 0;
-  const timelock_remaining_h = Math.max(0, Math.round((TIMELOCK_H * 3600000 - (Date.now() - lastGate)) / 3600000));
-  return { mode, genesis: GENESIS, gates, missing, ready: missing.length === 0 && timelock_remaining_h === 0, timelock_remaining_h };
+  return {
+    ...HONEST_STATUS,
+    mode: 'not-launched',
+    genesis: null,
+    ready: false,
+    activation_enabled: false,
+    gates, missing,
+    gates_note: 'Historical unverified records only; not evidence of audit or launch readiness.'
+  };
 }
 
 const server = http.createServer(async (req, res) => {
   const p = new URL(req.url, 'http://localhost').pathname;
   if (req.method === 'OPTIONS') return json(res, 204, {});
+  // Route names below are kept only so old callers get an honest refusal
+  // instead of a false claim: mainnet not launched, activation disabled.
   if (p === '/api/mainnet/status') return json(res, 200, status());
-  if (p === '/api/mainnet/genesis') return json(res, 200, GENESIS);
-
+  if (p === '/api/mainnet/genesis') return json(res, 410, { ...HONEST_STATUS, genesis: null, error: 'gone: no launched-network genesis exists' });
   if (p === '/api/mainnet/evidence' && req.method === 'POST') {
-    const b = JSON.parse(await readBody(req) || '{}');
-    if (!GATES.some(g => g[0] === b.gate)) return json(res, 404, { error: 'gate desconhecido' });
-    db.prepare('UPDATE gates SET passed=1, evidence=?, ts=? WHERE id=?').run(b.evidence || '', Date.now(), b.gate);
-    log('evidence', b.gate + ': ' + (b.evidence || ''));
-    return json(res, 200, { ok: true });
+    return json(res, 410, { ...HONEST_STATUS, error: 'gone: launch gates are disabled, mainnet not launched' });
   }
-
   if (p === '/api/mainnet/attest' && req.method === 'POST') {
-    const b = JSON.parse(await readBody(req) || '{}');
-    db.prepare('INSERT OR IGNORE INTO attestations VALUES (?,?,?,?,?)').run(crypto.randomUUID(), b.gate, b.attester, b.role || 'auditor', Date.now());
-    const n = db.prepare('SELECT COUNT(*) c FROM attestations WHERE gate=?').get(b.gate).c;
-    const need = b.gate === 'independent_audit' ? AUDIT_QUORUM : 1;
-    if (n >= need) { db.prepare('UPDATE gates SET passed=1, evidence=?, ts=? WHERE id=?').run('attestations=' + n, Date.now(), b.gate); log('attest_quorum', b.gate); }
-    return json(res, 200, { attestations: n, need });
+    return json(res, 410, { ...HONEST_STATUS, error: 'gone: attestations disabled; not community-audited, no independent audit completed' });
   }
-
   if (p === '/api/mainnet/activate' && req.method === 'POST') {
-    const s = status();
-    if (s.mode === 'mainnet') return json(res, 200, { mode: 'mainnet', note: 'ja ativa' });
-    if (s.missing.length) return json(res, 403, { error: 'gates pendentes (Item 40)', missing: s.missing });
-    if (s.timelock_remaining_h > 0) return json(res, 425, { error: 'timelock ativo', remaining_h: s.timelock_remaining_h });
-    fs.mkdirSync(path.dirname(FLAG), { recursive: true });
-    fs.writeFileSync(FLAG, JSON.stringify({ activatedAt: Date.now(), genesisHash: GENESIS.hash }));
-    log('mainnet_activated', GENESIS.hash);
-    return json(res, 200, { mode: 'mainnet', genesisHash: GENESIS.hash });
+    return json(res, 410, { ...HONEST_STATUS, mode: 'not-launched', error: 'gone: activation disabled, mainnet not launched' });
   }
-
   json(res, 404, { error: 'rota nao encontrada' });
 });
-server.listen(3024, () => console.log('Mainnet Gate (Item 40): http://localhost:3024 | modo: ' + mode()));
+server.listen(3024, () => console.log('Launch gate DISABLED (mainnet not launched): http://localhost:3024 | status: NOT_LAUNCHED'));
