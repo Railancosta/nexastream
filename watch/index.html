@@ -543,7 +543,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <button class="navitem" data-nav="profile"></button>
     <div class="app-dl"><h3>NexaStream Android app — v2.0 (new)</h3><p>Version 2.0.0 · about 65 KB · Android 7.0+. The app loads the live nexastream.org, so every website function is in the app.</p><a class="btn primary small" style="width:100%" href="nexastream-app.apk" download>Download the NexaStream Android app (APK)</a><button class="linkbtn" id="appDlDetails" type="button" style="margin-top:6px">What's new &amp; how to install</button></div>
     <div class="side-lang"><label for="langSelectSide">LANGUAGE</label><select id="langSelectSide" aria-label="Language"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option></select></div>
-    <div class="side-foot"><div id="sideAuth"></div><p class="local-note">Local-first MVP — accounts, videos and moderation live in this browser; server sync is the next phase.</p></div>
+    <div class="side-foot"><div id="sideAuth"></div><p class="local-note">Local-first MVP — accounts and local videos live in this browser; safety reports are delivered by email to the designated contact.</p><nav aria-label="Official NexaStream policies and support" style="display:grid;gap:7px;margin-top:14px;font-size:13px;font-weight:700"><a href="https://nexastream.org/child-safety.html">Child Safety Standards</a><a href="https://nexastream.org/community-guidelines.html">Community Guidelines</a><a href="https://nexastream.org/privacy.html">Privacy Policy</a><a href="https://nexastream.org/terms.html">Terms of Service</a><a href="https://nexastream.org/delete-account.html">Delete account / data</a><a href="https://nexastream.org/support.html">Support &amp; safety contact</a></nav></div>
   </aside>
 
   <main class="main" id="mainContent" tabindex="-1">
@@ -883,6 +883,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div class="field" id="authNameField"><label for="authDisplay">Display name</label><input id="authDisplay" autocomplete="name" placeholder="e.g. Alex Rivera"></div>
       <div class="field"><label for="authUser">Username</label><input id="authUser" autocomplete="username" placeholder="e.g. alexr" autocapitalize="none"></div>
       <div class="field"><label for="authPass">Password</label><input id="authPass" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
+      <div class="field" id="authAgeField"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;line-height:1.45"><input id="authAge" type="checkbox" style="width:18px;height:18px;margin-top:2px;flex:0 0 auto"><span>I confirm I am at least 18 years old and agree to the <a href="https://nexastream.org/terms.html" target="_blank" rel="noopener">Terms</a>, <a href="https://nexastream.org/community-guidelines.html" target="_blank" rel="noopener">Community Guidelines</a> and <a href="https://nexastream.org/child-safety.html" target="_blank" rel="noopener">Child Safety Standards</a>. I have read the <a href="https://nexastream.org/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label></div>
       <button class="btn primary" style="width:100%" type="submit" id="authSubmit">Sign up</button>
     </form>
     <p class="switch"><span id="authSwitchText">Already have an account?</span> <button id="authSwitch" type="button">Log in</button></p>
@@ -912,8 +913,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <p class="sub" id="reportWhat"></p>
     <div class="form-err" id="reportErr" role="alert" aria-live="polite"></div>
     <div id="reportReasons"></div>
-    <div class="field" style="margin-top:12px"><label for="reportDetails">Details (optional)</label><textarea id="reportDetails" rows="2" placeholder="Anything moderators should know"></textarea></div>
-    <button class="btn primary" style="width:100%" id="reportSubmit">Send report</button>
+    <div class="field" style="margin-top:12px"><label for="reportDetails">Details (optional)</label><textarea id="reportDetails" rows="3" maxlength="2000" placeholder="What happened? Include timestamps or usernames if relevant. Do not attach or paste suspected CSAM."></textarea></div>
+    <div class="field"><label for="reportContact">Reply email (optional)</label><input id="reportContact" type="email" autocomplete="email" placeholder="Only if you want a reply"></div>
+    <p class="sub">This prepares an addressed email to <b>founder@nexastream.org</b>, the monitored safety contact. The report is delivered when you press <b>Send</b> in your email app. Read the <a href="https://nexastream.org/child-safety.html" target="_blank" rel="noopener">Child Safety Standards</a>. If a child is in immediate danger, contact local emergency services first.</p>
+    <div class="form-ok" id="reportStatus" role="status" aria-live="polite" style="display:none"></div>
+    <button class="btn primary" style="width:100%" id="reportSubmit">Prepare report email</button>
     <p class="switch"><button id="reportClose" type="button" style="color:var(--muted)">Cancel</button></p>
   </div>
 </div>
@@ -927,14 +931,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 'use strict';
 var BACKEND = 'https://mesh-brasil-backend.rork.app';
 var CATEGORIES = ['All','Music','Gaming','Education','Tech','Cooking','Travel','Sports','Entertainment','News','Lifestyle','Other'];
-var REPORT_REASONS = ['Spam or misleading','Harassment or hate','Violence or dangerous content','Copyright infringement','Sexual content','Other'];
+var REPORT_REASONS = ['Child safety / CSAE','Sexual content involving a minor','Non-consensual sexual content','Harassment or hate','Violence or dangerous content','Spam or misleading','Copyright infringement','Sexual content','Other'];
 var CHUNK = 1024 * 1024;
 
 /* ---------- persistence: metadata in localStorage, blobs in IndexedDB ---------- */
 var LS_KEY = 'nexastream_phase1_v1';
-var DB = { users:[], channels:[], videos:[], comments:[], likes:[], subs:[], reports:[], blocks:{}, session:null, events:[], notifications:[], ledger:[], payouts:{}, pro:{}, premium:{}, lives:[], liveChats:[] };
+var DB = { users:[], channels:[], videos:[], comments:[], likes:[], subs:[], reports:[], blocks:{}, deviceBlocks:[], session:null, events:[], notifications:[], ledger:[], payouts:{}, pro:{}, premium:{}, lives:[], liveChats:[] };
 try { var raw = localStorage.getItem(LS_KEY); if (raw) DB = Object.assign(DB, JSON.parse(raw)); } catch(e){}
-['events','notifications','ledger','lives','liveChats'].forEach(function(k){ if(!Array.isArray(DB[k])) DB[k]=[]; });
+['events','notifications','ledger','lives','liveChats','deviceBlocks'].forEach(function(k){ if(!Array.isArray(DB[k])) DB[k]=[]; });
 ['payouts','pro','premium','blocks'].forEach(function(k){ if(!DB[k]||typeof DB[k]!=='object') DB[k]={}; });
 function save(){ try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch(e){ toast('Storage is full — large data could not be saved.'); } }
 
@@ -982,7 +986,7 @@ function userById(id){ return DB.users.find(function(u){ return u.id === id; }) 
 function channelById(id){ return DB.channels.find(function(c){ return c.id === id; }) || null; }
 function myChannel(){ var u = me(); return u ? DB.channels.find(function(c){ return c.ownerId === u.id; }) || null : null; }
 function isAdmin(u){ return !!(u && u.role === 'admin'); }
-function blockedSet(){ var u = me(); if (!u) return new Set(); return new Set(DB.blocks[u.id] || []); }
+function blockedSet(){ var u = me(); var ids = (DB.deviceBlocks || []).slice(); if (u) ids = ids.concat(DB.blocks[u.id] || []); return new Set(ids); }
 function isBlocked(ownerId){ return blockedSet().has(ownerId); }
 function isSuspended(ownerId){ var u = userById(ownerId); return !!(u && u.suspended); }
 function visibleOwner(ownerId){ return !isBlocked(ownerId) && !isSuspended(ownerId); }
@@ -1067,6 +1071,7 @@ function syncAuthModal(){
   $('authTitle').textContent = su ? 'Create your account' : 'Welcome back';
   $('authSubmit').textContent = su ? 'Sign up' : 'Log in';
   $('authNameField').style.display = su ? '' : 'none';
+  var ageField = $('authAgeField'); if (ageField) ageField.style.display = su ? '' : 'none';
   $('authSwitchText').textContent = su ? 'Already have an account?' : 'New to NexaStream?';
   $('authSwitch').textContent = su ? 'Log in' : 'Sign up';
   $('authErr').style.display = 'none';
@@ -1083,8 +1088,9 @@ $('authForm').addEventListener('submit', function(ev){
     if (authMode === 'signup'){
       var display = $('authDisplay').value.trim();
       if (!display) return fail('Please enter a display name.');
+      if (!$('authAge').checked) return fail('You must confirm you are at least 18 and agree to the Terms, Community Guidelines and Child Safety Standards.');
       if (DB.users.some(function(u){ return u.username === username; })) return fail('That username is already taken in this browser.');
-      var user = { id: uid('usr'), username: username, displayName: display, passHash: hash, bio:'', avatar:null, createdAt: Date.now(), role: DB.users.length === 0 ? 'admin' : 'user', suspended:false };
+      var user = { id: uid('usr'), username: username, displayName: display, passHash: hash, bio:'', avatar:null, createdAt: Date.now(), role: DB.users.length === 0 ? 'admin' : 'user', suspended:false, ageConfirmedAt: Date.now(), termsAcceptedAt: Date.now() };
       DB.users.push(user); DB.session = user.id; save(); closeAuth(); afterAuthChange();
       toast(user.role === 'admin' ? 'Account created — you are the owner/admin of this local MVP.' : 'Account created. Welcome to NexaStream!');
     } else {
@@ -1255,27 +1261,32 @@ function toggleSubscribe(channelId){
   save();
 }
 function blockUser(ownerId){
-  var u = me(); if (!u) return;
-  if (String(ownerId).indexOf('backend:') === 0){ toast('Backend channels cannot be blocked in this local MVP.'); return; }
-  var list = DB.blocks[u.id] || (DB.blocks[u.id] = []);
-  if (list.indexOf(ownerId) < 0) list.push(ownerId);
+  if (!ownerId) return;
+  var u = me();
+  if (u){
+    var list = DB.blocks[u.id] || (DB.blocks[u.id] = []);
+    if (list.indexOf(ownerId) < 0) list.push(ownerId);
+  }
+  if (!Array.isArray(DB.deviceBlocks)) DB.deviceBlocks = [];
+  if (DB.deviceBlocks.indexOf(ownerId) < 0) DB.deviceBlocks.push(ownerId);
   save();
 }
 function unblockUser(ownerId){
-  var u = me(); if (!u) return;
-  var list = DB.blocks[u.id] || [];
-  DB.blocks[u.id] = list.filter(function(x){ return x !== ownerId; });
+  var u = me();
+  if (u) DB.blocks[u.id] = (DB.blocks[u.id] || []).filter(function(x){ return x !== ownerId; });
+  DB.deviceBlocks = (DB.deviceBlocks || []).filter(function(x){ return x !== ownerId; });
   save();
 }
 
 /* ---------- reporting ---------- */
 var reportTarget = null;
 function openReport(type, targetId, label){
-  if (!requireAuth()) return;
-  reportTarget = { type:type, targetId:targetId };
+  reportTarget = { type:type, targetId:targetId, label:label || '' };
   $('reportWhat').textContent = label;
   $('reportErr').style.display = 'none';
   $('reportDetails').value = '';
+  $('reportContact').value = '';
+  var st = $('reportStatus'); st.style.display = 'none'; st.innerHTML = '';
   $('reportReasons').innerHTML = REPORT_REASONS.map(function(r, i){ return '<label class="radio-row"><input type="radio" name="repReason" value="'+esc(r)+'"'+(i===0?' checked':'')+'><span>'+esc(r)+'</span></label>'; }).join('');
   $('reportModal').classList.add('open');
 }
@@ -1284,13 +1295,40 @@ $('reportSubmit').addEventListener('click', function(){
   var sel = document.querySelector('input[name="repReason"]:checked');
   if (!sel) { $('reportErr').textContent = 'Pick a reason.'; $('reportErr').style.display='block'; return; }
   var u = me(); var t = reportTarget;
-  var ownerId = null, snapshot = '';
-  if (t.type === 'video'){ var v = findVideo(t.targetId); ownerId = v ? v.ownerId : null; snapshot = v ? v.title : t.targetId; }
-  if (t.type === 'comment'){ var c = DB.comments.find(function(x){ return x.id===t.targetId; }); ownerId = c ? c.userId : null; snapshot = c ? c.text : ''; }
+  if (!t) { $('reportErr').textContent = 'Report target is missing. Close this and try again.'; $('reportErr').style.display='block'; return; }
+  var ownerId = null, snapshot = '', targetUrl = location.href;
+  if (t.type === 'video'){ var v = findVideo(t.targetId); ownerId = v ? v.ownerId : null; snapshot = v ? v.title : t.targetId; targetUrl = 'https://nexastream.org/watch?v=' + encodeURIComponent(t.targetId); }
+  if (t.type === 'comment'){ var c = DB.comments.find(function(x){ return x.id===t.targetId; }); ownerId = c ? c.userId : null; snapshot = c ? c.text : ''; if (c) targetUrl = 'https://nexastream.org/watch?v=' + encodeURIComponent(c.videoId); }
   if (t.type === 'user'){ ownerId = t.targetId; var ru = userById(t.targetId); snapshot = ru ? '@'+ru.username+' ('+ru.displayName+')' : t.targetId; }
-  DB.reports.push({ id: uid('rep'), type:t.type, targetId:t.targetId, targetOwnerId:ownerId, reporterId:u.id, reason:sel.value, details:$('reportDetails').value.trim(), snapshot:snapshot, status:'open', createdAt:Date.now() });
-  save(); $('reportModal').classList.remove('open'); renderChrome();
-  toast('Report sent. It is now in the moderation queue.');
+  var protocol = uid('NXREP').toUpperCase();
+  var details = $('reportDetails').value.trim().slice(0,2000);
+  var contact = $('reportContact').value.trim().slice(0,254);
+  var report = { id: protocol, type:t.type, targetId:t.targetId, targetOwnerId:ownerId, targetUrl:targetUrl, reporterId:u ? u.id : 'anonymous', reporterUsername:u ? u.username : null, contact:contact || null, reason:sel.value, details:details, snapshot:snapshot, status:'email-draft-prepared', delivery:'email-to-founder@nexastream.org', createdAt:Date.now() };
+  DB.reports.push(report); save(); renderChrome();
+  var subject = '[NexaStream Report] ' + sel.value + ' — ' + protocol;
+  var body = [
+    'NexaStream safety report',
+    'Protocol: ' + protocol,
+    'Category: ' + sel.value,
+    'Target type: ' + t.type,
+    'Target ID: ' + t.targetId,
+    'Target owner/channel ID: ' + (ownerId || 'unknown'),
+    'Target URL: ' + targetUrl,
+    'Title/snapshot: ' + String(snapshot || '').slice(0,500),
+    'Reporter: ' + (u ? '@' + u.username : 'anonymous / not logged in'),
+    'Reply email: ' + (contact || 'not provided'),
+    'Date/time: ' + new Date(report.createdAt).toISOString(),
+    '',
+    'Details:',
+    details || '(none provided)',
+    '',
+    'Safety note: do not attach suspected CSAM. This report was prepared in NexaStream and delivered by email to the designated safety contact.'
+  ].join('\n');
+  var href = 'mailto:founder@nexastream.org?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  var st = $('reportStatus');
+  st.innerHTML = '<b>Protocol ' + esc(protocol) + ' prepared.</b><br><a class="btn primary" style="margin-top:10px" href="' + esc(href) + '">Open addressed email and press Send</a><br><span style="font-size:13px">The report reaches NexaStream only after the email is sent. A local copy with this protocol was saved on this device.</span>';
+  st.style.display = 'block';
+  toast('Report email prepared — press Send in your email app to deliver it.');
 });
 
 /* ---------- video cards ---------- */
@@ -1431,7 +1469,8 @@ function commentHTML(c, videoId){
   return '<div class="comment" id="cm-'+c.id+'">'+avatarHTML(author)+'<div class="body"><div class="head"><b>'+esc(author ? author.displayName : 'Unknown')+'</b> · '+timeAgo(c.createdAt)+'</div><p>'+esc(c.text)+'</p><div class="c-actions">'+
     '<button class="linkbtn" data-reply="'+c.id+'">Reply</button>'+
     (u && u.id===c.userId ? '<button class="linkbtn danger" data-delcomment="'+c.id+'">Delete</button>' : '')+
-    '<button class="linkbtn" data-repcomment="'+c.id+'">Report</button></div>'+
+     '<button class="linkbtn" data-repcomment="'+c.id+'">Report</button>'+
+    ((!u || u.id!==c.userId) ? '<button class="linkbtn" data-blockcomment="'+esc(c.userId)+'">Block user</button>' : '')+'</div>'+
     '<div class="reply-slot" id="reply-'+c.id+'"></div></div></div>';
 }
 function repliesHTML(c, videoId){
@@ -1443,7 +1482,8 @@ function bindComments(root, videoId, rerender){
   root.querySelectorAll('[data-delcomment]').forEach(function(b){ b.onclick = function(){
     DB.comments = DB.comments.filter(function(x){ return x.id !== b.getAttribute('data-delcomment'); }); save(); rerender();
   };});
-  root.querySelectorAll('[data-repcomment]').forEach(function(b){ b.onclick = function(){ openReport('comment', b.getAttribute('data-repcomment'), 'You are reporting a comment. Moderators will review it.'); }; });
+  root.querySelectorAll('[data-repcomment]').forEach(function(b){ b.onclick = function(){ openReport('comment', b.getAttribute('data-repcomment'), 'You are reporting a comment.'); }; });
+  root.querySelectorAll('[data-blockcomment]').forEach(function(b){ b.onclick = function(){ blockUser(b.getAttribute('data-blockcomment')); toast('User blocked on this device — their videos and comments are now hidden from you.'); rerender(); }; });
   root.querySelectorAll('[data-reply]').forEach(function(b){ b.onclick = function(){
     if (!requireAuth()) return;
     var slot = $('reply-' + b.getAttribute('data-reply')); if (!slot) return;
@@ -1493,7 +1533,7 @@ function renderWatch(id){
     '<button class="pill'+(likedByMe(v.id)?' liked':'')+'" id="likeBtn">♥ <span>'+fmtCount(likeCount(v.id))+'</span></button>'+
     '<button class="pill" id="shareBtn">Share</button>'+
     '<button class="pill" id="reportBtn">Report</button>'+
-    (v.source==='local' && v.ownerId && !(u && u.id===v.ownerId) ? '<button class="pill" id="blockBtn">Block channel owner</button>' : '')+
+    (v.ownerId && !(u && u.id===v.ownerId) ? '<button class="pill" id="blockBtn">'+(isBlocked(v.ownerId)?'Unblock channel':'Block channel')+'</button>' : '')+
     (u && v.source==='local' && u.id===v.ownerId ? '<button class="pill" id="delVideoBtn" style="color:var(--danger)">Delete video</button>' : '')+
     '</div>'+
     '<div class="desc-box">'+esc(v.desc || 'No description.')+hashBlock+'</div>'+
@@ -1511,7 +1551,7 @@ function renderWatch(id){
   $('likeBtn').onclick = function(){ toggleLike(v.id); renderWatch(v.id); };
   $('shareBtn').onclick = function(){ shareVideo(v); };
   $('reportBtn').onclick = function(){ openReport('video', v.id, 'You are reporting: “'+v.title+'”.'); };
-  var bb = $('blockBtn'); if (bb) bb.onclick = function(){ if (!requireAuth()) return; blockUser(v.ownerId); toast('User blocked — their videos and comments are now hidden from you.'); go('home'); };
+  var bb = $('blockBtn'); if (bb) bb.onclick = function(){ if (isBlocked(v.ownerId)){ unblockUser(v.ownerId); toast('Channel unblocked on this device.'); renderWatch(v.id); } else { blockUser(v.ownerId); toast('Channel blocked on this device — its videos and comments are now hidden from you.'); go('home'); } };
   var dv = $('delVideoBtn'); if (dv) dv.onclick = function(){ DB.videos = DB.videos.filter(function(x){ return x.id!==v.id; }); DB.comments = DB.comments.filter(function(x){ return x.videoId!==v.id; }); save(); idbDel(v.id); toast('Video deleted.'); go('home'); };
   var sb2 = $('subBtn'); if (sb2) sb2.onclick = function(){ toggleSubscribe(ch.id); renderWatch(v.id); };
   var vc = $('viewChanBtn'); if (vc) vc.onclick = function(){ go('channelpage', ch.id); };
@@ -1594,13 +1634,13 @@ function renderChannelPage(id){
   el.innerHTML = '<div class="banner">'+(ch.banner ? '<img src="'+ch.banner+'" alt="">' : '')+'</div>'+
     '<div class="chan-head">'+channelAvatarHTML(ch,'xl')+'<div style="flex:1;min-width:200px"><h1>'+esc(ch.name)+(owner && isPremiumSubscriber(owner) ? ' <span class="pro-badge">PREMIUM</span>' : '')+'</h1><div class="sub">@'+esc(ch.handle)+' · '+fmtCount(subCount(ch.id))+' subscribers · '+vids.length+' videos</div><div class="sub">'+esc(ch.description || '')+'</div>'+(owner && owner.bio ? '<div class="sub">Creator: '+esc(owner.displayName)+' — '+esc(owner.bio)+'</div>' : '')+(ch.walletAddress ? '<div class="sub"><span class="tag" style="background:#12303a;color:#7fd4f2">Wallet-verified channel</span> <span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">'+esc(ch.walletAddress.slice(0,10))+'…'+esc(ch.walletAddress.slice(-6))+'</span> — this channel\u2019s identity is its wallet address, verifiable without any server.</div>' : '')+'</div>'+
     (!(u && u.id===ch.ownerId) ? '<button class="btn '+(isSubbed(ch.id)?'':'primary')+'" id="cpSub">'+(isSubbed(ch.id)?'Subscribed':'Subscribe')+'</button>' : '<button class="btn" id="cpEdit">Edit channel</button>')+
-    (u && u.id!==ch.ownerId ? '<button class="btn ghost" id="cpReport">Report user</button><button class="btn ghost" id="cpBlock">'+(isBlocked(ch.ownerId)?'Unblock user':'Block user')+'</button>' : '')+
+    ((!u || u.id!==ch.ownerId) ? '<button class="btn ghost" id="cpReport">Report user</button><button class="btn ghost" id="cpBlock">'+(isBlocked(ch.ownerId)?'Unblock user':'Block user')+'</button>' : '')+
     '</div><h2 class="section-title">Videos</h2>'+
     (vids.length ? '<div class="grid">'+vids.map(cardHTML).join('')+'</div>' : '<div class="empty"><b>No videos on this channel yet</b></div>');
   var s = $('cpSub'); if (s) s.onclick = function(){ toggleSubscribe(ch.id); renderChannelPage(id); };
   var e = $('cpEdit'); if (e) e.onclick = function(){ go('channel'); };
   var r = $('cpReport'); if (r) r.onclick = function(){ openReport('user', ch.ownerId, 'You are reporting the user behind '+ch.name+' (@'+ch.handle+').'); };
-  var bl = $('cpBlock'); if (bl) bl.onclick = function(){ if (!requireAuth()) return; if (isBlocked(ch.ownerId)){ unblockUser(ch.ownerId); toast('User unblocked.'); } else { blockUser(ch.ownerId); toast('User blocked — their content is hidden from you.'); go('home'); return; } renderChannelPage(id); };
+  var bl = $('cpBlock'); if (bl) bl.onclick = function(){ if (isBlocked(ch.ownerId)){ unblockUser(ch.ownerId); toast('User unblocked.'); } else { blockUser(ch.ownerId); toast('User blocked on this device — their content is hidden from you.'); go('home'); return; } renderChannelPage(id); };
   bindCards(el);
 }
 </script>
@@ -1755,7 +1795,7 @@ function finishUpload(){
 function renderProfile(){
   var el = $('profileContent'); var u = me();
   if (!u){ el.innerHTML = '<div class="empty"><b>Log in to see your profile</b><br><br><button class="btn primary" onclick="openAuth(\'login\')">Log in</button></div>'; return; }
-  var blocked = (DB.blocks[u.id] || []).map(function(id){ return userById(id); }).filter(Boolean);
+  var blockedIds = Array.from(blockedSet()); var blocked = blockedIds.map(function(id){ var bu = userById(id); return bu || { id:id, displayName:String(id).indexOf('backend:')===0 ? 'Backend channel' : 'Blocked account', username:String(id).replace(/^backend:/,''), avatar:null }; });
   var myReports = DB.reports.filter(function(r){ return r.reporterId === u.id; });
   el.innerHTML = '<div class="two-col"><div class="panel"><h2>Your profile</h2><div class="form-ok" id="pfOk"></div><div class="form-err" id="pfErr"></div>'+
     '<div style="display:flex;gap:14px;align-items:center;margin-bottom:16px">'+avatarHTML(u,'lg')+'<div><b>'+esc(u.displayName)+'</b>'+(DB.pro && DB.pro[u.id] ? ' <span class="pro-badge">PRO</span>' : '')+(isPremiumSubscriber(u) ? ' <span class="pro-badge">PREMIUM</span>' : '')+'<div style="color:var(--muted);font-size:13px">@'+esc(u.username)+(isAdmin(u)?' · owner/admin':'')+' · joined '+new Date(u.createdAt).toLocaleDateString()+'</div></div></div>'+
@@ -1765,10 +1805,32 @@ function renderProfile(){
     '<div class="field"><label for="pfPass">New password (leave empty to keep current)</label><input id="pfPass" type="password" autocomplete="new-password"></div>'+
     '<button class="btn primary" id="pfSave">Save profile</button> <button class="btn danger" id="pfLogout">Log out</button></div>'+
     '<div><div class="panel" style="margin-bottom:22px"><h2>Blocked users ('+blocked.length+')</h2>'+
-    (blocked.length ? blocked.map(function(b){ return '<div class="list-row">'+avatarHTML(b)+'<div class="grow"><b>'+esc(b.displayName)+'</b><div style="color:var(--muted);font-size:13px">@'+esc(b.username)+' — their videos and comments are hidden from you</div></div><button class="btn small" data-unblock="'+b.id+'">Unblock</button></div>'; }).join('') : '<p class="kv">You have not blocked anyone. Blocking hides a user\'s videos and comments from your feed.</p>')+'</div>'+
+    (blocked.length ? blocked.map(function(b){ return '<div class="list-row">'+avatarHTML(b)+'<div class="grow"><b>'+esc(b.displayName)+'</b><div style="color:var(--muted);font-size:13px">@'+esc(b.username)+' — their videos and comments are hidden on this device</div></div><button class="btn small" data-unblock="'+esc(b.id)+'">Unblock</button></div>'; }).join('') : '<p class="kv">You have not blocked anyone. Blocking hides a user\'s videos and comments on this device, including backend channels.</p>')+'</div>'+
     '<div class="panel"><h2>Your reports ('+myReports.length+')</h2>'+
-    (myReports.length ? myReports.map(function(r){ return '<div class="list-row"><div class="grow"><b>'+esc(r.reason)+'</b><div style="color:var(--muted);font-size:13px">'+esc(r.type)+' · “'+esc(String(r.snapshot||'').slice(0,60))+'” · '+timeAgo(r.createdAt)+' · status: '+esc(r.status)+'</div></div></div>'; }).join('') : '<p class="kv">You have not reported anything yet.</p>')+'</div></div></div>';
+    (myReports.length ? myReports.map(function(r){ return '<div class="list-row"><div class="grow"><b>'+esc(r.reason)+'</b><div style="color:var(--muted);font-size:13px">'+esc(r.type)+' · “'+esc(String(r.snapshot||'').slice(0,60))+'” · '+timeAgo(r.createdAt)+' · status: '+esc(r.status)+'</div></div></div>'; }).join('') : '<p class="kv">You have not reported anything yet.</p>')+ '</div><div class="panel" style="margin-top:22px;border-color:#5a2b2b"><h2>Delete local account &amp; data</h2><p class="kv">This permanently deletes this local account, its channel, local videos, comments, likes, subscriptions, blocks and live-chat records from this browser/device. It does not delete public blockchain records, copies already shared with peers, or any server/backend-held data. For server-held data, use the official deletion page.</p><p><a href="https://nexastream.org/delete-account.html" target="_blank" rel="noopener">Delete account / data instructions</a></p><button class="btn danger" id="pfDeleteAccount">Delete this local account</button></div></div></div>';
   $('pfLogout').onclick = logout;
+  $('pfDeleteAccount').onclick = function(){
+    if (!confirm('Permanently delete this local NexaStream account and its local data from this browser/device? This cannot be undone.')) return;
+    var uidToDelete = u.id;
+    var videoIds = DB.videos.filter(function(v){ return v.ownerId===uidToDelete; }).map(function(v){ return v.id; });
+    videoIds.forEach(function(id){ idbDel(id); delete localURLs[id]; });
+    DB.videos = DB.videos.filter(function(v){ return v.ownerId!==uidToDelete; });
+    DB.comments = DB.comments.filter(function(c){ return c.userId!==uidToDelete && videoIds.indexOf(c.videoId)<0; });
+    DB.likes = DB.likes.filter(function(x){ return x.userId!==uidToDelete && videoIds.indexOf(x.videoId)<0; });
+    DB.subs = DB.subs.filter(function(x){ return x.userId!==uidToDelete; });
+    DB.channels = DB.channels.filter(function(c){ return c.ownerId!==uidToDelete; });
+    DB.liveChats = (DB.liveChats||[]).filter(function(x){ return x.userId!==uidToDelete; });
+    DB.lives = (DB.lives||[]).filter(function(x){ return x.ownerId!==uidToDelete && x.userId!==uidToDelete; });
+    DB.notifications = (DB.notifications||[]).filter(function(x){ return x.userId!==uidToDelete; });
+    DB.events = (DB.events||[]).filter(function(x){ return x.userId!==uidToDelete; });
+    DB.reports = DB.reports.filter(function(r){ return r.reporterId!==uidToDelete; });
+    delete DB.blocks[uidToDelete];
+    if (DB.payouts) delete DB.payouts[uidToDelete];
+    if (DB.pro) delete DB.pro[uidToDelete];
+    if (DB.premium) delete DB.premium[uidToDelete];
+    DB.users = DB.users.filter(function(x){ return x.id!==uidToDelete; });
+    DB.session = null; save(); toast('Local account and local data deleted from this device.'); renderChrome(); go('home');
+  };
   el.querySelectorAll('[data-unblock]').forEach(function(b){ b.onclick = function(){ unblockUser(b.getAttribute('data-unblock')); toast('User unblocked.'); renderProfile(); }; });
   $('pfSave').onclick = function(){
     var err = $('pfErr'); err.style.display='none';
@@ -1802,7 +1864,7 @@ function renderModeration(){
       (r.status==='open' ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn small" data-mdismiss="'+r.id+'">Dismiss report</button>'+(canRemove ? '<button class="btn small danger" data-mremove="'+r.id+'">Remove reported '+(r.type==='video'?'video':'comment')+'</button>' : '')+(targetUser ? '<button class="btn small danger" data-mblock="'+r.id+'">Block reported user</button>' : '')+'</div>' : '')+'</div>';
   }
   el.innerHTML = '<h2 class="section-title">Moderation panel <span class="tag">Admin</span></h2>'+
-    '<p style="color:var(--muted);font-size:14.5px;line-height:1.6;max-width:680px">Every open report filed in this browser lands here. Actions take effect immediately across the whole app: removed content disappears, and blocked users are hidden and suspended locally.</p>'+
+    '<p style="color:var(--muted);font-size:14.5px;line-height:1.6;max-width:680px">Reports prepared in this browser are copied here; the authoritative delivery channel is the addressed email to founder@nexastream.org. This local panel can remove local content and suspend local accounts, but it cannot remove backend-hosted content by itself — backend reports must be actioned by the designated safety contact after the email is received.</p>'+
     '<h3 style="font-size:16px;margin:22px 0 12px">Open reports ('+open.length+')</h3>'+
     (open.length ? open.map(card).join('') : '<div class="empty"><b>Queue is clear</b>No open reports right now.</div>')+
     (closed.length ? '<h3 style="font-size:16px;margin:26px 0 12px">Handled ('+closed.length+')</h3>'+closed.map(card).join('') : '');
@@ -1817,7 +1879,7 @@ function renderModeration(){
     var r = DB.reports.find(function(x){ return x.id===b.getAttribute('data-mblock'); }); if (!r || !r.targetOwnerId) return;
     blockUser(r.targetOwnerId);
     var tu = userById(r.targetOwnerId); if (tu) tu.suspended = true;
-    r.status = 'actioned — user blocked'; save(); toast('User blocked and suspended locally.'); renderModeration(); renderChrome();
+    r.status = 'actioned — user blocked'; save(); toast('User blocked on this device and suspended locally where applicable.'); renderModeration(); renderChrome();
   }; });
 }
 
