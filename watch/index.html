@@ -4556,8 +4556,10 @@ window.renderSecurity = renderSecurity;
 <script>
 /* ================= Sign-in hub — all login methods =================
    Email+password (above) plus: Ethereum (SIWE, verified in-browser),
-   Passkeys (WebAuthn), Google / Microsoft / X / Discord (OAuth 2.0 + PKCE),
-   Facebook (client-side token via the login dialog), GitHub (Device Flow),
+   Passkeys (WebAuthn), Google (Google Identity Services ID token),
+   Microsoft / X / Discord (OAuth 2.0 + PKCE), Facebook (client-side token
+   via the login dialog), GitHub (OAuth redirect; token exchange honestly
+   pending a server, since it requires the client secret),
    Apple (authorize flow built; code exchange honestly pending a server) and
    Phone/SMS (Firebase only — it needs no secret in the browser; a classic
    SMS provider needs a server-held sender and stays pending).
@@ -4570,11 +4572,11 @@ window.renderSecurity = renderSecurity;
 
 /* ---------- provider configuration (owner-entered, stored locally) ---------- */
 var PROV_KEY = 'nexastream_login_providers_v1';
-var PROV = { google:'', apple:'', facebook:'', github:'', microsoft:'', x:'', discord:'',
+var PROV = { google:'685247742394-oj7tv3pcb67l3s3kso2so6urnpp9vvq9.apps.googleusercontent.com', apple:'', facebook:'', github:'Ov23liA94E1LNHwcbvCh', microsoft:'', x:'', discord:'',
   phone:{ provider:'', firebaseApiKey:'', firebaseAuthDomain:'', firebaseProjectId:'', firebaseAppId:'' } };
 try {
   var _praw = localStorage.getItem(PROV_KEY);
-  if (_praw){ var _pj = JSON.parse(_praw); for (var _pk in _pj){ if (_pk === 'phone') PROV.phone = Object.assign(PROV.phone, _pj.phone || {}); else if (_pk in PROV) PROV[_pk] = _pj[_pk]; } }
+  if (_praw){ var _pj = JSON.parse(_praw); for (var _pk in _pj){ if (_pk === 'phone') PROV.phone = Object.assign(PROV.phone, _pj.phone || {}); else if (_pk in PROV && _pj[_pk]) PROV[_pk] = _pj[_pk]; } }
 } catch(e){}
 function provSaveAll(){ try { localStorage.setItem(PROV_KEY, JSON.stringify(PROV)); } catch(e){} }
 /* Scrub pass: an earlier version of this page let the owner save an SMS
@@ -4793,6 +4795,50 @@ var OAUTH_PROVIDERS = {
   x:         { auth: 'https://twitter.com/i/oauth2/authorize', token: 'https://api.twitter.com/2/oauth2/token', scope: 'tweet.read users.read offline.access' },
   discord:   { auth: 'https://discord.com/oauth2/authorize', token: 'https://discord.com/api/oauth2/token', scope: 'identify email' }
 };
+
+/* ---------- Google — Google Identity Services (ID token, no secret) ---------- */
+var _gisLoading = null;
+function loadGis(){
+  if (window.google && google.accounts && google.accounts.id) return Promise.resolve();
+  if (_gisLoading) return _gisLoading;
+  _gisLoading = new Promise(function(resolve, reject){
+    var sc = document.createElement('script');
+    sc.src = 'https://accounts.google.com/gsi/client';
+    sc.async = true; sc.defer = true;
+    sc.onload = function(){ resolve(); };
+    sc.onerror = function(){ _gisLoading = null; reject(new Error('could not load Google Identity Services')); };
+    document.head.appendChild(sc);
+  });
+  return _gisLoading;
+}
+function googleLogin(){
+  authFlowClear();
+  if (!provReady('google')){ authStatus('err', 'Google sign-in is pending — the owner has not configured it yet.'); return; }
+  authStatus('info', 'Opening Google sign-in…');
+  loadGis().then(function(){
+    google.accounts.id.initialize({
+      client_id: PROV.google,
+      callback: function(resp){
+        try {
+          if (!resp || !resp.credential) throw new Error('Google returned no credential');
+          var c = decodeJwt(resp.credential);
+          if (c.aud !== PROV.google) throw new Error('ID token audience mismatch');
+          if (c.iss !== 'https://accounts.google.com' && c.iss !== 'accounts.google.com') throw new Error('ID token issuer mismatch');
+          if (!c.exp || c.exp * 1000 < Date.now()) throw new Error('ID token expired');
+          authFlowClear();
+          finishExternalLogin('google', { sub: c.sub, name: c.name || c.email, email: c.email || null, picture: c.picture || null });
+        } catch(e){ authStatus('err', 'Google sign-in failed: ' + e.message); }
+      }
+    });
+    var box = $('authFlowBox');
+    if (box){
+      box.innerHTML = '<p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin:4px 0">Choose your Google account:</p><div id="gisBtn"></div>';
+      google.accounts.id.renderButton($('gisBtn'), { theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill' });
+    }
+    google.accounts.id.prompt();
+  }).catch(function(e){ authStatus('err', 'Google sign-in failed: ' + e.message); });
+}
+
 function startOAuth(key){
   var cfg = OAUTH_PROVIDERS[key];
   if (!provReady(key)){ authStatus('err', providerLabel(key) + ' sign-in is pending — the owner has not configured it yet.'); return; }
@@ -4862,43 +4908,20 @@ function appleAuthorizeUrl(){
   return 'https://appleid.apple.com/auth/authorize?' + q.toString();
 }
 
-/* ---------- 7. GitHub — OAuth Device Flow (Client ID only, no secret) ---------- */
-var ghPollTimer = null;
+/* ---------- 7. GitHub — OAuth redirect; token exchange pending a server ----------
+   The button starts the real GitHub OAuth authorization with the public
+   Client ID and redirect https://nexastream.org/. Exchanging the returned
+   code for an access token requires the OAuth App client secret, which must
+   never live in this static page, so completion is honestly pending a
+   server-side exchange — no login is faked. */
 function githubLogin(){
   authFlowClear();
   if (!provReady('github')){ authStatus('err', 'GitHub sign-in is pending — the owner has not added a GitHub OAuth App Client ID yet.'); return; }
-  authStatus('info', 'Contacting GitHub for a device code…');
-  fetch('https://github.com/login/device/code', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ client_id: PROV.github, scope: 'read:user user:email' }) })
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      if (!d.device_code) throw new Error(d.error_description || d.error || 'GitHub did not return a device code');
-      $('authFlowBox').innerHTML = '<p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin:4px 0">Open <a href="' + esc(d.verification_uri || 'https://github.com/login/device') + '" target="_blank" rel="noopener">github.com/login/device</a> and enter this code:</p>' +
-        '<div class="bigcode">' + esc(d.user_code) + '</div>' +
-        '<p style="font-size:13px;color:var(--muted)" id="ghPollStatus">Waiting for you to authorize on GitHub — this panel polls GitHub automatically.</p>' +
-        '<button class="btn small" id="ghCancel" type="button">Cancel</button>';
-      $('ghCancel').onclick = function(){ if (ghPollTimer) clearTimeout(ghPollTimer); authFlowClear(); authStatus('info', 'GitHub sign-in cancelled.'); };
-      var interval = Math.max(5, d.interval || 5) * 1000, deadline = Date.now() + (d.expires_in || 900) * 1000;
-      function poll(){
-        if (Date.now() > deadline){ var s0 = $('ghPollStatus'); if (s0) s0.textContent = 'That code expired — start GitHub sign-in again.'; return; }
-        fetch('https://github.com/login/oauth/access_token', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ client_id: PROV.github, device_code: d.device_code, grant_type: 'urn:ietf:params:oauth:grant-type:device_code' }) })
-          .then(function(r){ return r.json(); })
-          .then(function(t){
-            if (t.access_token){
-              fetch('https://api.github.com/user', { headers: { 'Authorization': 'Bearer ' + t.access_token, 'Accept': 'application/vnd.github+json' } })
-                .then(function(r){ return r.json(); })
-                .then(function(u){ authFlowClear(); finishExternalLogin('github', { sub: String(u.id), name: u.name || u.login, email: u.email || null, picture: u.avatar_url || null }); })
-                .catch(function(e){ authStatus('err', 'GitHub profile fetch failed: ' + e.message); });
-              return;
-            }
-            if (t.error === 'authorization_pending'){ ghPollTimer = setTimeout(poll, interval); return; }
-            if (t.error === 'slow_down'){ interval += 5000; ghPollTimer = setTimeout(poll, interval); return; }
-            var s = $('ghPollStatus'); if (s) s.textContent = 'GitHub sign-in ended: ' + (t.error_description || t.error || 'unknown error');
-          })
-          .catch(function(e){ var s = $('ghPollStatus'); if (s) s.textContent = 'Network error while polling GitHub: ' + e.message; });
-      }
-      ghPollTimer = setTimeout(poll, interval);
-    })
-    .catch(function(e){ authStatus('err', 'GitHub device flow failed: ' + (e && e.message ? e.message : e) + '. If the browser blocked the request to github.com (CORS), the flow cannot complete from this static page — no login was faked.'); });
+  var state = nxRandHex(16);
+  ssSet('nx_oauth', JSON.stringify({ provider: 'github', state: state, ts: Date.now() }));
+  var q = new URLSearchParams({ client_id: PROV.github, redirect_uri: 'https://nexastream.org/', scope: 'read:user user:email', state: state });
+  authStatus('info', 'Opening GitHub…');
+  location.assign('https://github.com/login/oauth/authorize?' + q.toString());
 }
 
 /* ---------- 10. Phone / SMS ---------- */
@@ -4997,14 +5020,14 @@ function renderAuthMethods(){
     h += methodBtn('mPasskeyOff', 'PK', 'Passkey', 'WebAuthn is not available in this browser', true, false);
   }
   h += provReady('google')
-    ? methodBtn('mGoogle', 'G', 'Continue with Google', 'OAuth 2.0 + PKCE — opens Google', false, true)
+    ? methodBtn('mGoogle', 'G', 'Continue with Google', 'Google Identity Services — choose your Google account', false, true)
     : methodBtn('mGoogle', 'G', 'Continue with Google', 'Needs your Google Cloud OAuth Client ID — the owner adds it in Login providers', true, false);
   h += methodBtn('mApple', 'A', 'Continue with Apple', provReady('apple') ? 'Services ID saved — still pending: needs a server to exchange the code, Apple requires a signed client secret' : 'Needs a server to exchange the code — Apple requires a signed client secret', true, false);
   h += provReady('facebook')
     ? methodBtn('mFacebook', 'f', 'Continue with Facebook', 'Opens the Facebook login dialog', false, true)
     : methodBtn('mFacebook', 'f', 'Continue with Facebook', 'Needs your Facebook App ID — the owner adds it in Login providers', true, false);
   h += provReady('github')
-    ? methodBtn('mGithub', 'GH', 'Continue with GitHub', 'Device flow — you approve a code on github.com', false, true)
+    ? methodBtn('mGithub', 'GH', 'Continue with GitHub', 'Opens GitHub — completion pending a server token exchange', false, true)
     : methodBtn('mGithub', 'GH', 'Continue with GitHub', 'Needs your GitHub OAuth App Client ID — the owner adds it in Login providers', true, false);
   h += provReady('microsoft')
     ? methodBtn('mMicrosoft', 'M', 'Continue with Microsoft', 'OAuth 2.0 + PKCE — opens Microsoft', false, true)
@@ -5022,7 +5045,7 @@ function renderAuthMethods(){
   wire('mEth', siweLogin);
   wire('mPasskeyLogin', passkeyLogin);
   wire('mPasskeyCreate', passkeyCreate);
-  wire('mGoogle', function(){ startOAuth('google'); });
+  wire('mGoogle', googleLogin);
   wire('mFacebook', startFacebook);
   wire('mGithub', githubLogin);
   wire('mMicrosoft', function(){ startOAuth('microsoft'); });
@@ -5045,6 +5068,12 @@ function handleAuthReturn(){
     return;
   }
   var code = q.get('code');
+  if (code && pending && pending.provider === 'github'){
+    var stG = q.get('state'); ssDel('nx_oauth'); cleanAuthUrl(); openAuth('login');
+    if (stG !== pending.state){ authStatus('err', 'GitHub sign-in refused: OAuth state mismatch.'); return; }
+    authStatus('err', 'GitHub authorized NexaStream, but sign-in cannot complete yet: exchanging the code for a token requires a server holding the client secret, which this static site does not have. No login was faked — please use email, Ethereum, passkey or Google for now.');
+    return;
+  }
   if (code && pending && OAUTH_PROVIDERS[pending.provider]){
     var key = pending.provider, verifier = pending.verifier, st2 = q.get('state');
     ssDel('nx_oauth'); cleanAuthUrl();
@@ -5084,10 +5113,10 @@ function renderProviders(){
   h += provRow('Email + password', 'Built in. Passwords are hashed with SHA-256 and never stored in plain text; sessions persist in this browser and log out clears them. No configuration needed.', provBadge(true, ''), '');
   h += provRow('Ethereum (SIWE)', 'Built in. The visitor signs a message with an injected wallet (MetaMask); the signature is verified in-browser with real secp256k1 recovery before an account is opened. No configuration needed.', provBadge(true, ''), '');
   h += provRow('Passkey (WebAuthn)', 'Built in. Real passkey registration and sign-in through the browser\u2019s WebAuthn API; credentials are created by the device and the credential ID is stored locally. No configuration needed.', provBadge(passkeySupported(), 'UNAVAILABLE IN THIS BROWSER'), '');
-  h += provRow('Google', 'Real OAuth 2.0 Authorization Code flow with PKCE against accounts.google.com. Create an OAuth 2.0 Client ID (Web application) in Google Cloud Console → APIs &amp; Services → Credentials.', provBadge(provReady('google'), 'PENDING — MISSING CLIENT ID'), provInput('pvGoogle', 'Google OAuth Client ID', PROV.google, '….apps.googleusercontent.com'));
+  h += provRow('Google', 'Google Identity Services ID-token sign-in with the built-in public Web Client ID created by the owner on 2026-12-19. No secret is used or stored.', provBadge(provReady('google'), 'PENDING — MISSING CLIENT ID'), provInput('pvGoogle', 'Google OAuth Client ID', PROV.google, '….apps.googleusercontent.com'));
   h += provRow('Apple', 'The authorize flow is built, but Apple requires the code exchange to be authenticated with a client secret — an ES256 JWT signed with your team\u2019s .p8 key. That signing must happen on a server, so Apple sign-in stays pending here no matter what is entered.', '<span class="badge-pend">PENDING — NEEDS A SERVER</span>', provInput('pvApple', 'Apple Services ID', PROV.apple, 'e.g. org.nexastream.signin'));
   h += provRow('Facebook', 'Real client-side token flow through the Facebook login dialog. Create an app at developers.facebook.com and add Facebook Login with this page\u2019s domain.', provBadge(provReady('facebook'), 'PENDING — MISSING APP ID'), provInput('pvFacebook', 'Facebook App ID', PROV.facebook, 'Numeric App ID'));
-  h += provRow('GitHub', 'Real OAuth Device Flow — works with a Client ID only, no secret. Create an OAuth App at github.com → Settings → Developer settings and enable “Device Flow”.', provBadge(provReady('github'), 'PENDING — MISSING CLIENT ID'), provInput('pvGithub', 'GitHub OAuth App Client ID', PROV.github, 'e.g. Ov23li…'));
+  h += provRow('GitHub', 'OAuth redirect to https://nexastream.org/ with the built-in public Client ID created by the owner on 2026-12-19. Completing sign-in needs a server to exchange the code with the client secret — pending, never faked.', provBadge(provReady('github'), 'PENDING — MISSING CLIENT ID'), provInput('pvGithub', 'GitHub OAuth App Client ID', PROV.github, 'e.g. Ov23li…'));
   h += provRow('Microsoft', 'Real OAuth 2.0 + PKCE against the Microsoft identity platform. Register an app in Microsoft Entra ID (Azure portal) as a Single-page application with this redirect URI.', provBadge(provReady('microsoft'), 'PENDING — MISSING CLIENT ID'), provInput('pvMicrosoft', 'Microsoft Entra Application (client) ID', PROV.microsoft, 'GUID'));
   h += provRow('X (Twitter)', 'Real OAuth 2.0 + PKCE. Create a project/app in the X Developer Portal, enable OAuth 2.0 (Web App) and register this redirect URI. Note: X\u2019s token endpoint may require a confidential client, in which case the exchange needs a server too — the flow reports the real error if X refuses.', provBadge(provReady('x'), 'PENDING — MISSING CLIENT ID'), provInput('pvX', 'X Client ID', PROV.x, 'Client ID from the X Developer Portal'));
   h += provRow('Discord', 'Real OAuth 2.0 + PKCE. Create an application at discord.dev, add this redirect URI under OAuth2 → Redirects.', provBadge(provReady('discord'), 'PENDING — MISSING CLIENT ID'), provInput('pvDiscord', 'Discord Application Client ID', PROV.discord, 'Numeric Client ID'));
