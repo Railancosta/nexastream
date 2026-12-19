@@ -1,3 +1,16 @@
+-- =====================================================================
+-- AVISO: DADOS DEMO / FICTÍCIOS — AMBIENTE LOCAL E TESTE MANUAL APENAS
+-- =====================================================================
+-- Este arquivo (seed.sql) contém usuários, vídeos, saldos e transações
+-- fictícios de demonstração. NUNCA aplique em produção nem em banco
+-- remoto (ex.: wrangler d1 execute --remote), e nunca de forma
+-- automática em CI/CD. O workflow deploy-api.yml NÃO executa este seed
+-- de propósito; ele aplica apenas schema.sql.
+-- Uso permitido: popular um banco local/descartável para desenvolvimento
+-- e teste manual. Qualquer outro uso exige aprovação manual expressa
+-- do dono.
+-- =====================================================================
+
 -- Seed data for NexaStream
 -- Note: passwords are hashed with PBKDF2-SHA256, 100k iterations
 -- Default password for test users: "password123"

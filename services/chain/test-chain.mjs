@@ -1,5 +1,7 @@
 // ---------------------------------------------------------------------------
 // Blockchain Integration Tests (Item 39 — Test First)
+// Honest-state contract: mainnet not launched, network local-experimental, not audited, value US$ 0.
+// Official NXST (Cosmos SDK) planned max supply is 1 billion and is NOT launched; NST is a legacy local experiment.
 // Run: node services/chain/server.js & sleep 1 && node services/chain/test-chain.mjs
 // ---------------------------------------------------------------------------
 
@@ -49,7 +51,7 @@ describe('Faucet', () => {
     assert.ok(data.txId || data.error);
   });
 
-  it('faucet caps at 1000 NST', async () => {
+  it('faucet caps at 1000 experimental NST (no value)', async () => {
     const { data: w } = await api(BASE + '/api/chain/wallet', 'POST');
     const { status, data } = await api(BASE + '/api/chain/faucet', 'POST', { to: w.address, amount: 999999 });
     assert.strictEqual(status, 200);
@@ -139,14 +141,21 @@ describe('Mining', () => {
 
 // --- CHAIN INFO TESTS ---
 describe('Chain Info', () => {
-  it('returns chain status with mainnet', async () => {
+  it('returns honest not-launched local-experimental chain status', async () => {
     const { status, data } = await api(BASE + '/api/chain');
     assert.strictEqual(status, 200);
-    assert.strictEqual(data.network, 'mainnet');
+    assert.strictEqual(data.network, 'local-experimental');
+    assert.strictEqual(data.status, 'NOT_LAUNCHED');
+    assert.strictEqual(data.community_audited, false);
+    assert.strictEqual(data.mainnet_launched, false); // mainnet not launched
+    assert.strictEqual(data.value_usd, 0);
+    assert.strictEqual(data.isRealAsset, false);
     assert.ok(typeof data.height === 'number');
     assert.ok(typeof data.difficulty === 'number');
     assert.ok(typeof data.reward === 'number');
+    // Legacy NST cap is a local dev parameter only, never a real-asset supply claim.
     assert.strictEqual(data.maxSupply, 55000000);
+    assert.strictEqual(data.supplyKind, 'legacy-local-experiment-only');
   });
 
   it('returns recent blocks', async () => {
@@ -172,8 +181,13 @@ describe('Chain Verification', () => {
     assert.strictEqual(data.valid, true);
     assert.ok(data.height >= 0);
     assert.ok(data.assinaturasVerificadas >= 0);
-    assert.strictEqual(data.network, 'mainnet');
+    assert.strictEqual(data.network, 'local-experimental');
+    assert.strictEqual(data.status, 'NOT_LAUNCHED');
+    assert.strictEqual(data.community_audited, false);
+    assert.strictEqual(data.mainnet_launched, false); // mainnet not launched
+    assert.strictEqual(data.value_usd, 0);
     assert.strictEqual(data.maxSupply, 55000000);
+    assert.strictEqual(data.supplyKind, 'legacy-local-experiment-only');
   });
 });
 
@@ -203,7 +217,11 @@ describe('Explorer', () => {
   it('returns chain overview', async () => {
     const { status, data } = await api(EXPLORER + '/api/explorer');
     assert.strictEqual(status, 200);
-    assert.strictEqual(data.network, 'mainnet');
+    assert.strictEqual(data.network, 'local-experimental');
+    assert.strictEqual(data.status, 'NOT_LAUNCHED');
+    assert.strictEqual(data.community_audited, false);
+    assert.strictEqual(data.mainnet_launched, false); // mainnet not launched
+    assert.strictEqual(data.value_usd, 0);
     assert.ok(typeof data.height === 'number');
     assert.ok(Array.isArray(data.blocks));
   });
@@ -211,6 +229,10 @@ describe('Explorer', () => {
   it('returns chain stats', async () => {
     const { status, data } = await api(EXPLORER + '/api/explorer/stats');
     assert.strictEqual(status, 200);
+    assert.strictEqual(data.network, 'local-experimental');
+    assert.strictEqual(data.status, 'NOT_LAUNCHED');
+    assert.strictEqual(data.community_audited, false);
+    assert.strictEqual(data.value_usd, 0);
     assert.ok(typeof data.totalWallets === 'number');
     assert.ok(typeof data.activeAddresses === 'number');
   });
@@ -242,13 +264,21 @@ describe('Health', () => {
     const { status, data } = await api(BASE + '/api/health');
     assert.strictEqual(status, 200);
     assert.ok(data.ok);
-    assert.strictEqual(data.network, 'mainnet');
+    assert.strictEqual(data.network, 'local-experimental');
+    assert.strictEqual(data.status, 'NOT_LAUNCHED');
+    assert.strictEqual(data.community_audited, false);
+    assert.strictEqual(data.mainnet_launched, false); // mainnet not launched
+    assert.strictEqual(data.value_usd, 0);
   });
 
   it('explorer health endpoint', async () => {
     const { status, data } = await api(EXPLORER + '/api/health');
     assert.strictEqual(status, 200);
     assert.ok(data.ok);
+    assert.strictEqual(data.network, 'local-experimental');
+    assert.strictEqual(data.status, 'NOT_LAUNCHED');
+    assert.strictEqual(data.community_audited, false);
+    assert.strictEqual(data.value_usd, 0);
   });
 });
 

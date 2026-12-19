@@ -1,4 +1,9 @@
-"""NexaStream Python SDK (Item 26)"""
+"""NexaStream Python SDK (Item 26)
+
+Honest chain state: NexaStream Chain (NXST, Cosmos SDK) is NOT launched — no mainnet,
+no listing/liquidity, value US$ 0, planned max supply 1 billion, not community-audited.
+The local chain endpoint is a legacy NST experiment (local-experimental) with no value.
+"""
 import urllib.request, json
 
 class NexaStream:
@@ -14,9 +19,12 @@ class NexaStream:
     def feed(self): return self._req(self.api+'/api/reco/feed')
     def live_streams(self): return self._req(self.api+'/api/live/streams')
     def chain_info(self): return self._req(self.chain+'/api/chain')
-    def mainnet_gate(self): return self._req(self.chain+'/api/chain/mainnet-gate')
+    def chain_launch_status(self): return self._req(self.chain+'/api/chain')  # reports NOT_LAUNCHED / local-experimental
+    # Deprecated alias kept for compatibility; mainnet not launched, never a launched network.
+    def mainnet_gate(self): return self.chain_launch_status()
     def create_wallet(self): return self._req(self.chain.replace('3008','3009')+'/api/wallet/create')
 
 if __name__=='__main__':
     ns = NexaStream()
-    print("Gate:", json.dumps(ns.mainnet_gate(), indent=2) if ns.mainnet_gate() else "offline")
+    status = ns.chain_launch_status()
+    print("Chain status (not launched):", json.dumps(status, indent=2) if status else "offline")

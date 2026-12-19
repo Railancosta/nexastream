@@ -1,17 +1,19 @@
 // ---------------------------------------------------------------------------
-// NexaStream Blockchain — MAINNET (Item 40 — community-audited launch)
+// NexaStream Blockchain — LOCAL EXPERIMENT ONLY (mainnet not launched, not community-audited)
+// Official NexaStream Chain (NXST, Cosmos SDK) is NOT launched: no mainnet, no listing/liquidity,
+// value US$ 0, planned max supply 1 billion. NST here is an old local experiment with no value.
 // Port 3008 | Zero npm deps (node:http + node:crypto + node:sqlite)
 //
 // Features:
 //   - SHA-256 PoW with dynamic difficulty adjustment
 //   - secp256k1 ECDSA wallets (real crypto, Item 15)
-//   - 55M NST max supply (Item 14)
+//   - Legacy NST experimental supply cap, local dev parameter only (Item 14)
 //   - Block rewards from treasury (10 NST/block)
 //   - Transaction fees + replay protection
 //   - Persistent SQLite storage
 //   - Full chain verification (hashes + signatures)
 //   - Staking/delegation support (PoS hybrid)
-//   - Mainnet status (community-audited, Item 62)
+//   - Honest status: NOT_LAUNCHED / local-experimental (no mainnet, not audited)
 // ---------------------------------------------------------------------------
 
 const http = require('node:http');
@@ -41,7 +43,14 @@ db.exec(`
 `);
 
 // --- Constants ---
+// Legacy local-experiment cap only — not a real asset, no value (official NXST planned max supply: 1 billion, not launched).
 const MAX_SUPPLY = 55_000_000;
+const HONEST_STATUS = {
+  status: 'NOT_LAUNCHED', network: 'local-experimental',
+  community_audited: false, mainnet_launched: false, value_usd: 0,
+  official_chain: 'NXST (Cosmos SDK) not launched; planned max supply 1000000000; no listing or liquidity; value US$ 0',
+  legacy_experiment: 'NST is an old local experiment only, with no value and no real asset'
+};
 const INITIAL_DIFF = 2;  // starts at 2 leading zeros
 const REWARD = 10;        // NST per block
 const FEE_RATE = 0.001;   // 0.1% fee on transfers
@@ -68,16 +77,20 @@ if (!g0) {
   TREASURY_ADDR = sha(pub).slice(0, 40);
   db.prepare('INSERT OR IGNORE INTO wallets VALUES (?,?,?,?)').run(TREASURY_ADDR, pub, priv, Date.now());
   db.prepare('INSERT OR IGNORE INTO balances VALUES (?,?)').run(TREASURY_ADDR, MAX_SUPPLY);
-  const txs = JSON.stringify([{ type: 'genesis', to: TREASURY_ADDR, amount: MAX_SUPPLY, ts: Date.now() }]);
+  const txs = JSON.stringify([{ type: 'local-experimental-genesis', to: TREASURY_ADDR, amount: MAX_SUPPLY, ts: Date.now() }]);
   const base = { idx: 0, prev: '0'.repeat(64), ts: Date.now(), miner: 'genesis', txs, difficulty: INITIAL_DIFF };
   const hash = sha(JSON.stringify(base));
   db.prepare('INSERT INTO blocks VALUES (?,?,?,?,?,?,?,?)').run(0, hash, base.prev, base.ts, base.miner, 0, txs, INITIAL_DIFF);
-  db.prepare("INSERT OR REPLACE INTO chain_meta VALUES ('network','mainnet')").run();
+  db.prepare("INSERT OR REPLACE INTO chain_meta VALUES ('network','local-experimental')").run();
+  db.prepare("INSERT OR REPLACE INTO chain_meta VALUES ('status','NOT_LAUNCHED')").run();
   db.prepare("INSERT OR REPLACE INTO chain_meta VALUES ('genesis_time',?)").run(String(Date.now()));
-  console.log('GENESIS OK — 55M NST treasury at ' + TREASURY_ADDR.slice(0, 12) + '...');
+  console.log('LOCAL EXPERIMENTAL GENESIS OK (mainnet not launched) — legacy NST dev treasury at ' + TREASURY_ADDR.slice(0, 12) + '...');
 } else {
   TREASURY_ADDR = JSON.parse(g0.txs)[0].to;
 }
+// Honest-label correction for pre-existing local DBs: never report a launched network.
+db.prepare("INSERT OR REPLACE INTO chain_meta VALUES ('network','local-experimental')").run();
+db.prepare("INSERT OR REPLACE INTO chain_meta VALUES ('status','NOT_LAUNCHED')").run();
 
 // --- Helpers ---
 function json(res, code, obj) {
@@ -322,7 +335,7 @@ function verifyChain() {
 
     // Transaction signature verification
     for (const tx of JSON.parse(b.txs)) {
-      if (tx.type === 'genesis') continue;
+      if (tx.type === 'genesis' || tx.type === 'local-experimental-genesis') continue; // historical local blocks
       const w = db.prepare('SELECT pubkey FROM wallets WHERE address=?').get(tx.from);
       const canon = JSON.stringify({ from: tx.from, to: tx.to, amount: tx.amount, nonce: tx.nonce, ts: tx.ts });
       if (!w || !verify(w.pubkey, canon, tx.sig)) {
@@ -341,9 +354,9 @@ function verifyChain() {
     totalBlocks: blocks.length,
     assinaturasVerificadas: checked,
     assinaturasInvalidas: sigErrors,
-    maxSupply: MAX_SUPPLY,
-    circulating: db.prepare('SELECT SUM(amount) s FROM balances').get().s,
-    network: 'mainnet'
+    ...HONEST_STATUS,
+    maxSupply: MAX_SUPPLY, supplyKind: 'legacy-local-experiment-only', isRealAsset: false,
+    circulating: db.prepare('SELECT SUM(amount) s FROM balances').get().s
   };
 }
 
@@ -365,13 +378,13 @@ const server = http.createServer(async (req, res) => {
   // --- Wallet ---
   if (p === '/api/chain/wallet' && req.method === 'POST') return json(res, 200, newWallet());
 
-  // --- Faucet (mainnet: limited, testnet: generous) ---
+  // --- Faucet (local-experimental devnet only; tokens have no value) ---
   if (p === '/api/chain/faucet' && req.method === 'POST') {
     const reqAmount = body.amount === undefined ? 100 : body.amount;
     if (typeof reqAmount !== 'number' || !Number.isFinite(reqAmount) || reqAmount <= 0) {
       return json(res, 400, { error: 'amount deve ser um numero finito maior que zero' });
     }
-    const amount = Math.min(reqAmount, 1000); // max 1000 NST per faucet call
+    const amount = Math.min(reqAmount, 1000); // max 1000 experimental NST per faucet call (no value)
     const tr = db.prepare('SELECT * FROM wallets WHERE address=?').get(TREASURY_ADDR);
     return json(res, 200, submitTx({ from: TREASURY_ADDR, to: body.to, amount, privateKey: tr.privkey }));
   }
@@ -411,8 +424,9 @@ const server = http.createServer(async (req, res) => {
     const blocks = db.prepare('SELECT idx, hash, miner, ts, difficulty FROM blocks ORDER BY idx DESC LIMIT 10').all();
     const totalSupply = db.prepare('SELECT SUM(amount) s FROM balances').get().s || 0;
     return json(res, 200, {
-      network: 'mainnet', height, difficulty: diff, reward,
+      ...HONEST_STATUS, height, difficulty: diff, reward,
       totalSupply: Math.round(totalSupply * 1e4) / 1e4, maxSupply: MAX_SUPPLY,
+      supplyKind: 'legacy-local-experiment-only', isRealAsset: false,
       circulating: Math.round((MAX_SUPPLY - totalSupply + db.prepare('SELECT amount FROM balances WHERE address=?').get(TREASURY_ADDR)?.amount || 0) * 1e4) / 1e4,
       consensus: 'PoW-secp256k1', blocks
     });
@@ -455,7 +469,7 @@ const server = http.createServer(async (req, res) => {
   if (p === '/api/health') {
     const height = db.prepare('SELECT MAX(idx) h FROM blocks').get().h || 0;
     const mempool = db.prepare('SELECT COUNT(*) c FROM mempool').get().c;
-    return json(res, 200, { ok: true, service: 'chain', network: 'mainnet', height, mempool, uptime: process.uptime() | 0 });
+    return json(res, 200, { ok: true, service: 'chain', ...HONEST_STATUS, height, mempool, uptime: process.uptime() | 0 });
   }
 
   json(res, 404, { error: 'rota nao encontrada' });
@@ -466,5 +480,5 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(process.env.PORT || 3008, () => {
   const height = db.prepare('SELECT MAX(idx) h FROM blocks').get().h || 0;
-  console.log('NST Chain MAINNET: http://localhost:' + (process.env.PORT || 3008) + ' (height=' + height + ')');
+  console.log('NST local-experimental chain (mainnet not launched): http://localhost:' + (process.env.PORT || 3008) + ' (height=' + height + ')');
 });

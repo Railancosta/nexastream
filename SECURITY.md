@@ -56,6 +56,27 @@ not authorize testing against third-party infrastructure.
   commit / release notes.
 - If a report is valid, we will work on a fix and let you know when it ships.
 
+## Leaked JWT secret — rotation / mitigation
+
+A `JWT_SECRET` value was exposed in this repository's history. Treat
+that value as **permanently compromised**:
+
+- **Never reuse it** — not in production, staging, or any environment
+  that touches real accounts or data. Removing it from the current
+  tree does not un-leak it; anyone with the history has it.
+- At the first deploy of any backend that signs tokens, generate a
+  **brand-new secret outside the repository** (provider secret
+  generator / secret manager), and inject it only through the
+  provider's secret store or environment variables. Never commit it,
+  never paste it into chat, issues, or logs.
+- If any running service was ever started with the leaked value,
+  rotate immediately: set a fresh secret, restart/redeploy so old
+  tokens signed with the leaked value stop validating, and expect
+  existing sessions to be invalidated (users sign in again).
+- The same rule applies to any other credential found in history:
+  rotate first, then clean up — history rewriting alone is not
+  mitigation.
+
 ## Never send us secrets
 
 Never include private keys, seed phrases, passwords, or API tokens in a
