@@ -10,7 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: wss: ws: blob: data:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' blob: https: data:; connect-src 'self' https: wss: ws:; font-src 'self' https: data:; frame-src https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <link rel="icon" href="data:," />
 <title>NexaStream — Watch, Upload &amp; Earn 50/50 in Crypto · nexastream.org</title>
-<meta name="description" content="NexaStream is a global video platform where creators earn 50% of ad and subscription revenue, paid in crypto from day one. Watch videos and Shorts, upload your own, explore the NexaStream Chain (NXST) blockchain, the OS Center with 156 operating systems, and get the Android app.">
+<meta name="description" content="NexaStream — A Próxima Geração de Vídeo. Global video platform: creators keep 50% of net ad revenue actually received, viewers share a 1% viewer fund, and NexaStream Pro subscriptions split 50/50. Watch videos and Shorts, upload your own, and get the official Android app on Google Play.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0a0a0f">
 <link rel="canonical" href="https://nexastream.org/">
@@ -544,7 +544,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <button class="navitem" data-nav="moderation"></button>
     <button class="navitem" data-nav="providers"></button>
     <button class="navitem" data-nav="profile"></button>
-    <div class="app-dl"><h3>NexaStream Android app — v2.0 (new)</h3><p>Version 2.0.0 · about 65 KB · Android 7.0+. The app loads the live nexastream.org, so every website function is in the app.</p><a class="btn primary small" style="width:100%" href="nexastream-app.apk" download>Download the NexaStream Android app (APK)</a><button class="linkbtn" id="appDlDetails" type="button" style="margin-top:6px">What's new &amp; how to install</button></div>
+    <div class="app-dl"><h3>NexaStream Android app — now on Google Play</h3><p>Official app, version 3.1.0 · Production rollout in 178 countries/regions · Ages 12+.</p><a class="btn primary small" style="width:100%" href="https://play.google.com/store/apps/details?id=com.rork.nexastream" target="_blank" rel="noopener">Get it on Google Play</a><button class="linkbtn" id="appDlDetails" type="button" style="margin-top:6px">App details</button></div>
     <div class="side-lang"><label for="langSelectSide">LANGUAGE</label><select id="langSelectSide" aria-label="Language"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option></select></div>
     <div class="side-foot"><div id="sideAuth"></div><p class="local-note">Local-first MVP — accounts and local videos live in this browser; safety reports are delivered by email to the designated contact.</p><nav aria-label="Official NexaStream policies and support" style="display:grid;gap:7px;margin-top:14px;font-size:13px;font-weight:700"><a href="https://nexastream.org/child-safety.html">Child Safety Standards</a><a href="https://nexastream.org/community-guidelines.html">Community Guidelines</a><a href="https://nexastream.org/privacy.html">Privacy Policy</a><a href="https://nexastream.org/terms.html">Terms of Service</a><a href="https://nexastream.org/delete-account.html">Delete account / data</a><a href="https://nexastream.org/support.html">Support &amp; safety contact</a><a href="https://nexastream.org/revenue-sharing.html">Revenue Sharing (50/50)</a><a href="https://nexastream.org/monetization-terms.html">Creator Monetization Terms</a></nav></div>
   </aside>
@@ -570,6 +570,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div class="panel" id="homeLanding" style="margin-bottom:22px">
         <nav class="crumbs" aria-label="Breadcrumb"><span class="cur" id="crumbHome">Home</span></nav>
         <h1 id="landingH1" style="margin:0 0 10px;font-size:26px;letter-spacing:-.02em;line-height:1.25">Watch, upload and earn — creators keep 50% of every dollar</h1>
+        <p lang="pt-BR" style="margin:0 0 8px;font-size:14px;font-weight:700;letter-spacing:.02em">NexaStream — A Próxima Geração de Vídeo</p>
         <p id="landingP" style="margin:0;color:var(--muted);font-size:15px;line-height:1.65;max-width:820px">NexaStream is a video platform with monetization from day one: creators receive 50% of ad revenue and 50% of every channel subscription, paid in crypto — no minimum threshold to start. Browse the feed and Shorts below, explore the OS Center's catalog of 156 operating systems, or read the guides to publish your first video.</p>
         <div class="share-row">
           <button class="btn small" type="button" data-goto="oscenter">Global OS Universe</button>
@@ -587,47 +588,55 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         <div class="share-row">
           <a class="btn small primary" href="https://nexastream.org/" style="text-decoration:none">Open the Official dApp</a>
           <a class="btn small" href="https://github.com/Railancosta/nexastream" target="_blank" rel="noopener" style="text-decoration:none">GitHub Repository</a>
-          <a class="btn small" href="https://nexastream.org/nexastream-app.apk" style="text-decoration:none">Android App v2.0</a>
+          <a class="btn small" href="https://play.google.com/store/apps/details?id=com.rork.nexastream" target="_blank" rel="noopener" style="text-decoration:none">Android App on Google Play</a>
           <button class="btn small" type="button" data-goto="nxst">NXST Chain</button>
           <button class="btn small" type="button" data-goto="validator">Run a Validator</button>
         </div>
       </div>
+      <section class="panel" id="v5Ecosystem" aria-labelledby="v5EcosystemTitle" style="margin-bottom:22px">
+        <style>
+          #v5Ecosystem .v5-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:14px}
+          #v5Ecosystem .v5-card{border:1px solid var(--line);border-radius:14px;padding:14px}
+          #v5Ecosystem .v5-card h3{margin:0 0 6px;font-size:15px}
+          #v5Ecosystem .v5-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+          #v5Ecosystem a:focus-visible,#v5Ecosystem button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+        </style>
+        <h2 id="v5EcosystemTitle" style="margin:0">Watch and create — one global video ecosystem</h2>
+        <p style="margin-top:10px;color:var(--muted);font-size:14.5px;line-height:1.65">NexaStream connects viewers, creators and communities on the web and in the official Android app. Discovery, search and recommendations reflect the catalog and activity that exist today; nothing here promises earnings, reach or features that are not live.</p>
+        <div class="v5-grid">
+          <article class="v5-card"><h3>For viewers</h3><p>Feed, Shorts, search, watch history, saved videos, likes, comments and follows — plus a viewer fund of <b>1%</b> of net advertising revenue actually received and reconciled, shared by valid watch time. Balances start at <b>$0.00</b>; minimum payout <b>$10</b>; no earnings are guaranteed.</p></article>
+          <article class="v5-card"><h3>For creators</h3><p>Channels, uploads, Creator Studio and a crypto wallet for direct tips. Creators keep <b>50%</b> of net advertising revenue actually received and <b>50%</b> of net NexaStream Pro subscription revenue, with estimated, confirmed and paid amounts kept separate.</p></article>
+          <article class="v5-card"><h3>Community &amp; safety</h3><p>Reporting, blocking and published community rules protect viewers and creators. Read the <a href="https://nexastream.org/community-guidelines.html">Community Guidelines</a>, <a href="https://nexastream.org/child-safety.html">Child Safety</a> and <a href="https://nexastream.org/delete-account.html">account deletion</a> pages.</p></article>
+          <article class="v5-card"><h3>Creator economy</h3><p>Advertising revenue splits <b>49% platform / 50% creators / 1% viewer fund</b> on net revenue actually received; Pro subscriptions split <b>50/50</b>. Full rules: <a href="https://nexastream.org/revenue-sharing.html">Revenue Sharing</a> and <a href="https://nexastream.org/monetization-terms.html">Monetization Terms</a>.</p></article>
+          <article class="v5-card"><h3>Technology</h3><p>Peer-assisted video delivery, WebRTC live preview, crypto payments and the NexaStream Chain (NXST) in development — testnet and mainnet have not launched, NXST is not listed and is worth $0 today.</p></article>
+          <article class="v5-card"><h3>Multilingual</h3><p>The interface is available in English, Portuguese and Spanish today, with a language selector in the header and localized guides. More languages can be added through the same localization system.</p></article>
+        </div>
+        <div class="share-row">
+          <a class="btn small primary" href="https://play.google.com/store/apps/details?id=com.rork.nexastream" target="_blank" rel="noopener" style="text-decoration:none">Get the Android app on Google Play</a>
+          <button class="btn small" type="button" data-goto="guides">Creator guides</button>
+          <a class="btn small" href="https://nexastream.org/support.html" style="text-decoration:none">Help &amp; support</a>
+          <a class="btn small" href="https://nexastream.org/privacy.html" style="text-decoration:none">Privacy</a>
+          <a class="btn small" href="https://nexastream.org/terms.html" style="text-decoration:none">Terms</a>
+        </div>
+      </section>
       <div class="panel app-update" id="androidApp" style="margin-bottom:22px">
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">NexaStream Android app — v2.0 (new)</h2><span class="pro-badge">NEW · v2.0</span></div>
-        <p id="appLede" style="margin-top:12px;color:var(--muted);font-size:14.5px;line-height:1.6">Get the free Android app: the full NexaStream website — feed, Shorts, uploads, wallet and Premium — in a lightweight 65 KB shell, always up to date.</p>
-        <p style="margin-top:12px">The NexaStream Android app is a WebView app that loads the live <b>https://nexastream.org/</b> — so every function on the website is in the app, and the app is always current. It is not a native rewrite: it is the live website in an Android shell, which is why the app never falls behind the site.</p>
-        <p><b>Everything on the website is in the app:</b> feed, Shorts, upload, Creator Studio, wallet and crypto payments, Premium $2.50/month, P2P Core, Live preview, Marketplace, DAO, and sign-in with email, wallet, passkey or social accounts.</p>
-        <h3>What's new in the v2.0 mobile shell</h3>
-        <ul>
-          <li><b>File and camera chooser</b> for uploads</li>
-          <li><b>Fullscreen video</b></li>
-          <li><b>Back-button navigation</b> inside the app</li>
-          <li><b>Downloads</b> go to the system Download Manager</li>
-          <li><b>Offline / load-error screen</b> with a Retry button</li>
-          <li><b>Edge-to-edge layout</b> made for Android phones</li>
-        </ul>
-        <a class="btn primary" href="nexastream-app.apk" download style="width:100%;padding:14px 18px;font-size:15.5px;margin:14px 0 6px">Download the NexaStream Android app (APK)</a>
-        <p style="font-size:12.5px;margin:0">Version 2.0.0 · 66,419 bytes (about 65 KB) · Android 7.0 or newer</p>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">NexaStream Android app — now on Google Play</h2><span class="pro-badge">NEW · GOOGLE PLAY</span></div>
+        <p id="appLede" style="margin-top:12px;color:var(--muted);font-size:14.5px;line-height:1.6">Get the official NexaStream Android app on Google Play: feed, Shorts, uploads, Creator Studio, crypto wallet and tips, creator earnings and NexaStream Pro ($2.50/month, ad-free).</p>
+        <a class="btn primary" href="https://play.google.com/store/apps/details?id=com.rork.nexastream" target="_blank" rel="noopener" style="width:100%;padding:14px 18px;font-size:15.5px;margin:14px 0 6px">Get it on Google Play</a>
+        <p style="font-size:12.5px;margin:0">Version 3.1.0 · Production rollout in 178 countries/regions · Ages 12+</p>
         <h3>App details</h3>
         <div class="spec-grid kv">
-          <div>Package<br><b>com.nexastream.app</b> (new package)</div>
-          <div>Version<br><b>2.0.0</b> (versionCode 2)</div>
-          <div>Size<br><b>66,419 bytes</b> (about 65 KB)</div>
-          <div>Android<br>Minimum <b>7.0 (API 24)</b> · Target <b>Android 14 (API 34)</b></div>
-          <div>Signing<br><b>Signed and verified with apksigner</b> — v2 and v3 schemes, 1 signer</div>
+          <div>Package<br><b>com.rork.nexastream</b> (official Google Play listing)</div>
+          <div>Version<br><b>3.1.0</b></div>
+          <div>Availability<br><b>178 countries/regions</b>, full production rollout</div>
+          <div>Age rating<br><b>12+</b></div>
         </div>
-        <div class="hash-box">SHA-256: a8da82ad6c47dc865169959948c0a75ddd8b82b03dbf5c2981e95b99f035f13d</div>
-        <h3>Install in 3 steps</h3>
-        <ol>
-          <li>Tap <b>Download the NexaStream Android app (APK)</b> above.</li>
-          <li>Allow <b>"Install unknown apps"</b> for your browser or file manager when Android asks — the app is not on Google Play.</li>
-          <li>Open NexaStream and <b>sign in the same way as on the website</b>.</li>
-        </ol>
-        <h3>Good to know</h3>
+        <h3>Honest status</h3>
         <ul>
-          <li>The new package <b>com.nexastream.app</b> does <b>not</b> automatically replace the old <b>com.rork.nexastream</b> app (different signature) — uninstall the old Rork app to avoid confusion.</li>
-          <li>The old app still showed the old PayPal / Wise / PIX payouts; this app matches the current <b>crypto-only</b> website.</li>
-          <li><b>Revenue split:</b> the 50/50 creator/owner split is migrating from the never-deployed Ethereum RevenueSplitter contract to a native NexaStream Chain module (built and tested; activates at NXST mainnet — not live yet).</li>
+          <li><b>Creator revenue:</b> creators keep <b>50%</b> of net advertising revenue actually received and reconciled, and <b>50%</b> of net NexaStream Pro subscription revenue. Earnings start at <b>$0.00</b>; the minimum payout is <b>$10</b>. No earnings are guaranteed.</li>
+          <li><b>Viewer fund:</b> 1% of net ad revenue actually received is shared with viewers by valid watch time (advertising split: <b>49% platform owner / 50% creators / 1% viewer fund</b>). Balances start at $0.00, the minimum payout is $10, and earnings are not guaranteed.</li>
+          <li><b>Ads inside videos</b> arrive in the next app update. This website already runs identified advertising; only valid impressions count.</li>
+          <li>Install only from the official Google Play listing above or this official website. NexaStream will never ask for your seed phrase or private keys.</li>
         </ul>
       </div>
       <div class="panel app-update" id="desktopApp" style="margin-bottom:22px">
@@ -1008,7 +1017,7 @@ function localVideoView(v){
   var ch = channelById(v.channelId);
   return { id:v.id, source:'local', title:v.title, desc:v.description, category:v.category, isShort:v.isShort,
     durationSec:v.durationSec, views:v.views||0, createdAt:v.createdAt, channelId:v.channelId,
-    channelName: ch ? ch.name : 'Unknown channel', ownerId:v.ownerId, url: localURLs[v.id] || null, thumb:null, cid:v.cid, sha256:v.sha256 };
+    channelName: ch ? ch.name : 'Unknown channel', ownerId:v.ownerId, creatorAdCode:(v.creatorAdCode!=null?v.creatorAdCode:(ch&&ch.creatorAdCode!=null?ch.creatorAdCode:null)), url: localURLs[v.id] || null, thumb:null, cid:v.cid, sha256:v.sha256 };
 }
 function backendView(item, kind){
   var ch = item.channel || {};
@@ -1016,7 +1025,7 @@ function backendView(item, kind){
     desc:item.description || '', category:(item.category === 'Technology' ? 'Tech' : item.category) || 'Entertainment', isShort: kind === 'short',
     durationSec: item.durationMs ? item.durationMs/1000 : (item.durationSec || null), views:item.views || 0, createdAt:item.createdAt ? new Date(item.createdAt).getTime() : 0,
     channelId:null, channelName: ch.name || item.channelName || 'NexaStream', ownerId:'backend:' + (ch.id || ch.handle || item.channelId || 'nexastream'),
-    url:item.videoUrl, thumb:item.thumbUrl || null, cid:null, sha256:null };
+    creatorAdCode:(item.creatorAdCode!=null?item.creatorAdCode:(ch.creatorAdCode!=null?ch.creatorAdCode:null)), url:item.videoUrl, thumb:item.thumbUrl || null, cid:null, sha256:null };
 }
 function allVideos(){
   var locals = DB.videos.filter(function(v){ return visibleOwner(v.ownerId); }).map(localVideoView);
@@ -1905,13 +1914,18 @@ window.go = go; window.openAuth = openAuth; window.retryBackend = retryBackend;
 'use strict';
 var OWNER_WALLET = '0xa453B71A216a8A6608e79247B162df47B2770899';
 var EXO = { site:1122964, instream:6120008, preroll:6120014, midroll:6120016, shorts:6120018, banner:6120020, native:6120022 };
-/* Creator attribution: every ExoClick call carries subid=creator_<id> (the
-   publisher sub ID ExoClick exposes to advertisers as {sub}), so settled
-   revenue can be broken down per creator/channel for the 50/50 split.
-   Sanitized to [A-Za-z0-9_-], max 72 chars; no personal data. */
+/* Creator attribution: ExoClick sub IDs must be numeric (1-9 digits).
+   The creator's numeric creatorAdCode (from the API, when present) is sent
+   as &sub=<n> on VAST calls and data-sub=<n> on banner/native tags, so
+   settled revenue can be broken down per creator for the 49/50/1 split.
+   Without a valid numeric code no sub ID is sent at all: a non-numeric
+   value would be ignored by the network and cannot be reconciled.
+   No personal data is ever sent. */
 function exoSubId(video){
-  var raw = (video && (video.ownerId || video.channelId || video.channelName)) || 'platform';
-  return 'creator_' + String(raw).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,64);
+  var raw = video && video.creatorAdCode;
+  if (raw === null || raw === undefined) return '';
+  var code = String(raw).trim();
+  return /^[0-9]{1,9}$/.test(code) ? code : '';
 }
 
 /* ---------- i18n (EN / PT / ES) ---------- */
@@ -2318,8 +2332,8 @@ function renderNotifications(){
    An impression is logged ONLY when an ad actually starts playing/showing,
    never on a bare request. House promos log no revenue. */
 var EXO_VAST_URLS = [
-  function(z, sub){ return 'https://s.magsrv.com/v1/vast.php?idzone=' + z + '&subid=' + encodeURIComponent(sub); },
-  function(z, sub){ return 'https://s.exoclick.com/tag_gen.php?goal=vast&zone_id=' + z + '&subid=' + encodeURIComponent(sub); }
+  function(z, sub){ return 'https://s.magsrv.com/v1/vast.php?idzone=' + z + (sub ? '&sub=' + encodeURIComponent(sub) : ''); },
+  function(z, sub){ return 'https://s.exoclick.com/tag_gen.php?goal=vast&zone_id=' + z + (sub ? '&sub=' + encodeURIComponent(sub) : ''); }
 ];
 function parseVastXml(xml){
   var doc = new DOMParser().parseFromString(xml, 'text/xml');
@@ -2360,7 +2374,7 @@ function fetchVast(zoneId, subId){
 function logAdImpression(video, zoneId){
   DB.events.push({ type:'ad', videoId:video.id, userId:me()?me().id:null, ts:Date.now(), seconds:0 });
   if (video.source==='local' && video.ownerId){
-    DB.ledger.push({ id:uid('led'), ts:Date.now(), type:'ad_impression', grossETH:0, creatorETH:0, ownerETH:0, creatorId:video.ownerId, payerId:null, txHash:null, note:'Ad impression (ExoClick zone ' + zoneId + ', subid=' + exoSubId(video) + ') — an ad actually played. Revenue is settled by the ad network\u2019s own report and shows $0.00 here until then — no amount is invented. Split when settled: creator 50% / owner 50%.' });
+    DB.ledger.push({ id:uid('led'), ts:Date.now(), type:'ad_impression', grossETH:0, creatorETH:0, ownerETH:0, creatorId:video.ownerId, payerId:null, txHash:null, note:'Ad impression (ExoClick zone ' + zoneId + (exoSubId(video) ? ', sub=' + exoSubId(video) : ', no numeric creator sub ID') + ') — an ad actually played. Revenue is settled by the ad network\u2019s own report and shows $0.00 here until then — no amount is invented. Split when settled: creators 50% / viewer fund 1% / owner 49%.' });
   }
   save();
 }
@@ -2497,7 +2511,7 @@ function runAdBreak(o){
     if (finished || dead()){ finished = true; return; }
     if (ad && ad.media){ playExoMedia(ad, marketStep); return; }
     /* no fill on the placement zone: try the in-stream VAST zone 6120008 once,
-       same creator subid, before the Marketplace/house fallback chain */
+       same creator sub ID, before the Marketplace/house fallback chain */
     if (o.zoneId === EXO.instream){ marketStep(); return; }
     return fetchVast(EXO.instream, subId).then(function(ad2){
       if (finished || dead()){ finished = true; return; }
@@ -2522,9 +2536,9 @@ renderWatch = function(id){
     try {
       var subId = exoSubId(v);
       var s = document.createElement('script'); s.async = true; s.src = 'https://a.magsrv.com/ad-provider.js';
-      var ins = document.createElement('ins'); ins.className = 'eas6a97888e2'; ins.setAttribute('data-zoneid', String(EXO.banner)); ins.setAttribute('data-subid', subId);
+      var ins = document.createElement('ins'); ins.className = 'eas6a97888e2'; ins.setAttribute('data-zoneid', String(EXO.banner)); if (subId) ins.setAttribute('data-sub', subId);
       $('adBanner').appendChild(ins);
-      var insN = document.createElement('ins'); insN.className = 'eas6a97888e2'; insN.setAttribute('data-zoneid', String(EXO.native)); insN.setAttribute('data-subid', subId);
+      var insN = document.createElement('ins'); insN.className = 'eas6a97888e2'; insN.setAttribute('data-zoneid', String(EXO.native)); if (subId) insN.setAttribute('data-sub', subId);
       $('adNative').appendChild(insN);
       document.body.appendChild(s);
     } catch(e){}
@@ -5545,14 +5559,14 @@ var SEO_TITLES = {
   es:'NexaStream — Mira, Sube y Gana 50/50 en Cripto · nexastream.org'
 };
 var SEO_DESCS = {
-  en:'NexaStream is a global video platform where creators earn 50% of ad and subscription revenue, paid in crypto from day one. Watch videos and Shorts, upload your own, explore the OS Center with 156 operating systems, and get the Android app.',
-  pt:'A NexaStream é uma plataforma global de vídeos onde criadores ganham 50% da receita de anúncios e assinaturas, pagos em criptomoedas desde o primeiro dia. Assista a vídeos e Shorts, publique os seus, explore a Central de SO com 156 sistemas operacionais e baixe o app Android.',
-  es:'NexaStream es una plataforma global de video donde los creadores ganan el 50% de los ingresos por anuncios y suscripciones, pagados en cripto desde el primer día. Mira videos y Shorts, sube los tuyos, explora el Centro de SO con 156 sistemas operativos y descarga la app de Android.'
+  en:'NexaStream — A Próxima Geração de Vídeo. Global video platform: creators keep 50% of net ad revenue actually received, viewers share a 1% viewer fund, and NexaStream Pro subscriptions split 50/50. Watch videos and Shorts, upload your own, and get the official Android app on Google Play.',
+  pt:'NexaStream — A Próxima Geração de Vídeo. Plataforma global de vídeos: criadores ficam com 50% da receita líquida de anúncios efetivamente recebida, espectadores dividem um fundo de 1% e assinaturas NexaStream Pro são 50/50. Assista, publique e baixe o app oficial na Google Play.',
+  es:'NexaStream — A Próxima Geração de Vídeo. Plataforma global de video: los creadores conservan el 50% de los ingresos netos por anuncios efectivamente recibidos, los espectadores comparten un fondo del 1% y las suscripciones NexaStream Pro se dividen 50/50. Mira, sube y descarga la app oficial en Google Play.'
 };
 var SEO_COPY = {
   en:{ landingH1:'Watch, upload and earn — creators keep 50% of every dollar',
     landingP:'NexaStream is a video platform with monetization from day one: creators receive 50% of ad revenue and 50% of every channel subscription, paid in crypto — no minimum threshold to start. Browse the feed and Shorts below, explore the OS Center\u2019s catalog of 156 operating systems, or read the guides to publish your first video.',
-    appLede:'Get the free Android app: the full NexaStream website — feed, Shorts, uploads, wallet and Premium — in a lightweight 65 KB shell, always up to date.',
+    appLede:'Get the official NexaStream Android app on Google Play: feed, Shorts, uploads, Creator Studio, crypto wallet and tips, creator earnings and NexaStream Pro ($2.50/month, ad-free).',
     premiumH:'NexaStream Premium — $2.50/month, split 50/50',
     premiumP:'Premium is optional and ad-free. Half of the $2.50 monthly price goes to the platform and half to a creators pool divided by your watch time. Payment is crypto-only, in US dollars, with no automatic renewal.',
     share:'Share', copyLink:'Copy link', copied:'Link copied.', copyChannel:'Copy channel link', copyRef:'Copy referral link',
@@ -5563,7 +5577,7 @@ var SEO_COPY = {
     runChecks:'Run checks again', ownerActions:'Requires owner action (outside this page)' },
   pt:{ landingH1:'Assista, publique e ganhe — criadores ficam com 50% de cada dólar',
     landingP:'A NexaStream é uma plataforma de vídeos com monetização desde o primeiro dia: criadores recebem 50% da receita de anúncios e 50% de cada assinatura de canal, pagos em criptomoedas — sem mínimo para começar. Explore o feed e os Shorts abaixo, conheça o catálogo de 156 sistemas operacionais da Central de SO ou leia os guias para publicar seu primeiro vídeo.',
-    appLede:'Baixe o app Android gratuito: o site completo da NexaStream — feed, Shorts, envios, carteira e Premium — em um pacote leve de 65 KB, sempre atualizado.',
+    appLede:'Baixe o app Android oficial da NexaStream no Google Play: feed, Shorts, envios, Creator Studio, carteira cripto e gorjetas, ganhos do criador e NexaStream Pro (US$ 2,50/mês, sem anúncios).',
     premiumH:'NexaStream Premium — US$ 2,50/mês, dividido 50/50',
     premiumP:'O Premium é opcional e sem anúncios. Metade dos US$ 2,50 mensais vai para a plataforma e metade para um fundo de criadores dividido pelo seu tempo assistido. O pagamento é só em criptomoedas, em dólares, sem renovação automática.',
     share:'Compartilhar', copyLink:'Copiar link', copied:'Link copiado.', copyChannel:'Copiar link do canal', copyRef:'Copiar link de indicação',
@@ -5574,7 +5588,7 @@ var SEO_COPY = {
     runChecks:'Executar verificações de novo', ownerActions:'Requer ação do dono (fora desta página)' },
   es:{ landingH1:'Mira, sube y gana — los creadores se quedan con el 50% de cada dólar',
     landingP:'NexaStream es una plataforma de video con monetización desde el primer día: los creadores reciben el 50% de los ingresos por anuncios y el 50% de cada suscripción de canal, pagados en cripto — sin mínimo para empezar. Explora el feed y los Shorts abajo, conoce el catálogo de 156 sistemas operativos del Centro de SO o lee las guías para publicar tu primer video.',
-    appLede:'Descarga la app gratuita de Android: el sitio completo de NexaStream — feed, Shorts, subidas, billetera y Premium — en un paquete ligero de 65 KB, siempre actualizado.',
+    appLede:'Descarga la app oficial de Android de NexaStream en Google Play: feed, Shorts, subidas, Creator Studio, billetera cripto y propinas, ganancias del creador y NexaStream Pro ($2.50/mes, sin anuncios).',
     premiumH:'NexaStream Premium — $2.50/mes, dividido 50/50',
     premiumP:'Premium es opcional y sin anuncios. La mitad del precio mensual de $2.50 va a la plataforma y la otra mitad a un fondo de creadores dividido por tu tiempo de visualización. El pago es solo en cripto, en dólares, sin renovación automática.',
     share:'Compartir', copyLink:'Copiar enlace', copied:'Enlace copiado.', copyChannel:'Copiar enlace del canal', copyRef:'Copiar enlace de referido',
@@ -5630,20 +5644,20 @@ var GUIDES = [
    es:['La capa de red de NexaStream funciona en el navegador con WebRTC y WebTorrent. Cuando miras un video que está en el enjambre, tu navegador puede obtener piezas de él desde otros espectadores y compartir piezas a cambio, en lugar de que todo venga de un único servidor. Cuanta más gente mira, más capacidad tiene la red.',
        'Cada video del enjambre se identifica por su hash SHA-256 y su CID, y las piezas se comprueban contra ese hash, así que un par no puede entregar un archivo distinto con el mismo nombre.',
        'La contrapartida es real y conviene conocerla: un video está disponible en el enjambre solo mientras al menos un par que lo tenga esté en línea. Una subida nueva necesita a su creador en línea hasta que otros pares tengan copias, y no hay copia de respaldo central.'] } },
-{ id:'install-android-app', date:{en:'8 December 2026',pt:'8 de dezembro de 2026',es:'8 de diciembre de 2026'},
-  scope:{en:'Covers the official APK linked from the Home page and sidebar of this site.',pt:'Cobre o APK oficial ligado na página inicial e na barra lateral deste site.',es:'Cubre el APK oficial enlazado en la página principal y la barra lateral de este sitio.'},
-  title:{en:'How to install the NexaStream Android app (APK)',pt:'Como instalar o app Android da NexaStream (APK)',es:'Cómo instalar la app de Android de NexaStream (APK)'},
-  summary:{en:'Version 2.0.0, package com.nexastream.app, about 65 KB — what it is, how to install it, and how to verify it.',pt:'Versão 2.0.0, pacote com.nexastream.app, cerca de 65 KB — o que é, como instalar e como verificar.',es:'Versión 2.0.0, paquete com.nexastream.app, unos 65 KB: qué es, cómo instalarla y cómo verificarla.'},
+{ id:'install-android-app', date:{en:'21 December 2026',pt:'21 de dezembro de 2026',es:'21 de diciembre de 2026'},
+  scope:{en:'Covers the official NexaStream Android app on Google Play.',pt:'Cobre o app Android oficial da NexaStream no Google Play.',es:'Cubre la app oficial de Android de NexaStream en Google Play.'},
+  title:{en:'How to install the NexaStream Android app (Google Play)',pt:'Como instalar o app Android da NexaStream (Google Play)',es:'Cómo instalar la app de Android de NexaStream (Google Play)'},
+  summary:{en:'Official Google Play listing, version 3.1.0, package com.rork.nexastream, 178 countries/regions.',pt:'Ficha oficial no Google Play, versão 3.1.0, pacote com.rork.nexastream, 178 países/regiões.',es:'Ficha oficial en Google Play, versión 3.1.0, paquete com.rork.nexastream, 178 países/regiones.'},
   body:{
-   en:['The Android app is version 2.0.0 (package com.nexastream.app, 66,419 bytes, Android 7.0 or newer). It is a WebView shell that loads the live nexastream.org, so every website feature is in the app and the app is always current. The only official download is the one linked from the Home page and the sidebar of this site.',
-       'To install: tap the download, then allow \u201cInstall unknown apps\u201d for your browser or file manager when Android asks — the app is not on Google Play. Then open NexaStream and sign in the same way as on the website.',
-       'Verify before you install: the SHA-256 of the official APK is printed in full on the Home page (it starts a8da82ad and ends 5f13d). If you still have the old com.rork.nexastream app, uninstall it — the new package does not replace it automatically.'],
-   pt:['O app Android é a versão 2.0.0 (pacote com.nexastream.app, 66.419 bytes, Android 7.0 ou mais novo). É um invólucro WebView que carrega o site nexastream.org ao vivo, então todos os recursos do site estão no app e ele está sempre atualizado. O único download oficial é o ligado na página inicial e na barra lateral deste site.',
-       'Para instalar: toque no download e permita \u201cInstalar apps desconhecidos\u201d para o seu navegador ou gerenciador de arquivos quando o Android pedir — o app não está no Google Play. Depois abra a NexaStream e entre da mesma forma que no site.',
-       'Verifique antes de instalar: o SHA-256 do APK oficial está completo na página inicial (começa com a8da82ad e termina com 5f13d). Se você ainda tiver o app antigo com.rork.nexastream, desinstale-o — o novo pacote não o substitui automaticamente.'],
-   es:['La app de Android es la versión 2.0.0 (paquete com.nexastream.app, 66.419 bytes, Android 7.0 o posterior). Es un contenedor WebView que carga el sitio nexastream.org en vivo, así que todas las funciones del sitio están en la app y siempre está actualizada. La única descarga oficial es la enlazada en la página principal y la barra lateral de este sitio.',
-       'Para instalarla: toca la descarga y permite \u201cInstalar apps desconocidos\u201d para tu navegador o administrador de archivos cuando Android lo pida: la app no está en Google Play. Luego abre NexaStream e inicia sesión igual que en el sitio web.',
-       'Verifica antes de instalar: el SHA-256 del APK oficial está completo en la página principal (empieza con a8da82ad y termina con 5f13d). Si aún tienes la app antigua com.rork.nexastream, desinstálala: el paquete nuevo no la reemplaza automáticamente.'] } }
+   en:['The official NexaStream Android app is on Google Play: version 3.1.0, package com.rork.nexastream, in full production rollout across 178 countries/regions, ages 12+. Install it only from the official listing linked on the Home page and sidebar of this site.',
+       'To install: open the Google Play listing, tap Install, then open NexaStream and sign in. Updates arrive automatically through Google Play.',
+       'Honest status: creator earnings start at $0.00 (50% of net ad and Pro subscription revenue actually received; minimum payout $10; nothing is guaranteed). NexaStream will never ask for your seed phrase or private keys.'],
+   pt:['O app Android oficial da NexaStream está no Google Play: versão 3.1.0, pacote com.rork.nexastream, em produção total em 178 países/regiões, classificação 12 anos. Instale somente pela ficha oficial ligada na página inicial e na barra lateral deste site.',
+       'Para instalar: abra a ficha no Google Play, toque em Instalar, depois abra a NexaStream e entre na sua conta. As atualizações chegam automaticamente pelo Google Play.',
+       'Status honesto: os ganhos do criador começam em US$ 0,00 (50% da receita líquida de anúncios e assinaturas Pro efetivamente recebida; saque mínimo de US$ 10; nada é garantido). A NexaStream nunca pedirá sua frase-semente ou chaves privadas.'],
+   es:['La app oficial de Android de NexaStream está en Google Play: versión 3.1.0, paquete com.rork.nexastream, en producción total en 178 países/regiones, clasificación 12+. Instálala solo desde la ficha oficial enlazada en la página principal y la barra lateral de este sitio.',
+       'Para instalarla: abre la ficha en Google Play, toca Instalar y luego abre NexaStream e inicia sesión. Las actualizaciones llegan automáticamente por Google Play.',
+       'Estado honesto: las ganancias del creador empiezan en $0.00 (50% de los ingresos netos de anuncios y suscripciones Pro realmente recibidos; pago mínimo de $10; nada está garantizado). NexaStream nunca pedirá tu frase semilla ni tus claves privadas.'] } }
 ];
 var guideOpen = null;
 function gTxt(o){ return (o && (o[LANG] || o.en)) || ''; }
@@ -5695,7 +5709,7 @@ function renderPress(){
    '<li>Payments: crypto only (wallet to wallet), priced in USD — no cards, PayPal or Pix</li>' +
    '<li>Premium (optional): $2.50/month — $1.25 platform / $1.25 creators pool by watch time</li>' +
    '<li>OS Center: 156 operating systems, official vendor links only</li>' +
-   '<li>Android app: v2.0.0, package com.nexastream.app, 66,419 bytes, not on Google Play</li>' +
+   '<li>Android app: official Google Play listing, package com.rork.nexastream, version 3.1.0, 178 countries/regions</li>' +
    '<li>Open source code: <a href="https://github.com/Railancosta/nexastream" target="_blank" rel="noopener">github.com/Railancosta/nexastream</a></li>' +
    '<li>Published UI languages: English, Português, Español</li></ul></div>' +
    '<div class="panel"><h2 style="margin:0 0 10px;font-size:18px">Free submission destinations</h2><p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 12px">Editorial platforms where the owner can submit or write about NexaStream. Links go to each platform\u2019s home page; nothing is submitted from here, and no backlinks are bought — ever.</p><ul style="margin:0;padding-left:18px;line-height:1.9;font-size:14.5px">' +
