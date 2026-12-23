@@ -35,100 +35,124 @@ code{word-break:break-all}li{margin:.35em 0}
 </header>
 <main>
 <h1>Privacy Policy</h1>
-<p class="muted">Last updated: December 19, 2026</p>
+<p class="muted">Last updated: December 22, 2026</p>
 <p>This Privacy Policy explains how <strong>Ozix Play games</strong> (“we”, “us”, “the developer”) handles information in connection with the <strong>Nexastream / NexaStream</strong> app and the official website at <a href="https://nexastream.org/">https://nexastream.org/</a> (together, “NexaStream”).</p>
 <p>Questions about privacy or your data: <a href="mailto:founder@nexastream.org">founder@nexastream.org</a>.</p>
 
 <div class="notice">
-<p><strong>Important architecture note.</strong> The current official-site version of NexaStream is <strong>local-first</strong>. It does not operate a NexaStream account server for the local account described below. Your local profile and much of your activity are stored in your own browser or device storage. That does not mean NexaStream is fully offline: public feed and media requests, analytics, advertising scripts, price lookups, and peer-to-peer connections can send network information to third parties, as described in this policy.</p>
+<p><strong>How NexaStream accounts work.</strong> The Android app uses an account service: when you create an account with an email address and password, or sign in with Google, account and profile information is sent to and stored by the NexaStream backend so you can sign in, publish, comment, go live, and use creator features. The official website also offers a local profile stored in your own browser or device storage; local website data stays on your device unless you publish, share, or send it. NexaStream is not fully offline: account, feed, media, analytics, advertising, price-lookup, and peer-to-peer requests can send network information to the backend and third parties, as described in this policy.</p>
 </div>
 
-<h2>1. Information stored locally on your device</h2>
-<p>In the current official-site version, the following may be stored in your browser’s <code>localStorage</code> and/or <code>IndexedDB</code> on your device:</p>
+<h2>1. Information we collect</h2>
+<h3>1.1 Account and profile information</h3>
+<p>When you create or use a NexaStream account in the app, we collect and store information such as:</p>
 <ul>
-<li>Local account information: display name, username, password hash, bio, and avatar.</li>
-<li>Local videos and related media or metadata you add.</li>
-<li>Comments, likes, subscriptions, local copies of reports you prepare, and blocks. When you send a report email, the report contents and your sending email address are received through the email route described below.</li>
-<li>Live-chat messages and related local records.</li>
-<li>Preferences and other settings.</li>
+<li>Your name or display name, username, bio, and avatar or profile photo.</li>
+<li>Your email address. If you sign in with Google, Google provides account identifiers and basic profile information, such as your name, email address, and profile photo, under Google’s own policies.</li>
+<li>A user ID assigned to your account, and authentication records needed to keep you signed in. Passwords are stored only as password hashes by the account service; never send us your password.</li>
+<li>Channel information, subscriptions/follows, blocks, reports, and preferences.</li>
 </ul>
-<p>Because this information is stored locally, we do not receive it merely because you created a local account or saved it in the current official-site version. Anyone who can access your unlocked device, browser profile, or site storage may be able to view or copy local data. Clearing the site data for nexastream.org in your browser deletes this local data from that browser, subject to any copies you exported or that were already shared with others. See <a href="delete-account.html">Delete Account &amp; Data</a>.</p>
+<h3>1.2 Content you create</h3>
+<ul>
+<li>Videos, live streams, thumbnails and other photos or images, titles, descriptions, and metadata you upload or publish.</li>
+<li>Comments, live-chat messages, and other in-app messages you send.</li>
+<li>Likes and other app interactions, watch and viewing activity needed to operate the feed, recommendations, rewards, and abuse prevention.</li>
+</ul>
+<p>Content you publish publicly may be visible to other people. Content shared peer-to-peer may be received, cached, and further shared by peers.</p>
+<h3>1.3 Purchases, earnings, and payouts</h3>
+<ul>
+<li>Subscription and purchase history for NexaStream Pro, processed through Google Play and our subscription provider. We do not receive your full payment-card details from Google Play.</li>
+<li>Creator earnings records, tip records, payout method details you provide (such as a cryptocurrency wallet address), and other financial information needed to calculate and send payouts and to meet legal obligations.</li>
+</ul>
+<h3>1.4 Device, advertising, and technical information</h3>
+<ul>
+<li>IP address, device and app information, user-agent, requested URLs, timestamps, referring page information, and diagnostic information.</li>
+<li>Advertising identifiers and device or other identifiers used by our advertising provider, <strong>ExoClick</strong>, and its partners to deliver, measure, secure, or personalize advertising. NexaStream Pro subscribers do not see ads in the app.</li>
+<li>Cookie or similar identifiers set or read by advertising and analytics scripts on the website.</li>
+</ul>
+<h3>1.5 Information stored locally on your device</h3>
+<p>The website’s local profile and some app data may be stored in your browser’s <code>localStorage</code> and/or <code>IndexedDB</code>, or in app storage on your device, including local account information, local videos and metadata, comments, likes, subscriptions, reports, blocks, live-chat records, and preferences. Anyone who can access your unlocked device, browser profile, or site storage may be able to view or copy local data. Clearing the site data for nexastream.org in your browser, or clearing app storage, deletes that local data from that browser or device, subject to copies you exported or already shared with others. See <a href="delete-account.html">Delete Account &amp; Data</a>.</p>
 
-<h2>2. Information sent over the network</h2>
-<h3>2.1 Public feed and media backend</h3>
-<p>The public feed and media currently load from <code>mesh-brasil-backend.rork.app</code>. When your browser or app requests that feed or media, the backend and the networks carrying the request can receive technical information such as your IP address, browser or app user-agent, requested URLs, timestamps, and referring page information. Content that is part of the public feed or public media may be visible to other people.</p>
-
-<h3>2.2 Analytics</h3>
+<h2>2. Information sent over the network and service providers</h2>
+<h3>2.1 Account, feed, and media backend</h3>
+<p>Account, feed, and media features currently load from <code>mesh-brasil-backend.rork.app</code>. When your browser or app uses those features, the backend and the networks carrying the request can receive the account, content, and technical information described in this policy. Data sent between the app or website and the backend is encrypted in transit.</p>
+<h3>2.2 Sign-in with Google</h3>
+<p>If you choose to sign in with Google, Google processes your sign-in and provides us with the account identifiers and basic profile information described above, under Google’s own terms and privacy policy.</p>
+<h3>2.3 Subscriptions and purchases</h3>
+<p>NexaStream Pro subscriptions in the Android app are sold through Google Play, and subscription status is managed with the help of our subscription provider, RevenueCat. Google and RevenueCat process purchase and subscription information under their own policies.</p>
+<h3>2.4 Analytics</h3>
 <p>NexaStream uses <strong>GoatCounter</strong> for website analytics. GoatCounter may receive information such as the page visited, referrer, browser or device information, and network information needed to provide aggregate visit statistics.</p>
-
-<h3>2.3 Advertising</h3>
-<p><strong>ExoClick</strong> advertising scripts may load on NexaStream pages. ExoClick and its partners may receive or process information such as your IP address, browser or device information, page URL, ad interactions, and cookie or similar identifiers that their scripts set or read, in order to deliver, measure, secure, or personalize advertising under their own policies. We do not control third-party advertising scripts once they load in your browser.</p>
-
-<h3>2.4 Cryptocurrency prices</h3>
+<h3>2.5 Advertising</h3>
+<p><strong>ExoClick</strong> advertising may load in the app and on NexaStream pages. ExoClick and its partners may receive or process information such as your IP address, device information, advertising identifiers, page or app context, ad interactions, and cookie or similar identifiers, in order to deliver, measure, secure, or personalize advertising under their own policies.</p>
+<h3>2.6 Cryptocurrency prices</h3>
 <p>NexaStream may request cryptocurrency price information from the <strong>CoinGecko</strong> API. Those requests can disclose technical information such as your IP address, user-agent, request time, and the assets or currencies for which prices were requested.</p>
-
-<h3>2.5 Peer-to-peer and WebRTC connections</h3>
+<h3>2.7 Peer-to-peer and WebRTC connections</h3>
 <p>NexaStream may use public WebRTC trackers and direct peer-to-peer connections. Trackers and peers you connect to may see your IP address and technical connection information. Peers may also receive, cache, and further share content that you make available or request through the peer-to-peer network. Do not share content through NexaStream if you do not want other peers to be able to copy or redistribute it.</p>
-
-<h3>2.6 Email and support messages</h3>
-<p>If you email <a href="mailto:founder@nexastream.org">founder@nexastream.org</a>, we receive your email address, the contents of your message, and any attachments you choose to send. That address is provided through <strong>ImprovMX</strong> forwarding to the owner’s Gmail mailbox, so ImprovMX and Google may process the message in order to deliver and store it. Never send your password, seed phrase, private key, or suspected child sexual abuse material (CSAM) as an attachment.</p>
-
-<h3>2.7 Cryptocurrency wallets and transactions</h3>
+<h3>2.8 Email and support messages</h3>
+<p>If you email <a href="mailto:founder@nexastream.org">founder@nexastream.org</a>, we receive your email address, the contents of your message, and any attachments you choose to send. That address is provided through <strong>ImprovMX</strong> forwarding to the developer’s Gmail mailbox, so ImprovMX and Google may process the message in order to deliver and store it. Never send your password, seed phrase, private key, or suspected child sexual abuse material (CSAM) as an attachment.</p>
+<h3>2.9 Cryptocurrency wallets and transactions</h3>
 <p>If you connect a crypto wallet, publish a wallet address, make a payment, receive a payment, or otherwise transact, wallet addresses, transaction hashes, amounts, timestamps, and related records are generally public on the relevant blockchain. Anyone may be able to view and analyze that public record. NexaStream cannot delete or alter public blockchain records. Never enter or send your seed phrase or private key to NexaStream.</p>
 
 <h2>3. Summary for Google Play Data Safety alignment</h2>
-<p>The table below summarizes the current official-site version. “Local only” means stored on your device and not sent to a NexaStream account server by that feature. Network services listed in this policy can still receive the technical data described above when they are contacted.</p>
+<p>The table below summarizes the data described in this policy. “Shared” means disclosed to a third party for its own purposes, such as advertising; service providers that process data only to operate NexaStream are listed in section 5.</p>
 <table>
-<thead><tr><th>Data</th><th>Where it goes</th><th>Purpose</th></tr></thead>
+<thead><tr><th>Data</th><th>Collected / shared</th><th>Purpose</th></tr></thead>
 <tbody>
-<tr><td>Display name, username, bio, avatar</td><td>Local storage in the current official-site version; public if you publish or share it</td><td>Local profile and identification within content you choose to share</td></tr>
-<tr><td>Password hash</td><td>Local storage in the current official-site version</td><td>Checking the password for the local account on that device</td></tr>
-<tr><td>Videos, comments, likes, subscriptions, local report copies, blocks, live chat, preferences</td><td>Local storage; content may be shared publicly or peer-to-peer if you publish, send, or seed it</td><td>App functionality, personalization, safety controls, and content delivery</td></tr>
-<tr><td>IP address, user-agent, page/request URLs, timestamps, referrer</td><td>Public feed/media backend, GoatCounter, ExoClick if its scripts load, CoinGecko for price requests, and WebRTC trackers/peers</td><td>Delivering content, analytics, advertising, price display, peer discovery, security, and abuse prevention</td></tr>
-<tr><td>Cookie or similar identifiers set or read by advertising scripts</td><td>ExoClick and its partners, if their scripts load</td><td>Ad delivery, measurement, security, and possible personalization</td></tr>
-<tr><td>Email address and support message contents</td><td>ImprovMX forwarding and the owner’s Gmail mailbox</td><td>Responding to support, privacy, safety, copyright, and deletion requests</td></tr>
-<tr><td>Wallet address and transaction records</td><td>Public blockchain and any wallet or network provider you use</td><td>Payments, tips, subscriptions, Premium, and transaction verification</td></tr>
+<tr><td>Name, email address, user IDs</td><td>Collected; stored by the account backend</td><td>Account creation and management, sign-in (including Google sign-in), profile, security</td></tr>
+<tr><td>Photos, videos, other user-generated content</td><td>Collected; public or peer-to-peer if you publish or share it</td><td>App functionality, content delivery, creator features</td></tr>
+<tr><td>Other in-app messages (comments, live chat)</td><td>Collected; public where you post them</td><td>App functionality, community features, safety and abuse prevention</td></tr>
+<tr><td>App interactions</td><td>Collected</td><td>Feed and recommendations, rewards, analytics, abuse prevention</td></tr>
+<tr><td>Purchase history, other financial information</td><td>Collected; subscriptions processed by Google Play and RevenueCat</td><td>NexaStream Pro, creator earnings, tips, and payouts</td></tr>
+<tr><td>Device or other IDs, advertising identifiers</td><td>Collected and shared with ExoClick and its partners</td><td>Advertising delivery, measurement, security, and possible personalization; fraud prevention</td></tr>
+<tr><td>IP address, user-agent, page/request URLs, timestamps, referrer</td><td>Received by the backend, GoatCounter, ExoClick, CoinGecko, and WebRTC trackers/peers when contacted</td><td>Delivering content, analytics, advertising, price display, peer discovery, security, and abuse prevention</td></tr>
+<tr><td>Email address and support message contents</td><td>ImprovMX forwarding and the developer’s Gmail mailbox</td><td>Responding to support, privacy, safety, copyright, and deletion requests</td></tr>
+<tr><td>Wallet address and transaction records</td><td>Public blockchain and any wallet or network provider you use</td><td>Payments, tips, subscriptions, and transaction verification</td></tr>
 </tbody>
 </table>
-<p>We do not ask you to send passwords, seed phrases, or private keys for support, privacy, or deletion requests.</p>
+<p>Data sent between the app or website and the NexaStream backend is encrypted in transit. You can request deletion of your account and associated data as described in section 9 and on the <a href="delete-account.html">Delete Account &amp; Data</a> page. We do not ask you to send passwords, seed phrases, or private keys for support, privacy, or deletion requests.</p>
 
 <h2>4. How information is used</h2>
-<p>Information described in this policy is used to operate NexaStream, display public content, enable local profiles and peer-to-peer delivery, show prices, measure visits, load advertising, respond to messages, investigate reports, enforce our <a href="terms.html">Terms of Service</a> and <a href="community-guidelines.html">Community Guidelines</a>, protect users and the service, and comply with legal obligations.</p>
+<p>Information described in this policy is used to operate NexaStream, create and secure accounts, display public content, enable profiles, uploads, live features, comments, and peer-to-peer delivery, provide NexaStream Pro, calculate creator and viewer revenue shares and payouts, show prices, measure visits, load advertising, respond to messages, investigate reports, enforce our <a href="terms.html">Terms of Service</a> and <a href="community-guidelines.html">Community Guidelines</a>, protect users and the service, and comply with legal obligations.</p>
 
 <h2>5. Sharing with service providers and other parties</h2>
 <p>Depending on the features you use, information may be processed by or disclosed to:</p>
 <ul>
-<li>The operator of the public feed/media backend at <code>mesh-brasil-backend.rork.app</code>.</li>
-<li>GoatCounter, for analytics.</li>
-<li>ExoClick and its advertising partners, when advertising scripts load.</li>
+<li>The operator of the account, feed, and media backend at <code>mesh-brasil-backend.rork.app</code>.</li>
+<li>Google, for sign-in with Google, Google Play purchases, and delivery and storage of email sent to founder@nexastream.org.</li>
+<li>RevenueCat, for subscription management.</li>
+<li>ExoClick and its advertising partners, when advertising loads. Advertising identifiers and device or other IDs are shared for advertising and marketing purposes.</li>
+<li>GoatCounter, for website analytics.</li>
 <li>CoinGecko, for cryptocurrency price requests.</li>
 <li>Public WebRTC trackers and other peers, for peer discovery and content exchange.</li>
-<li>ImprovMX and Google, for delivery and storage of email sent to founder@nexastream.org.</li>
+<li>ImprovMX, for forwarding email sent to founder@nexastream.org.</li>
 <li>Blockchain networks, wallet software, and other providers you choose when you transact in cryptocurrency.</li>
 <li>Law enforcement, regulators, courts, or safety organizations when we believe disclosure is required by law or necessary to address serious harm, including child sexual abuse and exploitation.</li>
 </ul>
 <p>These parties process information under their own terms and privacy policies. Public content, public wallet activity, and content shared peer-to-peer may be copied by others outside our control.</p>
 
 <h2>6. Security and its limits</h2>
-<p>The local password is stored as an <strong>unsalted SHA-256 hash</strong>. That is a weak way to protect a password if the local data is copied: SHA-256 is fast, and without a salt and a password-specific hashing function, guessing attacks are easier than they should be. Do not reuse an important password for a NexaStream local account, and protect your device and browser profile with a strong device lock.</p>
+<p>Data sent between the app or website and the NexaStream backend is encrypted in transit. The website’s local profile password is stored locally as an <strong>unsalted SHA-256 hash</strong>. That is a weak way to protect a password if the local data is copied: SHA-256 is fast, and without a salt and a password-specific hashing function, guessing attacks are easier than they should be. Do not reuse an important password for a NexaStream local profile, and protect your device and browser profile with a strong device lock.</p>
 <p>No internet service, browser storage, peer-to-peer network, or third-party script can be guaranteed completely secure. Public trackers and peers may see your IP address. Advertising and other third-party scripts run in the page context when loaded. Keep your browser, operating system, and wallet software updated, and be careful about what you publish or share.</p>
 
 <h2>7. Retention</h2>
 <ul>
+<li><strong>Account and backend data:</strong> retained while your account is active and as needed to operate NexaStream, meet legal obligations, resolve disputes, and enforce our rules. When you request account deletion, we delete account and associated backend data under our control where required and technically possible, subject to the exceptions below.</li>
 <li><strong>Local data:</strong> remains in your browser or device storage until you delete it, clear site/app data, uninstall the app, or your browser or operating system removes it.</li>
-<li><strong>Public and peer-to-peer content:</strong> copies already viewed, downloaded, cached, or reshared by others may remain outside our control even after you delete your local copy.</li>
-<li><strong>Backend, analytics, advertising, price, tracker, and email providers:</strong> retain information under their own policies and for as long as needed to provide their services, secure them, and meet legal obligations.</li>
-<li><strong>Support, safety, and legal records:</strong> messages and records we hold may be retained as long as reasonably necessary to respond, investigate abuse, enforce our rules, protect users, and comply with law. Safety records that must legally be retained cannot always be deleted on request.</li>
+<li><strong>Public and peer-to-peer content:</strong> copies already viewed, downloaded, cached, or reshared by others may remain outside our control even after you delete your account or local copy.</li>
+<li><strong>Backend, analytics, advertising, price, tracker, subscription, and email providers:</strong> retain information under their own policies and for as long as needed to provide their services, secure them, and meet legal obligations.</li>
+<li><strong>Support, safety, financial, and legal records:</strong> messages and records we hold may be retained as long as reasonably necessary to respond, investigate abuse, meet tax and accounting obligations, protect users, and comply with law. Safety records that must legally be retained cannot always be deleted on request.</li>
 <li><strong>Blockchain records:</strong> are public and generally permanent.</li>
 </ul>
 
-<h2>8. Children and age limits</h2>
-<p>NexaStream account creation, uploading, commenting, live features, and monetization are intended only for people <strong>18 years or older</strong>. NexaStream is not directed to children. We do not currently perform age verification, and the absence of an age check does not make those features available to minors.</p>
-<p>Child sexual abuse and exploitation (CSAE) and CSAM are strictly prohibited. See our <a href="child-safety.html">Child Safety</a> page and <a href="community-guidelines.html">Community Guidelines</a>. If you believe a minor has provided personal information through a server or backend we control, contact <a href="mailto:founder@nexastream.org">founder@nexastream.org</a> so we can review and delete server-held data where appropriate. Local data on the minor’s device can be removed by clearing site or app data.</p>
+<h2>8. Age limits: 13 and older</h2>
+<p>NexaStream is intended for people <strong>13 years or older</strong>. You must be at least 13 years old to create an account, upload or publish content, comment, use live features, or otherwise use NexaStream’s account features. NexaStream is not directed to children under 13, and children under 13 must not create an account or provide personal information through NexaStream. If you are 13 or older but under the age of majority where you live, you may use NexaStream only with the consent of a parent or legal guardian where the law requires it, and your parent or guardian is responsible for your use.</p>
+<p><strong>Monetization and payouts.</strong> Earning and receiving money can be subject to additional legal and payment-provider requirements. Where the law or a payment provider requires the recipient to be an adult, to hold a payment account or tax identification in their own name, or to meet other eligibility conditions, payouts will be made only when those conditions are met — for example, to the creator once they reach the required age, or through a parent or legal guardian where that is permitted. NexaStream does not promise that a minor can receive a payout where the law or the payment provider does not allow it, and accrued earnings remain subject to our Terms of Service, payout thresholds, verification, and applicable law.</p>
+<p>Child sexual abuse and exploitation (CSAE) and CSAM are strictly prohibited. See our <a href="child-safety.html">Child Safety</a> page and <a href="community-guidelines.html">Community Guidelines</a>. If you believe a child under 13 has provided personal information through NexaStream, contact <a href="mailto:founder@nexastream.org">founder@nexastream.org</a> so we can review and delete the account and server-held data where appropriate. Local data on the child’s device can be removed by clearing site or app data.</p>
 
-<h2>9. Your choices and rights</h2>
-<p>Depending on where you live, you may have rights to access, correct, export, restrict, object to, or delete personal information, and to complain to a data-protection authority. Because the current official-site account is local-first, the fastest way to delete local account data is to clear the site or app data on your device. For any server- or backend-held data, or to exercise another privacy right, email <a href="mailto:founder@nexastream.org">founder@nexastream.org</a> from an address we can reply to and describe the data and request. We may ask for proportionate information to locate the data and verify the request, but we will not ask for your password, seed phrase, or private key.</p>
-<p>You can also limit some network disclosures by not using peer-to-peer features, not connecting a wallet, blocking third-party scripts or cookies in your browser, and clearing site data. Those choices may break parts of NexaStream.</p>
+<h2>9. Your choices and rights, including account deletion</h2>
+<p>Depending on where you live, you may have rights to access, correct, export, restrict, object to, or delete personal information, and to complain to a data-protection authority.</p>
+<p><strong>Deleting your account and data.</strong> You can request deletion of your NexaStream account and associated data through the process described on the <a href="delete-account.html">Delete Account &amp; Data</a> page (<a href="https://nexastream.org/delete-account.html">https://nexastream.org/delete-account.html</a>), including by emailing <a href="mailto:founder@nexastream.org">founder@nexastream.org</a> with the subject “NexaStream account and data deletion request”. You do not need to reinstall the app to send that request. We may ask for proportionate information to locate the account and verify the request, but we will not ask for your password, seed phrase, or private key. Local website or app data can also be deleted by clearing site or app data on your device. Deletion does not remove public blockchain records, copies already shared with peers or other users, or records we must retain by law, as described in section 7.</p>
+<p>You can also limit some network disclosures by not using peer-to-peer features, not connecting a wallet, blocking third-party scripts or cookies in your browser, resetting or limiting your advertising identifier in your device settings, and clearing site data. Those choices may break parts of NexaStream.</p>
 
 <h2>10. International processing</h2>
 <p>The service providers, trackers, peers, blockchain networks, and email systems described above may process information in countries other than your own. By using NexaStream, you understand that information may be transferred to and processed in those locations under the protections and laws that apply there.</p>
